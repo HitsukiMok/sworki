@@ -5,7 +5,7 @@
   "milestone": "S2",
   "size": "M",
   "features": ["FR-05", "FR-06", "FR-04"],
-  "assignees": [],
+  "assignees": ["Judh"],
   "goal": "Razor views from the UX-S2-01 wireframes: the student Matched Jobs page (linked from the FE-S1-02 calendar), listing BE-S2-01's results in order, with each card showing the score and the reason line; and the job detail page with a shift picker for Flexible jobs (at least Min_Shifts) and an Apply button that posts to BE-S2-02 and shows its refusal message when the recheck fails. Works at 360 px (NFR-03).",
   "specRefs": [
     { "path": "docs/FSD.md", "section": "§4.1 FR-05, FR-06; §5 main flow" }

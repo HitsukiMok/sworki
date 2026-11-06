@@ -10,7 +10,7 @@ Keep it up to date. When something here changes, run `pm.mjs check`, then
 ## Project
 
 | Field | Value |
-|---|---|
+| --- | --- |
 | Name | SideQuest: Working Student Job Matcher |
 | Profile | standard |
 | Repository | HitsukiMok/sidequest |
@@ -24,7 +24,7 @@ a collaborator on the repository. Aliases are other names people use in chat.
 Role / lanes should use the lane keys below so tasks can be matched to people.
 
 | Name | GitHub | Aliases | Role / lanes | Skills | Availability |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Hizuki | @HitsukiMok | hizu | PM, DevOps and QA (OP), backup back end (BE) | C#, CI/CD | 12 h/week |
 | Judh | @JudhBryceLbrb | judh | Front end (FE), QA | Razor, Bootstrap | 10 h/week |
 | Nix | @nicole-partible | Nix | UI/UX (UX), front end (FE) | Figma, CSS | 10 h/week |
@@ -35,7 +35,7 @@ Role / lanes should use the lane keys below so tasks can be matched to people.
 Parallel streams of work. The key becomes the task ID prefix (BE-S1-03).
 
 | Key | Name | Label |
-|---|---|---|
+| --- | --- | --- |
 | BE | Back end | lane:backend |
 | FE | Front end | lane:frontend |
 | UX | UI/UX | lane:design |
@@ -48,7 +48,7 @@ Hackathon: checkpoints like M0 Foundations, M1 Core demo, M2 Polish and pitch
 rename this heading to "Sprints".
 
 | Key | Name | Due |
-|---|---|---|
+| --- | --- | --- |
 | S1 | Sprint 1 | 2026-11-17 |
 | S2 | Sprint 2 | 2026-11-24 |
 | S3 | Testing and fixes | 2026-11-27 |
@@ -72,7 +72,7 @@ name (for example "## PRD"). Links to Google Docs cannot be read: export the doc
 to markdown in the repo or paste it inline.
 
 | Document | Source |
-|---|---|
+| --- | --- |
 | FSD | docs/FSD.md |
 
 Acceptance criteria must have IDs so tasks can reference them, written like:
@@ -90,4 +90,4 @@ scope apply to every task. Tags are left out of the issues.
 
 ## Sign-off
 
-- [ ] I reviewed every section of this file and it is correct. Hizu - 11/6/2026
+- [x] I reviewed every section of this file and it is correct. Hizu - 11/6/2026

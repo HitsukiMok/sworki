@@ -5,7 +5,7 @@
   "milestone": "S1",
   "size": "L",
   "features": ["FR-03"],
-  "assignees": [],
+  "assignees": ["Judh"],
   "goal": "Build the student schedule screen from the UX-S1-01 wireframes, using FullCalendar (free edition) as listed in FSD §7.1: a Monday-to-Saturday grid to add, edit and delete classes (course code, day, start, end), and the work preferences form (earliest and latest work time, travel buffer dropdown with 0, 30, 60 and 90 minutes, maximum weekly work hours, On-site/Remote/Either). Show the weekly calendar with classes and free time and a link to Matched Jobs (the page is built in FE-S2-01). Show BE-S1-03's validation messages for overlapping or invalid classes. Works at 360 px (NFR-03). FullCalendar is approved in the ref.md tech stack; check the installed version before using its API.",
   "specRefs": [
     { "path": "docs/FSD.md", "section": "§4.1 FR-03; §7.1 Front end; §6 NFR-03" }

@@ -134,22 +134,26 @@
   "FE-S1-01": {
     "number": 12,
     "url": "https://github.com/HitsukiMok/sidequest/issues/12",
-    "hash": "53eb94ff779e5508",
+    "hash": "ebb6cb33c17a3a79",
     "labels": [
       "lane:frontend",
       "size:M"
     ],
-    "assignees": []
+    "assignees": [
+      "JudhBryceLbrb"
+    ]
   },
   "FE-S1-02": {
     "number": 13,
     "url": "https://github.com/HitsukiMok/sidequest/issues/13",
-    "hash": "ee32a268d97ae42e",
+    "hash": "adbc6b3e34f96af5",
     "labels": [
       "lane:frontend",
       "size:L"
     ],
-    "assignees": []
+    "assignees": [
+      "JudhBryceLbrb"
+    ]
   },
   "FE-S1-03": {
     "number": 14,
@@ -178,12 +182,14 @@
   "FE-S2-01": {
     "number": 16,
     "url": "https://github.com/HitsukiMok/sidequest/issues/16",
-    "hash": "dbd2e71895cd6aca",
+    "hash": "bb59654ae386a4ec",
     "labels": [
       "lane:frontend",
       "size:M"
     ],
-    "assignees": []
+    "assignees": [
+      "JudhBryceLbrb"
+    ]
   },
   "FE-S2-02": {
     "number": 17,
@@ -224,12 +230,14 @@
   "OP-S2-02": {
     "number": 20,
     "url": "https://github.com/HitsukiMok/sidequest/issues/20",
-    "hash": "60efc933b5d8d03b",
+    "hash": "9895b2b7ee75c5b8",
     "labels": [
       "lane:devops",
       "size:S"
     ],
-    "assignees": []
+    "assignees": [
+      "JudhBryceLbrb"
+    ]
   },
   "OP-S3-01": {
     "number": 21,
@@ -246,12 +254,14 @@
   "OP-S3-02": {
     "number": 22,
     "url": "https://github.com/HitsukiMok/sidequest/issues/22",
-    "hash": "8b9734cb6d7bd329",
+    "hash": "b73ee5f19d6f8269",
     "labels": [
       "lane:devops",
       "size:S"
     ],
-    "assignees": []
+    "assignees": [
+      "JudhBryceLbrb"
+    ]
   },
   "UX-S3-01": {
     "number": 23,

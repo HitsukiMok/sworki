@@ -5,7 +5,7 @@
   "milestone": "S1",
   "size": "M",
   "features": ["FR-01", "FR-02"],
-  "assignees": [],
+  "assignees": ["Judh"],
   "goal": "Razor views with Bootstrap 5, built from the UX-S1-01 wireframes, for the actions in BE-S1-02: sign-up (full name, email, password, Student/Employer choice, consent checkbox), login, the student profile form (student number, college, year level, skill tags), the employer profile form (company name, business type, contact number, address), and placeholder student and employer dashboards. Show the validation and error messages that BE-S1-02 returns. Every form includes the antiforgery token (NFR-02) and works at 360 px (NFR-03).",
   "specRefs": [
     { "path": "docs/FSD.md", "section": "§4.1 FR-01, FR-02; §6 NFR-02, NFR-03" }
