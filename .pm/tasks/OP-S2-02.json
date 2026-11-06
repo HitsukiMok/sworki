@@ -1,0 +1,22 @@
+{
+  "id": "OP-S2-02",
+  "title": "Cross-browser, mobile and timed usability check",
+  "lane": "OP",
+  "milestone": "S2",
+  "size": "S",
+  "features": [],
+  "assignees": [],
+  "goal": "On the deployed app, run the FSD §5 main flow and the employer flow in current Chrome, Edge, Firefox and Safari on desktop and mobile (NFR-04), and at 360 px wide (NFR-03). Time a new student entering a full weekly schedule and a new employer posting a job with shifts (target under 5 minutes each). Record the results and the browsers in `docs/test-results.md`, and open a bug issue through pm-time for each failure.",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§5 main flow; §6 NFR-03, NFR-04" }
+  ],
+  "acceptance": [],
+  "doneWhen": [
+    "`docs/test-results.md` lists each browser and both timed tasks with pass or fail"
+  ],
+  "testPlan": [
+    { "ac": "S2", "text": "NFR-04: the main flow completes in each of the 4 browsers on desktop and mobile" },
+    { "ac": "S2", "text": "NFR-03: schedule entry and job posting each take under 5 minutes at 360 px" }
+  ],
+  "dependsOn": ["FE-S2-01", "FE-S2-02", "OP-S1-03"]
+}

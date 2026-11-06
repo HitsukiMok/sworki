@@ -1,0 +1,29 @@
+{
+  "id": "OP-S2-01",
+  "title": "FR-05 test suite T-01 to T-11 gating deployment",
+  "lane": "OP",
+  "milestone": "S2",
+  "size": "M",
+  "features": ["FR-05"],
+  "assignees": ["Hizuki"],
+  "goal": "Write the FSD §4.1 FR-05 test cases as automated tests that run in CI on every pull request and gate the deploy job (NFR-06): T-01 to T-10 as xUnit unit tests against the BE-S2-01 matcher, and T-11 as an integration test that also goes through the BE-S2-02 Apply recheck. Use the stated baseline: a class on Monday 13:00–16:00, a 30-minute travel buffer and a 07:00 earliest work time, unless a case says otherwise. Name each test after its ID, for example `T01_OnsiteShiftEndingBeforeClass_IsShown`. Use synthetic data only.",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-05 test cases T-01 to T-11; §6 NFR-06" }
+  ],
+  "acceptance": ["FR-05-AC1", "FR-05-AC2", "FR-05-AC3", "FR-05-AC4", "FR-05-AC5", "FR-05-AC6", "FR-05-AC7", "FR-05-AC8", "FR-05-AC10"],
+  "doneWhen": [
+    "T-01 to T-11 pass in CI, and a failing T-test blocks the deploy job"
+  ],
+  "testPlan": [
+    { "ac": "FR-05-AC1", "text": "T-01: On-site Mon 09:00–12:00 → shown" },
+    { "ac": "FR-05-AC2", "text": "T-02: On-site Mon 10:00–12:45 → hidden" },
+    { "ac": "FR-05-AC3", "text": "T-03: On-site Mon 16:00–20:00 → hidden; T-04: Remote Mon 16:00–20:00 → shown" },
+    { "ac": "FR-05-AC4", "text": "T-05: On-site Mon 12:59–13:01, buffer 0 → hidden" },
+    { "ac": "FR-05-AC5", "text": "T-06: Fixed Mon 09:00–11:00 + 14:00–17:00 → hidden; T-07: same as Flexible, Min_Shifts 1 → shown with shift fit 0.5" },
+    { "ac": "FR-05-AC6", "text": "T-08: shift fits but goes over the weekly hour limit → hidden" },
+    { "ac": "FR-05-AC7", "text": "T-09: job with no skill tags → shown, skill match 1" },
+    { "ac": "FR-05-AC8", "text": "T-10: Tue 06:00–08:00 → hidden (before 07:00)" },
+    { "ac": "FR-05-AC10", "text": "T-11: add a conflicting class, then refresh and Apply → job gone and Apply refused" }
+  ],
+  "dependsOn": ["BE-S2-01", "BE-S2-02", "OP-S1-03"]
+}

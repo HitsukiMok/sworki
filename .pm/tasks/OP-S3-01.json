@@ -1,0 +1,22 @@
+{
+  "id": "OP-S3-01",
+  "title": "Full regression test pass on the deployed app",
+  "lane": "OP",
+  "milestone": "S3",
+  "size": "M",
+  "features": ["FR-01", "FR-02", "FR-03", "FR-04", "FR-05", "FR-06"],
+  "assignees": ["Hizuki"],
+  "goal": "On the deployed App Service build, run every acceptance criterion FR-01-AC1 to FR-06-AC6 and the NFR checks (NFR-01 to NFR-06) by hand, using synthetic accounts only, and confirm that T-01 to T-11 pass in CI. Record pass or fail for each ID in `docs/test-results.md` (the file started in OP-S2-02). Open one bug issue through pm-time for each failure, in the lane of the code that failed.",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-01 to FR-06; §6 NFR-01 to NFR-06; §8.2 Testing and fixes" }
+  ],
+  "acceptance": [],
+  "doneWhen": [
+    "`docs/test-results.md` has a pass or fail for every FR-01 to FR-06 AC and every NFR",
+    "Every failure has a bug issue"
+  ],
+  "testPlan": [
+    { "ac": "S3", "text": "every AC ID from FR-01-AC1 to FR-06-AC6 appears in docs/test-results.md with a result" }
+  ],
+  "dependsOn": ["OP-S2-01", "OP-S2-02", "BE-S2-03"]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "UX-S1-01",
+  "title": "Wireframes: account, schedule and job posting screens",
+  "lane": "UX",
+  "milestone": "S1",
+  "size": "M",
+  "features": ["FR-01", "FR-02", "FR-03", "FR-04"],
+  "assignees": ["Nix"],
+  "goal": "Figma wireframes, at 360 px mobile and desktop width, for: sign-up with the Student/Employer choice and the consent checkbox, login with its error states, the student and employer profile forms, the Monday-to-Saturday class schedule grid with the work preferences form and the weekly calendar view, the employer job post form with add/remove shift rows, and the employer job list with applicant counts. Post the Figma link in this issue. The layouts must let a new user finish the schedule or a job post in under 5 minutes on a phone (NFR-03).",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-01 to FR-04; §5 main flow; §6 NFR-03" }
+  ],
+  "acceptance": [],
+  "doneWhen": [
+    "Wireframes for every listed screen are linked in this issue",
+    "Judh has reviewed them"
+  ],
+  "testPlan": [
+    { "ac": "S1", "text": "open each wireframe in the 360 px frame → nothing needs horizontal scrolling" }
+  ],
+  "dependsOn": []
+}

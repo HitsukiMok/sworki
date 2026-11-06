@@ -1,0 +1,26 @@
+{
+  "id": "BE-S1-02",
+  "title": "Sign-up, login, onboarding and role checks (back end)",
+  "lane": "BE",
+  "milestone": "S1",
+  "size": "L",
+  "features": ["FR-01", "FR-02"],
+  "assignees": ["Hizuki"],
+  "goal": "Build the sign-up and login controllers and view models on ASP.NET Core Identity. Sign-up takes full name, email, password, a role (Student or Employer only) and consent to the processing of schedule and documents (NFR-05); sign-up is refused without consent. A student email must end in an Active Approved School Domain. Each email can belong to only one account. Lock the account for 5 minutes after 5 failed logins. After sign-up, a student completes the student profile (student number, college, year level, skill tags) and is sent to the schedule screen (BE-S1-03); an employer completes the employer profile (company name, business type, contact number, address). Login sends each user to their role's dashboard. Every controller and action checks the role (NFR-02), and Admin cannot be chosen at sign-up. The views are FE-S1-01. The approved domain list comes only from the seed script (BE-S1-01); the PM decided on 2026-11-06 that the MVP has no Admin screen for it.",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-01, FR-02; §6 NFR-02, NFR-05" }
+  ],
+  "acceptance": ["FR-01-AC1", "FR-01-AC2", "FR-01-AC3", "FR-01-AC4", "FR-02-AC1", "FR-02-AC2", "FR-02-AC3", "FR-02-AC5"],
+  "doneWhen": [],
+  "testPlan": [
+    { "ac": "FR-01-AC1", "text": "student signs up with a synthetic @iskolarngbayan.pup.edu.ph email and logs in → student dashboard" },
+    { "ac": "FR-01-AC2", "text": "employer signs up with any email and logs in → employer dashboard" },
+    { "ac": "FR-01-AC3", "text": "student email @gmail.com → error; email already in use → error; wrong password → error" },
+    { "ac": "FR-01-AC4", "text": "5 wrong passwords in a row → account locked; correct password within 5 minutes → refused" },
+    { "ac": "FR-02-AC1", "text": "post sign-up with role Admin → refused; Student and Employer → accepted" },
+    { "ac": "FR-02-AC2", "text": "complete the student profile → fields saved with the Student role and redirected to the schedule screen" },
+    { "ac": "FR-02-AC3", "text": "complete the employer profile → fields saved with the Employer role" },
+    { "ac": "FR-02-AC5", "text": "student requests an employer-only action → 403 and nothing changes" }
+  ],
+  "dependsOn": ["BE-S1-01"]
+}

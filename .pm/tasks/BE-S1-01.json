@@ -1,0 +1,22 @@
+{
+  "id": "BE-S1-01",
+  "title": "Data model, migrations and seed script",
+  "lane": "BE",
+  "milestone": "S1",
+  "size": "L",
+  "features": ["FR-02"],
+  "assignees": ["Rehana"],
+  "goal": "Build the EF Core entities, DbContext and initial migration for every table and field in FSD §7.2: User Account (the Identity user, extended), Student Profile, Class Block, Employer Profile, Job Listing, Job Shift, Job Application with Application_Shift, and Approved School Domain, plus the skill tags that students and jobs use. Days run Monday to Saturday; store times as time of day. Add a seed script that creates the Admin account, with its password read from user-secrets or an environment variable (never committed), and the approved domain `iskolarngbayan.pup.edu.ph`. Seed data must be synthetic only (RA 10173).",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§7.2 Data requirements; §4.1 FR-02 (FR-02-AC4)" }
+  ],
+  "acceptance": ["FR-02-AC4"],
+  "doneWhen": [
+    "`dotnet ef database update` on an empty LocalDB creates every §7.2 table"
+  ],
+  "testPlan": [
+    { "ac": "FR-02-AC4", "text": "run the seed on an empty database → exactly one Admin account exists and the PUP domain is Active" },
+    { "ac": "S1", "text": "`dotnet ef database update` on an empty LocalDB → all §7.2 tables exist with the listed fields" }
+  ],
+  "dependsOn": ["OP-S1-02"]
+}

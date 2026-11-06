@@ -10,5 +10,259 @@
     "assignees": [
       "HitsukiMok"
     ]
+  },
+  "OP-S1-02": {
+    "number": 2,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/2",
+    "hash": "0433291b27f27e5d",
+    "labels": [
+      "lane:devops",
+      "size:M"
+    ],
+    "assignees": [
+      "HitsukiMok"
+    ]
+  },
+  "BE-S1-01": {
+    "number": 3,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/3",
+    "hash": "8da62f32ce5b1be5",
+    "labels": [
+      "lane:backend",
+      "size:L"
+    ],
+    "assignees": [
+      "sakisw3b"
+    ]
+  },
+  "BE-S1-02": {
+    "number": 4,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/4",
+    "hash": "96d789014d180307",
+    "labels": [
+      "lane:backend",
+      "size:L"
+    ],
+    "assignees": [
+      "HitsukiMok"
+    ]
+  },
+  "BE-S1-03": {
+    "number": 5,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/5",
+    "hash": "84a23f6eff5a5eee",
+    "labels": [
+      "lane:backend",
+      "size:M"
+    ],
+    "assignees": [
+      "sakisw3b"
+    ]
+  },
+  "BE-S1-04": {
+    "number": 6,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/6",
+    "hash": "e4ff22f093c3aa85",
+    "labels": [
+      "lane:backend",
+      "size:M"
+    ],
+    "assignees": [
+      "sakisw3b"
+    ]
+  },
+  "BE-S2-01": {
+    "number": 7,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/7",
+    "hash": "c36318d934e4a1d8",
+    "labels": [
+      "lane:backend",
+      "size:L"
+    ],
+    "assignees": [
+      "sakisw3b"
+    ]
+  },
+  "BE-S2-02": {
+    "number": 8,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/8",
+    "hash": "c4a95c4d5c469d67",
+    "labels": [
+      "lane:backend",
+      "size:M"
+    ],
+    "assignees": [
+      "HitsukiMok"
+    ]
+  },
+  "BE-S2-03": {
+    "number": 9,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/9",
+    "hash": "941eded1971cd344",
+    "labels": [
+      "lane:backend",
+      "size:S"
+    ],
+    "assignees": [
+      "sakisw3b"
+    ]
+  },
+  "BE-S3-01": {
+    "number": 10,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/10",
+    "hash": "ee79081501d9d3f3",
+    "labels": [
+      "lane:backend",
+      "size:S"
+    ],
+    "assignees": [
+      "sakisw3b"
+    ]
+  },
+  "UX-S1-01": {
+    "number": 11,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/11",
+    "hash": "07bfd1ace81fe77f",
+    "labels": [
+      "lane:design",
+      "size:M"
+    ],
+    "assignees": [
+      "nicole-partible"
+    ]
+  },
+  "FE-S1-01": {
+    "number": 12,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/12",
+    "hash": "53eb94ff779e5508",
+    "labels": [
+      "lane:frontend",
+      "size:M"
+    ],
+    "assignees": []
+  },
+  "FE-S1-02": {
+    "number": 13,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/13",
+    "hash": "ee32a268d97ae42e",
+    "labels": [
+      "lane:frontend",
+      "size:L"
+    ],
+    "assignees": []
+  },
+  "FE-S1-03": {
+    "number": 14,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/14",
+    "hash": "8847aae35d0a0ce6",
+    "labels": [
+      "lane:frontend",
+      "size:M"
+    ],
+    "assignees": [
+      "nicole-partible"
+    ]
+  },
+  "UX-S2-01": {
+    "number": 15,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/15",
+    "hash": "8b8142ccc1c4e42e",
+    "labels": [
+      "lane:design",
+      "size:M"
+    ],
+    "assignees": [
+      "nicole-partible"
+    ]
+  },
+  "FE-S2-01": {
+    "number": 16,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/16",
+    "hash": "dbd2e71895cd6aca",
+    "labels": [
+      "lane:frontend",
+      "size:M"
+    ],
+    "assignees": []
+  },
+  "FE-S2-02": {
+    "number": 17,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/17",
+    "hash": "d2c366de1c3765ca",
+    "labels": [
+      "lane:frontend",
+      "size:M"
+    ],
+    "assignees": [
+      "nicole-partible"
+    ]
+  },
+  "OP-S1-03": {
+    "number": 18,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/18",
+    "hash": "eae1b863e17503e5",
+    "labels": [
+      "lane:devops",
+      "size:M"
+    ],
+    "assignees": [
+      "HitsukiMok"
+    ]
+  },
+  "OP-S2-01": {
+    "number": 19,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/19",
+    "hash": "200bdf2da62c3afc",
+    "labels": [
+      "lane:devops",
+      "size:M"
+    ],
+    "assignees": [
+      "HitsukiMok"
+    ]
+  },
+  "OP-S2-02": {
+    "number": 20,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/20",
+    "hash": "60efc933b5d8d03b",
+    "labels": [
+      "lane:devops",
+      "size:S"
+    ],
+    "assignees": []
+  },
+  "OP-S3-01": {
+    "number": 21,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/21",
+    "hash": "9d08ac872a565bf0",
+    "labels": [
+      "lane:devops",
+      "size:M"
+    ],
+    "assignees": [
+      "HitsukiMok"
+    ]
+  },
+  "OP-S3-02": {
+    "number": 22,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/22",
+    "hash": "8b9734cb6d7bd329",
+    "labels": [
+      "lane:devops",
+      "size:S"
+    ],
+    "assignees": []
+  },
+  "UX-S3-01": {
+    "number": 23,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/23",
+    "hash": "49b3606d8ffa9e76",
+    "labels": [
+      "lane:design",
+      "size:S"
+    ],
+    "assignees": [
+      "nicole-partible"
+    ]
   }
 }

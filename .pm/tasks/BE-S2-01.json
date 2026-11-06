@@ -1,0 +1,23 @@
+{
+  "id": "BE-S2-01",
+  "title": "Matching engine: hard filter and match score",
+  "lane": "BE",
+  "milestone": "S2",
+  "size": "L",
+  "features": ["FR-05", "FR-04"],
+  "assignees": ["Rehana"],
+  "goal": "Build the FR-05 matcher as a service that takes a student and returns their matched jobs, implementing FSD §4.1 \"FR-05 step 1: hard filter\" and \"FR-05 step 2: match score\" exactly as written. Step 1: class conflict with the travel buffer for On-site and 0 for Remote; the work window; Fixed jobs need every shift to fit and Flexible jobs at least Min_Shifts; weekly hours including jobs already Hired; and status (Active, openings left, not already applied). Step 2: the weighted skill, shift-fit, location and pay factors from the §4.1 table, rounded to a whole number from 0 to 100, sorted by score descending, newest first on ties. Recompute every time the page opens (§8.3). Return each card's reason line. Students see only their own matches. Expose a check that BE-S2-02 calls to recheck one job before Apply. The test suite T-01 to T-11 is OP-S2-01.",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-05 step 1 and step 2; §6 NFR-01, NFR-06" }
+  ],
+  "acceptance": ["FR-05-AC1", "FR-05-AC2", "FR-05-AC3", "FR-05-AC4", "FR-05-AC5", "FR-05-AC6", "FR-05-AC7", "FR-05-AC8", "FR-05-AC9", "FR-04-AC5"],
+  "doneWhen": [
+    "NFR-01: the matched list for one student returns in under 3 seconds with 500 Active synthetic jobs on LocalDB"
+  ],
+  "testPlan": [
+    { "ac": "FR-05-AC9", "text": "two jobs with equal scores → the newer Created_At is listed first" },
+    { "ac": "FR-04-AC5", "text": "Closed job or job with no openings left → not in the matched list" },
+    { "ac": "S2", "text": "NFR-01: seed 500 Active synthetic jobs → matched list returns in under 3 s" }
+  ],
+  "dependsOn": ["BE-S1-03", "BE-S1-04"]
+}

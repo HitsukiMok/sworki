@@ -1,0 +1,21 @@
+{
+  "id": "FE-S1-03",
+  "title": "Job post form and employer job list views",
+  "lane": "FE",
+  "milestone": "S1",
+  "size": "M",
+  "features": ["FR-04"],
+  "assignees": ["Nix"],
+  "goal": "Razor views from the UX-S1-01 wireframes for the actions in BE-S1-04: the job post and edit form (title, description, hourly rate, skill tags, On-site/Remote, address shown and required for On-site, openings, Fixed/Flexible with Min_Shifts for Flexible, and shift rows that can be added and removed with vanilla JavaScript), and the employer job list with each job's status, applicant count and Edit/Close actions. Show BE-S1-04's validation messages. Works at 360 px (NFR-03).",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-04; §6 NFR-03" }
+  ],
+  "acceptance": ["FR-04-AC1", "FR-04-AC2", "FR-04-AC3", "FR-04-AC4", "FR-04-AC5"],
+  "doneWhen": [],
+  "testPlan": [
+    { "ac": "FR-04-AC2 (web)", "text": "choose On-site → the address field shows and is required; choose Remote → it hides" },
+    { "ac": "FR-04-AC5 (web)", "text": "the employer job list shows each job's applicant count" },
+    { "ac": "S1", "text": "NFR-03: a new employer posts a 3-shift job on a 360 px screen in under 5 minutes" }
+  ],
+  "dependsOn": ["UX-S1-01", "BE-S1-04"]
+}

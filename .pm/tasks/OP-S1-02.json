@@ -1,0 +1,24 @@
+{
+  "id": "OP-S1-02",
+  "title": "Scaffold MVC app, test project and CI build",
+  "lane": "OP",
+  "milestone": "S1",
+  "size": "M",
+  "features": [],
+  "assignees": ["Hizuki"],
+  "goal": "Create the solution: an ASP.NET Core MVC project on .NET 10 with Razor views, Bootstrap 5 and ASP.NET Core Identity, EF Core on SQL Server LocalDB in development, and an xUnit test project that references it. Turn on HTTPS redirection and HSTS, and validate the antiforgery token on every POST form (NFR-02). Connection strings come only from user-secrets or environment variables. Add a GitHub Actions workflow that runs `dotnet build` and `dotnet test` on every pull request and every push to main. Replace the README line \"Setup instructions coming after scaffolding\" with the real setup steps.",
+  "specRefs": [
+    { "path": "ref.md", "section": "Tech stack" },
+    { "path": "docs/FSD.md", "section": "§7.1 Platform and tech stack; §6 NFR-02" }
+  ],
+  "acceptance": [],
+  "doneWhen": [
+    "`dotnet build` and `dotnet test` pass locally and in GitHub Actions",
+    "A teammate follows the README setup steps on a clean clone and the app runs"
+  ],
+  "testPlan": [
+    { "ac": "S1", "text": "open a pull request → the CI workflow runs build and test and reports green" },
+    { "ac": "S1", "text": "NFR-02: request over http → redirected to https; POST a form without the antiforgery token → 400" }
+  ],
+  "dependsOn": []
+}

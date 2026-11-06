@@ -1,0 +1,24 @@
+{
+  "id": "BE-S2-03",
+  "title": "Student account and data deletion",
+  "lane": "BE",
+  "milestone": "S2",
+  "size": "S",
+  "features": [],
+  "assignees": ["Rehana"],
+  "goal": "NFR-05 (RA 10173): a student can delete their account and data at any time. Add a confirmed Delete Account action for the logged-in student that removes their User Account, Student Profile, Class Blocks and Job Applications (with Application_Shift rows), then signs them out. Only the account owner can do this (NFR-02). PM decision (2026-11-06): the student's applications are removed completely, so they also disappear from every employer's applicant list and from applicant counts. The confirmation step must tell the student this before they confirm, for example: \"Deleting your account permanently removes your profile, schedule and all your job applications. Employers you applied to will no longer see your applications. This cannot be undone.\"",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§6 NFR-05; §7.2" }
+  ],
+  "acceptance": [],
+  "doneWhen": [
+    "After deletion, no row in any §7.2 table references the deleted student"
+  ],
+  "testPlan": [
+    { "ac": "S2", "text": "student with classes and 2 applications deletes the account → all their rows are gone and login fails" },
+    { "ac": "S2", "text": "a student posts delete for another user's account → refused" },
+    { "ac": "S2", "text": "open Delete Account → the warning that applications disappear from employers' lists shows before confirming" },
+    { "ac": "S2", "text": "after deletion, the employer's applicant list and applicant count no longer include that student" }
+  ],
+  "dependsOn": ["BE-S2-02"]
+}

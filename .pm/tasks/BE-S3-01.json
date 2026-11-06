@@ -1,0 +1,22 @@
+{
+  "id": "BE-S3-01",
+  "title": "Synthetic demo seed data",
+  "lane": "BE",
+  "milestone": "S3",
+  "size": "S",
+  "features": [],
+  "assignees": ["Rehana"],
+  "goal": "Extend the BE-S1-01 seed script with an opt-in demo data set for the final presentation (FSD §8.2: \"Demo with seeded data\"): synthetic students with class schedules, synthetic employers with On-site, Remote, Fixed and Flexible jobs, and applications in each status, chosen so the §5 main flow shows both shown and hidden jobs. All names, emails and companies must be obviously fake (RA 10173). The demo data must never be seeded in production unless it is switched on explicitly.",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§5 main flow; §8.2 Final presentation" }
+  ],
+  "acceptance": [],
+  "doneWhen": [
+    "Running the seed with the demo switch on an empty database gives a working demo of the §5 main flow"
+  ],
+  "testPlan": [
+    { "ac": "S3", "text": "seed demo data, then log in as the demo student → Matched Jobs shows at least one job and hides at least one conflicting job" },
+    { "ac": "S3", "text": "run the seed without the demo switch → no demo rows are created" }
+  ],
+  "dependsOn": ["BE-S2-03"]
+}
