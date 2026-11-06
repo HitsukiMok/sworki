@@ -1,0 +1,22 @@
+{
+  "id": "BE-S1-03",
+  "title": "Class schedule and work preferences (back end)",
+  "lane": "BE",
+  "milestone": "S1",
+  "size": "M",
+  "features": ["FR-03"],
+  "assignees": ["Rehana"],
+  "goal": "Student-only controller actions to add, edit and delete Class Blocks (course code, day Monday to Saturday, start time, end time) and to save work preferences (earliest and latest work time, travel buffer of 0, 30, 60 or 90 minutes, maximum weekly work hours, location preference On-site, Remote or Either). Reject a class whose end is at or before its start, or that overlaps another of the student's classes on the same day (A.start < B.end and B.start < A.end), and return a validation message. A student can read and change only their own blocks and preferences (NFR-02). Provide the data the weekly calendar in FE-S1-02 needs.",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-03; §7.2 Student Profile, Class Block" }
+  ],
+  "acceptance": ["FR-03-AC1", "FR-03-AC2", "FR-03-AC3"],
+  "doneWhen": [],
+  "testPlan": [
+    { "ac": "FR-03-AC1", "text": "save Mon 09:00–10:30 and Mon 10:30–12:00 → both saved (touching is not overlapping)" },
+    { "ac": "FR-03-AC2", "text": "save Mon 10:00–10:00 → refused; save Mon 10:00–11:00 when Mon 10:30–12:00 exists → refused" },
+    { "ac": "FR-03-AC3", "text": "save travel buffer 45 → refused; save buffer 30 with the other preferences → all stored" },
+    { "ac": "FR-03-AC3", "text": "student A posts an edit to student B's class block → refused and B's block is unchanged" }
+  ],
+  "dependsOn": ["BE-S1-01", "BE-S1-02"]
+}

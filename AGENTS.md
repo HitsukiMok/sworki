@@ -36,6 +36,34 @@ manager's approval and a `ref.md` update first.
 - No real student or employer data in code, seed data, tests, logs or screenshots. Use synthetic data only.
 - Secrets live in user-secrets or environment variables. Never commit connection strings, keys or passwords.
 
+## Project board (GitHub Projects)
+Board: https://github.com/users/HitsukiMok/projects/1 (project number `1`, owner `HitsukiMok`).
+Every issue is a card. The Status column means:
+
+| Status | Meaning | Who moves it, and when |
+|---|---|---|
+| Backlog | Blocked: at least one "Depends on" issue is not Done | pm-time sync puts new issues here |
+| Ready | Every "Depends on" issue is Done; can be started | Whoever closes the last blocking issue moves the issues it unblocks |
+| In progress | The assignee is working on it (branch or PR open) | The assignee, before writing the first line of code |
+| Done | PR merged and every Definition of Done box is true | Automatic when the issue closes; check it moved |
+
+Rules for agents:
+- Start only from a card in Ready that is assigned to the person you work for. Never pick up a Backlog card.
+- When you start, move the card to In progress and say so in your reply.
+- Link the PR to the issue with `Closes #<issue>` in the PR body, so the merge closes the issue.
+- After the merge, check the card is Done. Then open each issue whose "Depends on" list includes this one, and move it to Ready only if all of its dependencies are now Done.
+- If you get blocked mid-task, move the card back to Backlog and comment on the issue saying what blocks it.
+- Never move someone else's card to In progress, and never change assignees, labels, milestones or issue bodies on the board. Those come from pm-time.
+
+Moving a card (run from the repo root; the IDs below are fixed for this board):
+```sh
+# item ID of the card for issue <N>
+gh project item-list 1 --owner HitsukiMok --format json --limit 200 --jq '.items[] | select(.content.number == <N>) | .id'
+# set Status: Backlog 7cac5e2c, Ready 0f4b4858, In progress 24a9a57f, Done fc384eb9
+gh project item-edit --project-id PVT_kwHOBisHoc4BqdHU --id <ITEM_ID> --field-id PVTSSF_lAHOBisHoc4BqdHUzho0LHY --single-select-option-id <OPTION_ID>
+```
+The token needs the `project` scope (`gh auth refresh -s project`).
+
 ## pm-time
 - Plan and create issues only through pm-time (`.pm/tasks/` → `pm.mjs sync`). Never hand-edit an issue body.
 - Never tick the sign-off box in `ref.md`; only the project manager does.

@@ -1,15 +1,15 @@
 {
-  "hash": "e0183a66ec65521c",
+  "hash": "c3f5f33204348b47",
   "sections": {
     "(top)": "f3876e83f3926dbd",
-    "Project": "de66ee50bdbb8ab3",
-    "Team": "2cfa9375dbfcd1f5",
-    "Lanes": "4bcf32aa48a86909",
-    "Sprints": "e27624086da1e7b0",
-    "Tech stack": "5cf9d5abeb9d3491",
-    "Spec documents": "6c3b45a21a8d0a0c",
+    "Project": "499ec965e00cad9c",
+    "Team": "2a142b10cecf09d0",
+    "Lanes": "c3ad7c95055db9cf",
+    "Sprints": "7cddcd2365f5305a",
+    "Tech stack": "47e4718bd0b45e87",
+    "Spec documents": "de3fd0e4c082c315",
     "Definition of done": "6ad5641665198e6e"
   },
-  "signedAt": "2026-11-06T09:22:21.083Z",
+  "signedAt": "2026-11-06T13:14:51.851Z",
   "pending": false
 }

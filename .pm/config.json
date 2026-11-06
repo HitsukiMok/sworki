@@ -8,7 +8,7 @@
   "showOwner": false,
   "project": {
     "owner": "@me",
-    "number": 0,
-    "fields": { "Status": "=Todo", "Size": "size", "Lane": "lane" }
+    "number": 1,
+    "fields": { "Status": "=Backlog", "Size": "size", "Lane": "lane" }
   }
 }

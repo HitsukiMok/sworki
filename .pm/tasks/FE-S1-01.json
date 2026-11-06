@@ -1,0 +1,22 @@
+{
+  "id": "FE-S1-01",
+  "title": "Sign-up, login and onboarding views",
+  "lane": "FE",
+  "milestone": "S1",
+  "size": "M",
+  "features": ["FR-01", "FR-02"],
+  "assignees": ["Judh"],
+  "goal": "Razor views with Bootstrap 5, built from the UX-S1-01 wireframes, for the actions in BE-S1-02: sign-up (full name, email, password, Student/Employer choice, consent checkbox), login, the student profile form (student number, college, year level, skill tags), the employer profile form (company name, business type, contact number, address), and placeholder student and employer dashboards. Show the validation and error messages that BE-S1-02 returns. Every form includes the antiforgery token (NFR-02) and works at 360 px (NFR-03).",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-01, FR-02; §6 NFR-02, NFR-03" }
+  ],
+  "acceptance": ["FR-01-AC1", "FR-01-AC2", "FR-01-AC3", "FR-02-AC1", "FR-02-AC2", "FR-02-AC3"],
+  "doneWhen": [],
+  "testPlan": [
+    { "ac": "FR-01-AC3 (web)", "text": "submit sign-up with a non-approved student email → the error message shows on the form" },
+    { "ac": "FR-02-AC1 (web)", "text": "the role choice shows only Student and Employer" },
+    { "ac": "FR-02-AC2 (web)", "text": "submit the student profile → lands on the schedule screen" },
+    { "ac": "S1", "text": "open every view at 360 px wide → nothing needs horizontal scrolling" }
+  ],
+  "dependsOn": ["UX-S1-01", "BE-S1-02"]
+}

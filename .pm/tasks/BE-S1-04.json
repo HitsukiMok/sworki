@@ -1,0 +1,23 @@
+{
+  "id": "BE-S1-04",
+  "title": "Job posting with shifts (back end)",
+  "lane": "BE",
+  "milestone": "S1",
+  "size": "M",
+  "features": ["FR-04"],
+  "assignees": ["Rehana"],
+  "goal": "Employer-only controller actions to create, edit and close a Job Listing with its Job Shifts: title, description, hourly rate, skill tags, work mode (On-site or Remote), address, openings, schedule type (Fixed or Flexible), Min_Shifts for Flexible jobs, and one or more shifts (day, start, end). Validate: hourly rate above ₱0, each shift starts and ends on the same day, the job's shifts do not overlap each other, and an On-site job has an address. A new job is Active; Close sets it to Closed. An employer can edit or close only their own jobs (NFR-02). Provide the employer's job list with each job's applicant count (FR-04-AC5); the student matched list half of FR-04-AC5 is BE-S2-01.\n\nTODO(question): the FSD does not give limits for Min_Shifts (for example at least 1 and at most the number of shifts). Confirm before adding that validation.",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-04; §7.2 Job Listing, Job Shift" }
+  ],
+  "acceptance": ["FR-04-AC1", "FR-04-AC2", "FR-04-AC3", "FR-04-AC4", "FR-04-AC5"],
+  "doneWhen": [],
+  "testPlan": [
+    { "ac": "FR-04-AC1", "text": "rate ₱0 → refused; shifts Mon 09:00–12:00 and Mon 11:00–13:00 → refused; valid job → saved as Active" },
+    { "ac": "FR-04-AC2", "text": "On-site job with no address → refused; Remote job with no address → saved" },
+    { "ac": "FR-04-AC3", "text": "Flexible job saves Min_Shifts; Fixed job requires every shift" },
+    { "ac": "FR-04-AC4", "text": "employer closes own job → Closed; employer edits another employer's job → refused" },
+    { "ac": "FR-04-AC5", "text": "job with 2 applications → employer job list shows applicant count 2" }
+  ],
+  "dependsOn": ["BE-S1-01", "BE-S1-02"]
+}

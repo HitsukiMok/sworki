@@ -1,0 +1,22 @@
+{
+  "id": "UX-S2-01",
+  "title": "Wireframes: matched jobs, apply and application tracking",
+  "lane": "UX",
+  "milestone": "S2",
+  "size": "M",
+  "features": ["FR-05", "FR-06"],
+  "assignees": ["Nix"],
+  "goal": "Figma wireframes, at 360 px mobile and desktop width, for: the student Matched Jobs list, with job cards showing the score and the reason line (for example \"3 of 4 skills · 5 of 6 shifts fit · Remote\"); the job detail page with the Flexible shift picker, the Apply button and the message shown when the recheck refuses an application; the student application tracker with Withdraw; and the employer applicant list with Shortlist, Hire and Decline. Post the Figma link in this issue at the start of Sprint 2, because FE-S2-01 and FE-S2-02 are built from it.",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-05, FR-06; §5 main flow" }
+  ],
+  "acceptance": [],
+  "doneWhen": [
+    "Wireframes for every listed screen are linked in this issue",
+    "Judh has reviewed them"
+  ],
+  "testPlan": [
+    { "ac": "S2", "text": "open each wireframe in the 360 px frame → nothing needs horizontal scrolling" }
+  ],
+  "dependsOn": ["UX-S1-01"]
+}

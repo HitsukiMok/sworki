@@ -1,0 +1,21 @@
+{
+  "id": "FE-S2-02",
+  "title": "Student application tracker and employer applicant list",
+  "lane": "FE",
+  "milestone": "S2",
+  "size": "M",
+  "features": ["FR-06"],
+  "assignees": ["Nix"],
+  "goal": "Razor views from the UX-S2-01 wireframes for BE-S2-02: the student application tracker on the student dashboard (each application's job, status and a Withdraw button only while Pending), and the employer applicant list for each job (the student's name, college, year level and skills; Shortlist and Decline buttons while Pending; Hire and Decline while Shortlisted; no buttons for final statuses). Works at 360 px (NFR-03).",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-06; §7.2 Student Profile access" }
+  ],
+  "acceptance": ["FR-06-AC3", "FR-06-AC4", "FR-06-AC5", "FR-06-AC6"],
+  "doneWhen": [],
+  "testPlan": [
+    { "ac": "FR-06-AC3 (web)", "text": "Pending row shows Shortlist and Decline; Shortlisted row shows Hire and Decline" },
+    { "ac": "FR-06-AC5 (web)", "text": "Hired, Declined or Withdrawn row shows no action buttons" },
+    { "ac": "FR-06-AC6 (web)", "text": "employer changes a status → the student tracker shows it after refresh" }
+  ],
+  "dependsOn": ["UX-S2-01", "BE-S2-02"]
+}

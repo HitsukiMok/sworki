@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SideQuest.Web/SideQuest.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SideQuest.Tests/SideQuest.Tests.csproj" />
+  </Folder>
+</Solution>

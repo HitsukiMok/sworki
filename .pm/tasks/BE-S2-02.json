@@ -1,0 +1,25 @@
+{
+  "id": "BE-S2-02",
+  "title": "Applications, recheck on Apply and status transitions (back end)",
+  "lane": "BE",
+  "milestone": "S2",
+  "size": "M",
+  "features": ["FR-06", "FR-05"],
+  "assignees": ["Hizuki"],
+  "goal": "Student Apply action: recheck the job against the student's current schedule with BE-S2-01's check; if it still fits, create a Job Application as Pending, otherwise refuse with a message. For a Flexible job, save the chosen shifts in Application_Shift and check them against the current schedule. Status changes allowed: the employer moves Pending to Shortlisted or Declined, and Shortlisted to Hired or Declined; the student moves Pending to Withdrawn. Hired, Declined and Withdrawn are final. Only the hiring employer can change status, and only the applicant can withdraw (NFR-02). Update Updated_At on every change. Provide the student tracker list and the employer applicant list; the employer sees a student's name, college, year level and skills only after that student applies (§7.2, NFR-05).",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-06, FR-05; §7.2 Job Application; §6 NFR-02, NFR-05" }
+  ],
+  "acceptance": ["FR-06-AC1", "FR-06-AC2", "FR-06-AC3", "FR-06-AC4", "FR-06-AC5", "FR-06-AC6", "FR-05-AC10"],
+  "doneWhen": [],
+  "testPlan": [
+    { "ac": "FR-06-AC1", "text": "Apply to a fitting job → one Pending application" },
+    { "ac": "FR-06-AC2", "text": "Flexible job, pick a shift that now conflicts → refused" },
+    { "ac": "FR-06-AC3", "text": "Pending → Hired → refused; Pending → Shortlisted → Hired → accepted" },
+    { "ac": "FR-06-AC4", "text": "student withdraws a Pending application → Withdrawn" },
+    { "ac": "FR-06-AC5", "text": "change a Declined application to Shortlisted → refused" },
+    { "ac": "FR-06-AC6", "text": "employer shortlists → student tracker shows Shortlisted on refresh" },
+    { "ac": "FR-05-AC10", "text": "add a conflicting class, then Apply → refused and no application is created" }
+  ],
+  "dependsOn": ["BE-S2-01"]
+}
