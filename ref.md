@@ -51,10 +51,14 @@ rename this heading to "Sprints".
 |---|---|---|
 | S1 | Sprint 1 | 2026-11-17 |
 | S2 | Sprint 2 | 2026-11-24 |
+| S3 | Testing and fixes | 2026-11-27 |
 
 ## Tech stack
 
 - ASP.NET Core MVC on .NET 10 with Razor views and Bootstrap 5
+- FullCalendar (free edition) for the weekly schedule grid (approved by the PM, 2026-11-06)
+- Microsoft.AspNetCore.Mvc.Testing, test project only, for xUnit integration tests (approved by the PM, 2026-11-06)
+- System.Security.Cryptography.Pkcs pinned to 10.0.14 to patch GHSA-846f-f764-76mx, pulled in through EF Core SqlServer (approved by the PM, 2026-11-06)
 - ASP.NET Core Identity
 - Entity Framework Core with Azure SQL Database (SQL Server LocalDB in development)
 - xUnit
@@ -86,4 +90,4 @@ scope apply to every task. Tags are left out of the issues.
 
 ## Sign-off
 
-- [x] I reviewed every section of this file and it is correct. Hizu - 11/6/2026
+- [ ] I reviewed every section of this file and it is correct. Hizu - 11/6/2026
