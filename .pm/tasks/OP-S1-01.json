@@ -1,0 +1,25 @@
+{
+  "id": "OP-S1-01",
+  "title": "Initialize SideQuest repository",
+  "lane": "OP",
+  "milestone": "S1",
+  "size": "S",
+  "features": [],
+  "assignees": ["Hizuki"],
+  "goal": "Create the private repository HitsukiMok/sidequest with branch main and commit the project setup files: ref.md (signed off), AGENTS.md, CLAUDE.md, docs/FSD.md with acceptance criteria FR-01-AC1 to FR-06-AC6, the pm-time config in .pm/, a .NET .gitignore that keeps the pm-time ignore lines, and a README with the project name and the purpose from FSD section 1.1. No product code; scaffolding is a separate task.",
+  "specRefs": [
+    { "path": "ref.md", "section": "Project, Team, Lanes, Sprints, Tech stack" },
+    { "path": "docs/FSD.md", "section": "§1.1 Purpose, §4.1 FR-01 to FR-06" }
+  ],
+  "acceptance": [],
+  "doneWhen": [
+    "HitsukiMok/sidequest exists as a private repository with main as the default branch",
+    "The setup files are committed on main in commit `chore: initialize SideQuest repository`",
+    "`pm.mjs check` passes on the committed ref.md"
+  ],
+  "testPlan": [
+    { "ac": "S1", "text": "run `node pm.mjs check` from the project root → exits 0 with \"ref.md is ready\"" },
+    { "ac": "S1", "text": "`gh repo view HitsukiMok/sidequest --json visibility,defaultBranchRef` → PRIVATE, main" }
+  ],
+  "dependsOn": []
+}

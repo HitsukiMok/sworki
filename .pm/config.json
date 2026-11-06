@@ -1,0 +1,14 @@
+{
+  "titleFormat": "{id} · {title}",
+  "workplanFile": "docs/workplan.md",
+  "footerLinks": [{ "label": "Backlog", "path": "docs/workplan.md" }],
+  "githubMilestones": true,
+  "sizeLabels": true,
+  "extraLabels": [],
+  "showOwner": false,
+  "project": {
+    "owner": "@me",
+    "number": 0,
+    "fields": { "Status": "=Todo", "Size": "size", "Lane": "lane" }
+  }
+}

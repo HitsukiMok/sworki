@@ -1,0 +1,14 @@
+{
+  "OP-S1-01": {
+    "number": 1,
+    "url": "https://github.com/HitsukiMok/sidequest/issues/1",
+    "hash": "4e322aaaa10c5993",
+    "labels": [
+      "lane:devops",
+      "size:S"
+    ],
+    "assignees": [
+      "HitsukiMok"
+    ]
+  }
+}
