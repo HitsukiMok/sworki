@@ -34,6 +34,13 @@ Steps (run from the repository root):
    dotnet test SWorki.slnx
    ```
 
+## Branches
+
+- `dev`: the default branch and the preview environment. Branch from it as `feat/<TASK-ID>-short-name`, then open your PR back into `dev`.
+- `main`: production. The project manager promotes `dev` to `main` with a release PR.
+
+See AGENTS.md for the full workflow.
+
 ## Layout
 
 - `src/SWorki.Web`: the ASP.NET Core MVC app (Razor views, Bootstrap 5, Identity, EF Core)

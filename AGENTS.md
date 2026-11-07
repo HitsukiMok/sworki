@@ -26,9 +26,13 @@ App Service. Adding or swapping a framework or NuGet package needs the project
 manager's approval and a `ref.md` update first.
 
 ## Workflow
-- Work only from a GitHub issue. Branch: `feat/<TASK-ID>-short-name` (e.g. `feat/BE-S2-01-matching-filter`).
+- Work only from a GitHub issue. Branch from an up-to-date `dev`: `feat/<TASK-ID>-short-name` (e.g. `feat/BE-S2-01-matching-filter`).
 - Commits: `<type>: <summary>` with a `Refs: #<issue>` line.
-- Open a PR to `main`; it needs one approving review and green CI.
+- Branches:
+  - `dev` is the default branch and the preview environment. Every PR targets `dev`, needs one approving review and a green `build-test` check, and deploys to the preview app once merged.
+  - `main` is production. Only the project manager merges into it, through a release PR from `dev` to `main`.
+  - Never open a PR to `main` and never push to `dev` or `main` directly.
+- "Deployed to the shared environment" in the Definition of Done means the dev preview app.
 - Done means every box in the issue's Definition of Done is true.
 - Stay inside the issue's Goal, AC IDs and Definition of Done. Report anything else you find instead of fixing it.
 - Fill in every section of `.github/pull_request_template.md`. Tick a box only when it is true.

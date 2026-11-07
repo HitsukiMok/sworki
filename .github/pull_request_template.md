@@ -1,4 +1,5 @@
 <!--
+Base branch: dev (only the PM's release PRs target main).
 Title: <TASK-ID>: <issue title>
 Tick a box only if it's true right now. If a box stays unticked, say why on the same line.
 -->

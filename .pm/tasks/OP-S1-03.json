@@ -1,23 +1,23 @@
 {
   "id": "OP-S1-03",
-  "title": "Azure App Service and Azure SQL deployment pipeline",
+  "title": "Azure preview and production deployment pipeline",
   "lane": "OP",
   "milestone": "S1",
   "size": "M",
   "features": [],
   "assignees": ["Hizuki"],
-  "goal": "On the Azure for Students subscription, create an Azure App Service on the F1 Free plan and an Azure SQL Database on the free offer. Add a deploy job to the GitHub Actions workflow from OP-S1-02: on every merge to main, after build and tests pass, publish the app and apply the EF Core migrations from BE-S1-01. Keep the connection string and publish credentials in GitHub secrets and App Service settings, never in the repo. Note in the README that the first request after the database has been idle is slow (NFR-01).",
+  "goal": "On the Azure for Students subscription, create one App Service plan on the F1 Free tier with two apps, preview and production, and two Azure SQL Databases on the free offer, one for each app. Add deploy jobs to the GitHub Actions workflow from OP-S1-02, using one GitHub environment per app (preview, production). After build and tests pass, a merge to dev deploys the preview app and a merge to main deploys the production app; each job publishes the app and applies the BE-S1-01 EF Core migrations to its own database. F1 has no deployment slots, so preview is a separate app, not a slot. Keep the connection string and publish credentials in GitHub secrets and App Service settings, never in the repo. Note in the README that the first request after the database has been idle is slow (NFR-01).",
   "specRefs": [
     { "path": "docs/FSD.md", "section": "§7.1 Hosting and Database; §6 NFR-01" }
   ],
   "acceptance": [],
   "doneWhen": [
-    "A merge to main deploys to the App Service URL with no manual steps",
-    "The deployed app connects to Azure SQL with all migrations applied"
+    "A merge to dev deploys the preview app, and a merge to main deploys the production app, with no manual steps",
+    "Each deployed app connects to its own Azure SQL database with all migrations applied"
   ],
   "testPlan": [
-    { "ac": "S1", "text": "merge a pull request to main → the deploy job runs and the App Service URL serves the new build over HTTPS" },
-    { "ac": "S1", "text": "a failing test on main → the deploy job does not run" }
+    { "ac": "S1", "text": "merge a pull request to dev → the preview deploy runs and the preview URL serves the new build over HTTPS; merge the release PR dev → main → the production URL serves it" },
+    { "ac": "S1", "text": "a failing test on dev or main → no deploy job runs" }
   ],
   "dependsOn": ["OP-S1-02", "BE-S1-01"]
 }
