@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SideQuest.Web.Data;
+using SWorki.Web.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,5 +48,5 @@ app.MapRazorPages()
 
 app.Run();
 
-// Lets WebApplicationFactory<Program> in SideQuest.Tests start the app.
+// Lets WebApplicationFactory<Program> in SWorki.Tests start the app.
 public partial class Program { }

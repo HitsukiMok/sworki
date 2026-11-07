@@ -16,6 +16,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet restore SideQuest.slnx
-      - run: dotnet build SideQuest.slnx --no-restore --configuration Release
-      - run: dotnet test SideQuest.slnx --no-build --configuration Release
+      - run: dotnet restore SWorki.slnx
+      - run: dotnet build SWorki.slnx --no-restore --configuration Release
+      - run: dotnet test SWorki.slnx --no-build --configuration Release

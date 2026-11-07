@@ -1,7 +1,7 @@
 {
   "OP-S1-01": {
     "number": 1,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/1",
+    "url": "https://github.com/HitsukiMok/sworki/issues/1",
     "hash": "4e322aaaa10c5993",
     "labels": [
       "lane:devops",
@@ -13,8 +13,8 @@
   },
   "OP-S1-02": {
     "number": 2,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/2",
-    "hash": "0433291b27f27e5d",
+    "url": "https://github.com/HitsukiMok/sworki/issues/2",
+    "hash": "2518770574e1e0f7",
     "labels": [
       "lane:devops",
       "size:M"
@@ -25,8 +25,8 @@
   },
   "BE-S1-01": {
     "number": 3,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/3",
-    "hash": "8da62f32ce5b1be5",
+    "url": "https://github.com/HitsukiMok/sworki/issues/3",
+    "hash": "67f84e1026f2bf73",
     "labels": [
       "lane:backend",
       "size:L"
@@ -37,8 +37,8 @@
   },
   "BE-S1-02": {
     "number": 4,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/4",
-    "hash": "96d789014d180307",
+    "url": "https://github.com/HitsukiMok/sworki/issues/4",
+    "hash": "7f7c9289dc4aeea9",
     "labels": [
       "lane:backend",
       "size:L"
@@ -49,8 +49,8 @@
   },
   "BE-S1-03": {
     "number": 5,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/5",
-    "hash": "84a23f6eff5a5eee",
+    "url": "https://github.com/HitsukiMok/sworki/issues/5",
+    "hash": "86c654a213f342ef",
     "labels": [
       "lane:backend",
       "size:M"
@@ -61,8 +61,8 @@
   },
   "BE-S1-04": {
     "number": 6,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/6",
-    "hash": "e4ff22f093c3aa85",
+    "url": "https://github.com/HitsukiMok/sworki/issues/6",
+    "hash": "f73bac5702071835",
     "labels": [
       "lane:backend",
       "size:M"
@@ -73,8 +73,8 @@
   },
   "BE-S2-01": {
     "number": 7,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/7",
-    "hash": "c36318d934e4a1d8",
+    "url": "https://github.com/HitsukiMok/sworki/issues/7",
+    "hash": "e744e50864f6acf2",
     "labels": [
       "lane:backend",
       "size:L"
@@ -85,8 +85,8 @@
   },
   "BE-S2-02": {
     "number": 8,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/8",
-    "hash": "c4a95c4d5c469d67",
+    "url": "https://github.com/HitsukiMok/sworki/issues/8",
+    "hash": "37b2e3a63e17cfa4",
     "labels": [
       "lane:backend",
       "size:M"
@@ -97,8 +97,8 @@
   },
   "BE-S2-03": {
     "number": 9,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/9",
-    "hash": "941eded1971cd344",
+    "url": "https://github.com/HitsukiMok/sworki/issues/9",
+    "hash": "f1d10662c19d387f",
     "labels": [
       "lane:backend",
       "size:S"
@@ -109,8 +109,8 @@
   },
   "BE-S3-01": {
     "number": 10,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/10",
-    "hash": "ee79081501d9d3f3",
+    "url": "https://github.com/HitsukiMok/sworki/issues/10",
+    "hash": "1c1f912ccf767380",
     "labels": [
       "lane:backend",
       "size:S"
@@ -121,8 +121,8 @@
   },
   "UX-S1-01": {
     "number": 11,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/11",
-    "hash": "07bfd1ace81fe77f",
+    "url": "https://github.com/HitsukiMok/sworki/issues/11",
+    "hash": "4d634779bd82c480",
     "labels": [
       "lane:design",
       "size:M"
@@ -133,8 +133,8 @@
   },
   "FE-S1-01": {
     "number": 12,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/12",
-    "hash": "ebb6cb33c17a3a79",
+    "url": "https://github.com/HitsukiMok/sworki/issues/12",
+    "hash": "5970086eebfd47a1",
     "labels": [
       "lane:frontend",
       "size:M"
@@ -145,8 +145,8 @@
   },
   "FE-S1-02": {
     "number": 13,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/13",
-    "hash": "adbc6b3e34f96af5",
+    "url": "https://github.com/HitsukiMok/sworki/issues/13",
+    "hash": "bebaa91823daefa0",
     "labels": [
       "lane:frontend",
       "size:L"
@@ -157,8 +157,8 @@
   },
   "FE-S1-03": {
     "number": 14,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/14",
-    "hash": "8847aae35d0a0ce6",
+    "url": "https://github.com/HitsukiMok/sworki/issues/14",
+    "hash": "b83c4ffe639b221b",
     "labels": [
       "lane:frontend",
       "size:M"
@@ -169,8 +169,8 @@
   },
   "UX-S2-01": {
     "number": 15,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/15",
-    "hash": "8b8142ccc1c4e42e",
+    "url": "https://github.com/HitsukiMok/sworki/issues/15",
+    "hash": "047c2fe0e035f243",
     "labels": [
       "lane:design",
       "size:M"
@@ -181,8 +181,8 @@
   },
   "FE-S2-01": {
     "number": 16,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/16",
-    "hash": "bb59654ae386a4ec",
+    "url": "https://github.com/HitsukiMok/sworki/issues/16",
+    "hash": "41166465447b55c0",
     "labels": [
       "lane:frontend",
       "size:M"
@@ -193,8 +193,8 @@
   },
   "FE-S2-02": {
     "number": 17,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/17",
-    "hash": "d2c366de1c3765ca",
+    "url": "https://github.com/HitsukiMok/sworki/issues/17",
+    "hash": "222e61ed2feaf3dd",
     "labels": [
       "lane:frontend",
       "size:M"
@@ -205,8 +205,8 @@
   },
   "OP-S1-03": {
     "number": 18,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/18",
-    "hash": "eae1b863e17503e5",
+    "url": "https://github.com/HitsukiMok/sworki/issues/18",
+    "hash": "b5ca96c4d8f36ab1",
     "labels": [
       "lane:devops",
       "size:M"
@@ -217,8 +217,8 @@
   },
   "OP-S2-01": {
     "number": 19,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/19",
-    "hash": "200bdf2da62c3afc",
+    "url": "https://github.com/HitsukiMok/sworki/issues/19",
+    "hash": "e27102cec53d5b67",
     "labels": [
       "lane:devops",
       "size:M"
@@ -229,8 +229,8 @@
   },
   "OP-S2-02": {
     "number": 20,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/20",
-    "hash": "9895b2b7ee75c5b8",
+    "url": "https://github.com/HitsukiMok/sworki/issues/20",
+    "hash": "02b976542dfa8386",
     "labels": [
       "lane:devops",
       "size:S"
@@ -241,8 +241,8 @@
   },
   "OP-S3-01": {
     "number": 21,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/21",
-    "hash": "9d08ac872a565bf0",
+    "url": "https://github.com/HitsukiMok/sworki/issues/21",
+    "hash": "f0444bbdd498bb15",
     "labels": [
       "lane:devops",
       "size:M"
@@ -253,8 +253,8 @@
   },
   "OP-S3-02": {
     "number": 22,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/22",
-    "hash": "b73ee5f19d6f8269",
+    "url": "https://github.com/HitsukiMok/sworki/issues/22",
+    "hash": "34af4f69bad95073",
     "labels": [
       "lane:devops",
       "size:S"
@@ -265,8 +265,8 @@
   },
   "UX-S3-01": {
     "number": 23,
-    "url": "https://github.com/HitsukiMok/sidequest/issues/23",
-    "hash": "49b3606d8ffa9e76",
+    "url": "https://github.com/HitsukiMok/sworki/issues/23",
+    "hash": "6eb82bc19e35add1",
     "labels": [
       "lane:design",
       "size:S"

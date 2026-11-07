@@ -1,4 +1,4 @@
-namespace SideQuest.Web.Models;
+namespace SWorki.Web.Models;
 
 public class ErrorViewModel
 {

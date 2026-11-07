@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SWorki.Web/SWorki.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SWorki.Tests/SWorki.Tests.csproj" />
+  </Folder>
+</Solution>

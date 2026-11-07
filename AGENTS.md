@@ -1,4 +1,4 @@
-# AGENTS.md: SideQuest
+# AGENTS.md: SWorki
 
 Rules for every AI agent and contributor working in this repository.
 

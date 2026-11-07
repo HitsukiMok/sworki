@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 
-namespace SideQuest.Web.Data.Migrations
+namespace SWorki.Web.Data.Migrations
 {
     public partial class CreateIdentitySchema : Migration
     {

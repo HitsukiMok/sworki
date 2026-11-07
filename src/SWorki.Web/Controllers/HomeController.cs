@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using SideQuest.Web.Models;
+using SWorki.Web.Models;
 
-namespace SideQuest.Web.Controllers;
+namespace SWorki.Web.Controllers;
 
 public class HomeController : Controller
 {
