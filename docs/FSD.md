@@ -307,7 +307,7 @@ These describe how well the app must work, not what it does. Keep each one measu
 | Front end | ASP.NET Core MVC Razor views, Bootstrap 5 and vanilla JavaScript; FullCalendar (free edition) for the weekly schedule grid |
 | Back end | C\# ASP.NET Core MVC on .NET 10, Entity Framework Core, ASP.NET Core Identity; xUnit for unit tests |
 | Database | Azure SQL Database free offer (serverless, auto-pauses when idle); SQL Server LocalDB during development |
-| Hosting | Azure App Service, F1 Free plan, on an Azure for Students subscription; GitHub Actions deploys every merge to main (move to the B1 plan if F1 is too slow) |
+| Hosting | Azure App Service, F1 Free plan, on an Azure for Students subscription; two apps on the same plan, each with its own free Azure SQL database: a preview app that GitHub Actions deploys on every merge to dev, and a production app deployed on every merge to main (move to the B1 plan if F1 is too slow) |
 | External services / APIs | Azure Blob Storage for CoR uploads (FR-07); Azure Communication Services Email for verification links and notices (FR-10); Azure AI Document Intelligence only if FR-08 is built. All usage stays within the Azure for Students credit. |
 
 ### **7.2 Data requirements**

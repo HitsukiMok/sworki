@@ -14,7 +14,8 @@ Keep it up to date. When something here changes, run `pm.mjs check`, then
 | Name | SWorki: Working Student Job Matcher |
 | Profile | standard |
 | Repository | HitsukiMok/sworki |
-| Default branch | main |
+| Default branch | dev |
+| Production branch | main (release PRs from dev, merged by the PM only) |
 | Deadline | 2026-11-30 |
 
 ## Team
@@ -90,4 +91,4 @@ scope apply to every task. Tags are left out of the issues.
 
 ## Sign-off
 
-- [x] I reviewed every section of this file and it is correct. Hizu - 11/6/2026
+- [x] I reviewed every section of this file and it is correct. Hizu - 11/7/2026
