@@ -11,9 +11,9 @@ Keep it up to date. When something here changes, run `pm.mjs check`, then
 
 | Field | Value |
 | --- | --- |
-| Name | SideQuest: Working Student Job Matcher |
+| Name | SWorki: Working Student Job Matcher |
 | Profile | standard |
-| Repository | HitsukiMok/sidequest |
+| Repository | HitsukiMok/sworki |
 | Default branch | main |
 | Deadline | 2026-11-30 |
 

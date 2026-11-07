@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>aspnet-SideQuest.Web-c589a8d6-b049-4a73-ba91-6f2801e43455</UserSecretsId>
+    <UserSecretsId>aspnet-SWorki.Web-c589a8d6-b049-4a73-ba91-6f2801e43455</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

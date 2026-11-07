@@ -4,7 +4,7 @@
 
 | Field | Details |
 | :---- | :---- |
-| Application name | SideQuest: Working Student Job Matcher |
+| Application name | SWorki: Working Student Job Matcher |
 | Proposal no. | 3 of 3 |
 | Course | Application Development and Emerging Technologies |
 | Instructor | Mr. Eugene Andrew Bato |
@@ -25,7 +25,7 @@
 
 ### **1.1 Purpose**
 
-SideQuest is a web application that matches working students with part-time jobs whose shifts do not conflict with their class schedules. Students enter their weekly class schedule, employers post jobs broken into individual shifts, and the system lists only the jobs a student can attend without missing class, ranked by how well they fit. The group proposes it so that students can earn an income without having to choose between work and class.
+SWorki is a web application that matches working students with part-time jobs whose shifts do not conflict with their class schedules. Students enter their weekly class schedule, employers post jobs broken into individual shifts, and the system lists only the jobs a student can attend without missing class, ranked by how well they fit. The group proposes it so that students can earn an income without having to choose between work and class.
 
 ### **1.2 Scope**
 
@@ -66,7 +66,7 @@ Many working students have to choose between work and class when their shifts an
 
 ### **2.2 Proposed solution**
 
-SideQuest stores each student’s class schedule as time blocks and each job as a set of shifts. A matching engine removes every job whose shifts overlap a class (with travel time added), then ranks the remaining jobs by skill match, how many shifts fit, location preference and pay. Students apply to a matched job in one click, and employers review and update applications in their own dashboard.
+SWorki stores each student’s class schedule as time blocks and each job as a set of shifts. A matching engine removes every job whose shifts overlap a class (with travel time added), then ranks the remaining jobs by skill match, how many shifts fit, location preference and pay. Students apply to a matched job in one click, and employers review and update applications in their own dashboard.
 
 ### **2.3 Objectives**
 
@@ -78,7 +78,7 @@ The application aims to:
 
 ## **3\. Target users**
 
-SideQuest has three user types.
+SWorki has three user types.
 
 | User type | Description | What they need from the app | Access level |
 | :---- | :---- | :---- | :---- |

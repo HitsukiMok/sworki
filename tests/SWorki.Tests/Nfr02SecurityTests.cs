@@ -1,7 +1,7 @@
-﻿using System.Net;
+using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace SideQuest.Tests;
+namespace SWorki.Tests;
 
 // NFR-02: HTTPS only, and every POST form is protected by an antiforgery token.
 public class Nfr02SecurityTests : IClassFixture<WebApplicationFactory<Program>>
@@ -13,7 +13,7 @@ public class Nfr02SecurityTests : IClassFixture<WebApplicationFactory<Program>>
         _factory = factory.WithWebHostBuilder(b =>
         {
             // Placeholder only; these tests never open a database connection.
-            b.UseSetting("ConnectionStrings:DefaultConnection", "Server=(localdb)\\mssqllocaldb;Database=SideQuestTests;Trusted_Connection=True");
+            b.UseSetting("ConnectionStrings:DefaultConnection", "Server=(localdb)\\mssqllocaldb;Database=SWorkiTests;Trusted_Connection=True");
             b.UseSetting("https_port", "443");
         });
     }
