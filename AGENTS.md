@@ -30,6 +30,9 @@ manager's approval and a `ref.md` update first.
 - Commits: `<type>: <summary>` with a `Refs: #<issue>` line.
 - Open a PR to `main`; it needs one approving review and green CI.
 - Done means every box in the issue's Definition of Done is true.
+- Stay inside the issue's Goal, AC IDs and Definition of Done. Report anything else you find instead of fixing it.
+- Fill in every section of `.github/pull_request_template.md`. Tick a box only when it is true.
+- Protected paths: `docs/`, `ref.md`, `.github/`, `.pm/`. Do not change them unless the project manager approved that change. CODEOWNERS makes GitHub require the PM's review on any PR that touches them.
 - Name tests after their IDs, e.g. `T01_OnsiteShiftEndingBeforeClass_IsShown`.
 
 ## Privacy and secrets (RA 10173)
