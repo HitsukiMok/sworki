@@ -33,8 +33,6 @@ jobs:
           ISSUES_TOKEN: ${{ github.token }}
           # Classic PAT with only the `project` scope; the default token cannot edit user-owned Projects.
           PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
-          PROJECT_OWNER: HitsukiMok
-          PROJECT_NUMBER: 1
           PROJECT_ID: PVT_kwHOBisHoc4BqdHU
           STATUS_FIELD: PVTSSF_lAHOBisHoc4BqdHUzho0LHY
           READY: 0f4b4858
@@ -49,7 +47,18 @@ jobs:
 
           open=$(GH_TOKEN=$ISSUES_TOKEN gh issue list -R "$REPO" --state open --limit 500 --json number,body \
             | jq --argjson c "$CLOSED" 'map(select(.number != $c))')
-          items=$(GH_TOKEN=$PROJECT_TOKEN gh project item-list "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json --limit 500)
+          # Query the board by its node ID. `gh project item-list --owner` must look up the owner type first,
+          # which fails with "unknown owner type" for some tokens.
+          items=$(GH_TOKEN=$PROJECT_TOKEN gh api graphql --paginate -f id="$PROJECT_ID" -f query='
+            query($id: ID!, $endCursor: String) {
+              node(id: $id) { ... on ProjectV2 { items(first: 100, after: $endCursor) {
+                pageInfo { hasNextPage endCursor }
+                nodes { id
+                  status: fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+                  content { ... on Issue { number repository { nameWithOwner } } } } } } } }' \
+            --jq '.data.node.items.nodes[] | {id, status: .status.name, number: .content.number, repo: .content.repository.nameWithOwner}' \
+            | jq -s .)
+          echo "Board cards read: $(jq length <<<"$items")"
 
           for n in $(jq -r '.[].number' <<<"$open"); do
             deps=$(jq -r --argjson n "$n" '.[] | select(.number == $n) | .body' <<<"$open" | tr -d '\r' | blockers)
@@ -62,14 +71,17 @@ jobs:
             if [ -n "$still_open" ]; then echo "#$n stays: still blocked by$still_open"; continue; fi
 
             card=$(jq -c --argjson n "$n" --arg repo "$REPO" \
-              '.items[] | select(.content.number == $n and .content.repository == $repo)' <<<"$items" | head -1)
+              '.[] | select(.number == $n and .repo == $repo)' <<<"$items" | head -1)
             if [ -z "$card" ]; then echo "#$n: no board card, skipped"; continue; fi
             status=$(jq -r '.status // ""' <<<"$card")
             if [ "$status" != "Backlog" ]; then echo "#$n: status is '$status', left as is"; continue; fi
 
             echo "#$n: all blockers closed -> Ready"
             if [ "$DRY_RUN" != "true" ]; then
-              GH_TOKEN=$PROJECT_TOKEN gh project item-edit --project-id "$PROJECT_ID" --id "$(jq -r '.id' <<<"$card")" \
-                --field-id "$STATUS_FIELD" --single-select-option-id "$READY" >/dev/null
+              GH_TOKEN=$PROJECT_TOKEN gh api graphql -f project="$PROJECT_ID" -f item="$(jq -r '.id' <<<"$card")" \
+                -f field="$STATUS_FIELD" -f option="$READY" -f query='
+                mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+                  updateProjectV2ItemFieldValue(input: {projectId: $project, itemId: $item, fieldId: $field,
+                    value: {singleSelectOptionId: $option}}) { projectV2Item { id } } }' >/dev/null
             fi
           done
