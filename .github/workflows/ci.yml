@@ -18,4 +18,17 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet restore SWorki.slnx
       - run: dotnet build SWorki.slnx --no-restore --configuration Release
+      # SQL Server for the database tests (FR-02-AC4, S1); they apply the migrations to a throwaway DB.
+      # The sa password is generated per run and masked, so nothing is committed.
+      - name: Start SQL Server
+        run: |
+          SA_PASSWORD="Ci-$(openssl rand -hex 16)-Aa1!"
+          echo "::add-mask::$SA_PASSWORD"
+          docker run -d --name mssql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$SA_PASSWORD" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          echo "SWORKI_TEST_CONNECTION=Server=localhost,1433;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True" >> "$GITHUB_ENV"
+          for i in $(seq 1 60); do
+            docker logs mssql 2>&1 | grep -q "SQL Server is now ready for client connections" && exit 0
+            sleep 2
+          done
+          docker logs mssql; exit 1
       - run: dotnet test SWorki.slnx --no-build --configuration Release
