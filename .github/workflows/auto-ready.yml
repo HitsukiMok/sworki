@@ -58,7 +58,12 @@ jobs:
                   content { ... on Issue { number repository { nameWithOwner } } } } } } } }' \
             --jq '.data.node.items.nodes[] | {id, status: .status.name, number: .content.number, repo: .content.repository.nameWithOwner}' \
             | jq -s .)
-          echo "Board cards read: $(jq length <<<"$items")"
+          linked=$(jq '[.[] | select(.number != null)] | length' <<<"$items")
+          echo "Board cards read: $(jq length <<<"$items"), linked to a visible issue: $linked"
+          if [ "$linked" = "0" ]; then
+            echo "::error::PROJECT_TOKEN can see the board but not the issues on it. The repo is private, so the token also needs the 'repo' scope."
+            exit 1
+          fi
 
           for n in $(jq -r '.[].number' <<<"$open"); do
             deps=$(jq -r --argjson n "$n" '.[] | select(.number == $n) | .body' <<<"$open" | tr -d '\r' | blockers)
