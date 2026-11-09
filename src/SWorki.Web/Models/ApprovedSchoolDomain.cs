@@ -5,14 +5,10 @@ namespace SWorki.Web.Models
     public class ApprovedSchoolDomain
     {
         [Key]
-        public int DomainId { get; set; }
-
-        [Required]
-        public string SchoolName { get; set; } = string.Empty;
-
-        [Required]
-        public string EmailDomain { get; set; } = string.Empty;
-
+        public int Domain_ID { get; set; }
+        public string School_Name { get; set; } = string.Empty;
+        public string Domain { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

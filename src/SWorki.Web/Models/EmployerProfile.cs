@@ -1,25 +1,17 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema; 
 
 namespace SWorki.Web.Models
 {
     public class EmployerProfile
     {
         [Key]
-        public int EmployerID { get; set; }
-
-        [Required]
-        public string UserID { get; set; } = string.Empty;
-
-        [ForeignKey("UserID")]
+        public int Employer_ID { get; set; }
+        public string UserId { get; set; } = string.Empty;
         public ApplicationUser User { get; set; } = null!;
 
-        [Required]
-        public string CompanyName { get; set; } = string.Empty;
-        public string BusinessType { get; set; } = string.Empty;
-        public string ContactNumber { get; set; } = string.Empty;
-        public string BusinessAddress { get; set; } = string.Empty;
-
-        public ICollection<JobListing> JobListings { get; set; } = new List<JobListing>();
+        public string Company_Name { get; set; } = string.Empty;
+        public string Business_Type { get; set; } = string.Empty;
+        public string Contact_Number { get; set; } = string.Empty;
+        public string Business_Address { get; set; } = string.Empty;
     }
 }

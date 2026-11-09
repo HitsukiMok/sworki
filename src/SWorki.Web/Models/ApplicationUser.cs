@@ -4,11 +4,11 @@ namespace SWorki.Web.Models
 {
     public class ApplicationUser : IdentityUser
     {
-        public string FullName { get; set; } = string.Empty;
-        public string Role { get; set; } = "Student"; // Student, Employer, Admin
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-        public StudentProfile? StudentProfile { get; set; }
-        public EmployerProfile? EmployerProfile { get; set; }
+        public string Full_Name { get; set; } = string.Empty;
+        public DateTime? Login_Email_Verified_At { get; set; }
+        public string? Personal_Email { get; set; }
+        public bool Personal_Email_Verified { get; set; }
+        public bool Is_Active { get; set; } = true;
+        public DateTime Created_At { get; set; } = DateTime.UtcNow;
     }
 }

@@ -1,34 +1,55 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using SWorki.Web.Models;
 
 namespace SWorki.Web.Data
 {
     public static class DbInitializer
     {
-        public static async Task InitializeAsync(IServiceProvider serviceProvider, IConfiguration configuration)
+        public static async Task InitializeAsync(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole> roleManager,
+            IConfiguration configuration,
+            ILogger logger)
         {
-            using var context = new ApplicationDbContext(
-                serviceProvider.GetRequiredService<DbContextOptions<ApplicationDbContext>>());
-    
-            await context.Database.EnsureCreatedAsync();
-
-            if (!await context.ApprovedSchoolDomains.AnyAsync(d => d.EmailDomain == "pup.edu.ph"))
+            // 1. Seed FSD §7.2 Approved School Domain
+            string approvedDomain = "iskolarngbayan.pup.edu.ph";
+            if (!await context.ApprovedSchoolDomains.AnyAsync(d => d.Domain == approvedDomain))
             {
                 context.ApprovedSchoolDomains.Add(new ApprovedSchoolDomain
                 {
-                    SchoolName = "Polytechnic University of the Philippines",
-                    EmailDomain = "pup.edu.ph",
-                    IsActive = true
+                    Domain = approvedDomain,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
                 });
                 await context.SaveChangesAsync();
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation("Seeded approved school domain: {Domain}", approvedDomain);
+                }
             }
 
-            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            // 2. Seed Identity Roles
+            string[] roles = { "Admin", "Student", "Employer" };
+            foreach (var role in roles)
+            {
+                if (!await roleManager.RoleExistsAsync(role))
+                {
+                    await roleManager.CreateAsync(new IdentityRole(role));
+                }
+            }
 
-            string adminEmail = configuration["AdminSettings:Email"] ?? "admin@sworki.local";
-            string adminPassword = configuration["AdminSettings:Password"] ?? "AdminDefaultPass123!";
-            string adminName = configuration["AdminSettings:FullName"] ?? "System Administrator";
+            // 3. Seed Admin Account (NFR-02 Compliance: No hardcoded fallback password)
+            var adminEmail = "admin@sworki.local";
+            var adminPassword = configuration["AdminSettings:Password"];
+
+            if (string.IsNullOrEmpty(adminPassword))
+            {
+                throw new InvalidOperationException("AdminSettings:Password is not configured in user-secrets.");
+            }
 
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
             if (adminUser == null)
@@ -37,16 +58,21 @@ namespace SWorki.Web.Data
                 {
                     UserName = adminEmail,
                     Email = adminEmail,
-                    FullName = adminName,
-                    Role = "Admin",
                     EmailConfirmed = true,
-                    CreatedAt = DateTime.UtcNow
+                    Is_Active = true,
+                    Login_Email_Verified_At = DateTime.UtcNow
                 };
 
                 var result = await userManager.CreateAsync(adminUser, adminPassword);
-                if (!result.Succeeded)
+                if (result.Succeeded)
                 {
-                    throw new Exception("Failed to create default admin account: " + string.Join(", ", result.Errors.Select(e => e.Description)));
+                    await userManager.AddToRoleAsync(adminUser, "Admin");
+                    logger.LogInformation("Successfully seeded default Admin account.");
+                }
+                else
+                {
+                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Failed to seed admin user: {errors}");
                 }
             }
         }

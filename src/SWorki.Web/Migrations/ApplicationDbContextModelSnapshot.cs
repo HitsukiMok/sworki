@@ -8,7 +8,7 @@ using SWorki.Web.Data;
 
 #nullable disable
 
-namespace SWorki.Web.Data.Migrations
+namespace SWorki.Web.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     partial class ApplicationDbContextModelSnapshot : ModelSnapshot
@@ -159,21 +159,6 @@ namespace SWorki.Web.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("SWorki.Web.Models.ApplicationShift", b =>
-                {
-                    b.Property<int>("ApplicationId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ShiftId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ApplicationId", "ShiftId");
-
-                    b.HasIndex("ShiftId");
-
-                    b.ToTable("ApplicationShifts");
-                });
-
             modelBuilder.Entity("SWorki.Web.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -186,7 +171,7 @@ namespace SWorki.Web.Data.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime>("Created_At")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
@@ -196,15 +181,21 @@ namespace SWorki.Web.Data.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
-                    b.Property<string>("FullName")
+                    b.Property<string>("Full_Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Is_Active")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTime?>("Login_Email_Verified_At")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
@@ -217,15 +208,17 @@ namespace SWorki.Web.Data.Migrations
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Personal_Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Personal_Email_Verified")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
-
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
@@ -252,161 +245,166 @@ namespace SWorki.Web.Data.Migrations
 
             modelBuilder.Entity("SWorki.Web.Models.ApprovedSchoolDomain", b =>
                 {
-                    b.Property<int>("DomainId")
+                    b.Property<int>("Domain_ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DomainId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Domain_ID"));
 
-                    b.Property<string>("EmailDomain")
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Domain")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<string>("SchoolName")
+                    b.Property<string>("School_Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("DomainId");
+                    b.HasKey("Domain_ID");
 
                     b.ToTable("ApprovedSchoolDomains");
                 });
 
             modelBuilder.Entity("SWorki.Web.Models.ClassBlock", b =>
                 {
-                    b.Property<int>("BlockId")
+                    b.Property<int>("Block_ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BlockId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Block_ID"));
 
-                    b.Property<string>("CourseCode")
+                    b.Property<string>("Course_Code")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("DayOfWeek")
+                    b.Property<string>("Day_Of_Week")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<TimeOnly>("EndTime")
+                    b.Property<TimeSpan>("End_Time")
                         .HasColumnType("time");
 
-                    b.Property<TimeOnly>("StartTime")
+                    b.Property<TimeSpan>("Start_Time")
                         .HasColumnType("time");
 
-                    b.Property<int>("StudentId")
+                    b.Property<int>("Student_ID")
                         .HasColumnType("int");
 
-                    b.HasKey("BlockId");
+                    b.HasKey("Block_ID");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("Student_ID");
 
                     b.ToTable("ClassBlocks");
                 });
 
             modelBuilder.Entity("SWorki.Web.Models.EmployerProfile", b =>
                 {
-                    b.Property<int>("EmployerID")
+                    b.Property<int>("Employer_ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EmployerID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Employer_ID"));
 
-                    b.Property<string>("BusinessAddress")
+                    b.Property<string>("Business_Address")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("BusinessType")
+                    b.Property<string>("Business_Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("CompanyName")
+                    b.Property<string>("Company_Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ContactNumber")
+                    b.Property<string>("Contact_Number")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("UserID")
+                    b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.HasKey("EmployerID");
+                    b.HasKey("Employer_ID");
 
-                    b.HasIndex("UserID")
-                        .IsUnique();
+                    b.HasIndex("UserId");
 
                     b.ToTable("EmployerProfiles");
                 });
 
             modelBuilder.Entity("SWorki.Web.Models.JobApplication", b =>
                 {
-                    b.Property<int>("ApplicationId")
+                    b.Property<int>("Application_ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ApplicationId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Application_ID"));
 
-                    b.Property<DateTime>("AppliedAt")
+                    b.Property<DateTime>("Applied_At")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("JobId")
+                    b.Property<int>("Job_ID")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("StudentId")
+                    b.Property<int>("Student_ID")
                         .HasColumnType("int");
 
-                    b.Property<DateTime?>("UpdatedAt")
+                    b.Property<DateTime>("Updated_At")
                         .HasColumnType("datetime2");
 
-                    b.HasKey("ApplicationId");
+                    b.HasKey("Application_ID");
 
-                    b.HasIndex("JobId");
+                    b.HasIndex("Job_ID");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("Student_ID");
 
                     b.ToTable("JobApplications");
                 });
 
             modelBuilder.Entity("SWorki.Web.Models.JobListing", b =>
                 {
-                    b.Property<int>("JobId")
+                    b.Property<int>("Job_ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("JobId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Job_ID"));
 
                     b.Property<string>("Address")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime>("Created_At")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("EmployerId")
+                    b.Property<int>("EmployerProfileEmployer_ID")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("HourlyRate")
+                    b.Property<int>("Employer_ID")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Hourly_Rate")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("MinShifts")
+                    b.Property<int>("Min_Shifts")
                         .HasColumnType("int");
 
                     b.Property<int>("Openings")
                         .HasColumnType("int");
 
-                    b.Property<string>("ScheduleType")
+                    b.Property<string>("Schedule_Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -418,127 +416,114 @@ namespace SWorki.Web.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("WorkMode")
+                    b.Property<string>("Work_Mode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("JobId");
+                    b.HasKey("Job_ID");
 
-                    b.HasIndex("EmployerId");
+                    b.HasIndex("EmployerProfileEmployer_ID");
 
                     b.ToTable("JobListings");
                 });
 
             modelBuilder.Entity("SWorki.Web.Models.JobShift", b =>
                 {
-                    b.Property<int>("ShiftId")
+                    b.Property<int>("Shift_ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ShiftId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Shift_ID"));
 
-                    b.Property<string>("DayOfWeek")
+                    b.Property<string>("Day_Of_Week")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<TimeOnly>("EndTime")
+                    b.Property<TimeSpan>("End_Time")
                         .HasColumnType("time");
 
-                    b.Property<int>("JobId")
+                    b.Property<int>("Job_ID")
                         .HasColumnType("int");
 
-                    b.Property<TimeOnly>("StartTime")
+                    b.Property<TimeSpan>("Start_Time")
                         .HasColumnType("time");
 
-                    b.HasKey("ShiftId");
+                    b.HasKey("Shift_ID");
 
-                    b.HasIndex("JobId");
+                    b.HasIndex("Job_ID");
 
                     b.ToTable("JobShifts");
                 });
 
-            modelBuilder.Entity("SWorki.Web.Models.JobSkill", b =>
-                {
-                    b.Property<int>("JobId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("SkillTagId")
-                        .HasColumnType("int");
-
-                    b.HasKey("JobId", "SkillTagId");
-
-                    b.HasIndex("SkillTagId");
-
-                    b.ToTable("JobSkills");
-                });
-
             modelBuilder.Entity("SWorki.Web.Models.SkillTags", b =>
                 {
-                    b.Property<int>("SkillTagId")
+                    b.Property<int>("Skill_ID")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SkillTagId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Skill_ID"));
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("SkillTagId");
+                    b.HasKey("Skill_ID");
 
                     b.ToTable("SkillTags");
                 });
 
             modelBuilder.Entity("SWorki.Web.Models.StudentProfile", b =>
                 {
-                    b.Property<int>("StudentID")
+                    b.Property<int>("StudentId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StudentID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StudentId"));
 
-                    b.Property<string>("DegreeProgram")
+                    b.Property<string>("CoR_File_URL")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("College")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<TimeOnly>("EarliestWorkTime")
+                    b.Property<TimeSpan>("Earliest_Work_Time")
                         .HasColumnType("time");
 
-                    b.Property<TimeOnly>("LatestWorkTime")
+                    b.Property<TimeSpan>("Latest_Work_Time")
                         .HasColumnType("time");
 
-                    b.Property<string>("StudentNumber")
+                    b.Property<string>("Location_Preference")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Max_Hours_Per_Week")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Student_ID_Number")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Travel_Buffer_Minutes")
+                        .HasColumnType("int");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("YearLevel")
-                        .HasColumnType("int");
+                    b.Property<string>("Verification_Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("StudentID");
+                    b.Property<string>("Year_Level")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.HasIndex("UserId")
-                        .IsUnique();
+                    b.HasKey("StudentId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("StudentProfiles");
-                });
-
-            modelBuilder.Entity("SWorki.Web.Models.StudentSkill", b =>
-                {
-                    b.Property<int>("StudentId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("SkillTagId")
-                        .HasColumnType("int");
-
-                    b.HasKey("StudentId", "SkillTagId");
-
-                    b.HasIndex("SkillTagId");
-
-                    b.ToTable("StudentSkills");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -592,41 +577,22 @@ namespace SWorki.Web.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("SWorki.Web.Models.ApplicationShift", b =>
-                {
-                    b.HasOne("SWorki.Web.Models.JobApplication", "JobApplication")
-                        .WithMany("ApplicationShifts")
-                        .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SWorki.Web.Models.JobShift", "JobShift")
-                        .WithMany("ApplicationShifts")
-                        .HasForeignKey("ShiftId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("JobApplication");
-
-                    b.Navigation("JobShift");
-                });
-
             modelBuilder.Entity("SWorki.Web.Models.ClassBlock", b =>
                 {
-                    b.HasOne("SWorki.Web.Models.StudentProfile", "Student")
-                        .WithMany("ClassBlocks")
-                        .HasForeignKey("StudentId")
+                    b.HasOne("SWorki.Web.Models.StudentProfile", "StudentProfile")
+                        .WithMany()
+                        .HasForeignKey("Student_ID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Student");
+                    b.Navigation("StudentProfile");
                 });
 
             modelBuilder.Entity("SWorki.Web.Models.EmployerProfile", b =>
                 {
                     b.HasOne("SWorki.Web.Models.ApplicationUser", "User")
-                        .WithOne("EmployerProfile")
-                        .HasForeignKey("SWorki.Web.Models.EmployerProfile", "UserID")
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -636,14 +602,14 @@ namespace SWorki.Web.Data.Migrations
             modelBuilder.Entity("SWorki.Web.Models.JobApplication", b =>
                 {
                     b.HasOne("SWorki.Web.Models.JobListing", "JobListing")
-                        .WithMany("JobApplications")
-                        .HasForeignKey("JobId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .WithMany()
+                        .HasForeignKey("Job_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("SWorki.Web.Models.StudentProfile", "StudentProfile")
-                        .WithMany("JobApplications")
-                        .HasForeignKey("StudentId")
+                        .WithMany()
+                        .HasForeignKey("Student_ID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -655,8 +621,8 @@ namespace SWorki.Web.Data.Migrations
             modelBuilder.Entity("SWorki.Web.Models.JobListing", b =>
                 {
                     b.HasOne("SWorki.Web.Models.EmployerProfile", "EmployerProfile")
-                        .WithMany("JobListings")
-                        .HasForeignKey("EmployerId")
+                        .WithMany()
+                        .HasForeignKey("EmployerProfileEmployer_ID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -666,108 +632,23 @@ namespace SWorki.Web.Data.Migrations
             modelBuilder.Entity("SWorki.Web.Models.JobShift", b =>
                 {
                     b.HasOne("SWorki.Web.Models.JobListing", "JobListing")
-                        .WithMany("JobShifts")
-                        .HasForeignKey("JobId")
+                        .WithMany()
+                        .HasForeignKey("Job_ID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("JobListing");
-                });
-
-            modelBuilder.Entity("SWorki.Web.Models.JobSkill", b =>
-                {
-                    b.HasOne("SWorki.Web.Models.JobListing", "JobListing")
-                        .WithMany("JobSkills")
-                        .HasForeignKey("JobId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SWorki.Web.Models.SkillTags", "SkillTag")
-                        .WithMany("JobSkills")
-                        .HasForeignKey("SkillTagId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("JobListing");
-
-                    b.Navigation("SkillTag");
                 });
 
             modelBuilder.Entity("SWorki.Web.Models.StudentProfile", b =>
                 {
                     b.HasOne("SWorki.Web.Models.ApplicationUser", "User")
-                        .WithOne("StudentProfile")
-                        .HasForeignKey("SWorki.Web.Models.StudentProfile", "UserId")
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("SWorki.Web.Models.StudentSkill", b =>
-                {
-                    b.HasOne("SWorki.Web.Models.SkillTags", "SkillTag")
-                        .WithMany("StudentSkills")
-                        .HasForeignKey("SkillTagId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SWorki.Web.Models.StudentProfile", "StudentProfile")
-                        .WithMany("StudentSkills")
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("SkillTag");
-
-                    b.Navigation("StudentProfile");
-                });
-
-            modelBuilder.Entity("SWorki.Web.Models.ApplicationUser", b =>
-                {
-                    b.Navigation("EmployerProfile");
-
-                    b.Navigation("StudentProfile");
-                });
-
-            modelBuilder.Entity("SWorki.Web.Models.EmployerProfile", b =>
-                {
-                    b.Navigation("JobListings");
-                });
-
-            modelBuilder.Entity("SWorki.Web.Models.JobApplication", b =>
-                {
-                    b.Navigation("ApplicationShifts");
-                });
-
-            modelBuilder.Entity("SWorki.Web.Models.JobListing", b =>
-                {
-                    b.Navigation("JobApplications");
-
-                    b.Navigation("JobShifts");
-
-                    b.Navigation("JobSkills");
-                });
-
-            modelBuilder.Entity("SWorki.Web.Models.JobShift", b =>
-                {
-                    b.Navigation("ApplicationShifts");
-                });
-
-            modelBuilder.Entity("SWorki.Web.Models.SkillTags", b =>
-                {
-                    b.Navigation("JobSkills");
-
-                    b.Navigation("StudentSkills");
-                });
-
-            modelBuilder.Entity("SWorki.Web.Models.StudentProfile", b =>
-                {
-                    b.Navigation("ClassBlocks");
-
-                    b.Navigation("JobApplications");
-
-                    b.Navigation("StudentSkills");
                 });
 #pragma warning restore 612, 618
         }
