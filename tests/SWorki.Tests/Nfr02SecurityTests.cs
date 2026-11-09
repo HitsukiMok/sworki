@@ -46,10 +46,10 @@ public class Nfr02SecurityTests : IClassFixture<WebApplicationFactory<Program>>
 
         var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["Input.Email"] = "synthetic.student@example.com",
-            ["Input.Password"] = "NotARealPassword1!",
+            ["Email"] = "synthetic.student@example.com",
+            ["Password"] = "NotARealPassword1!",
         });
-        var response = await client.PostAsync("/Identity/Account/Login", form);
+        var response = await client.PostAsync("/Account/Login", form);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
