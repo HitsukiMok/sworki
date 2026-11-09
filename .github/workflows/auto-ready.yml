@@ -1,0 +1,75 @@
+name: Auto-Ready
+
+# When an issue is closed as completed, move every open issue it was blocking
+# from Backlog to Ready, but only once all of that issue's "Blocked by" issues are closed.
+# Board rules: AGENTS.md "Project board".
+
+on:
+  issues:
+    types: [closed]
+  # Manual run from the Actions tab: process a closed issue again, or preview with dry_run.
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Number of the closed issue to process
+        required: true
+      dry_run:
+        description: Only print what would move
+        type: boolean
+        default: true
+
+permissions:
+  issues: read
+
+jobs:
+  move-unblocked:
+    if: github.event_name == 'workflow_dispatch' || github.event.issue.state_reason == 'completed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Move unblocked issues to Ready
+        env:
+          CLOSED: ${{ github.event.issue.number || inputs.issue }}
+          REPO: ${{ github.repository }}
+          ISSUES_TOKEN: ${{ github.token }}
+          # Classic PAT with only the `project` scope; the default token cannot edit user-owned Projects.
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_OWNER: HitsukiMok
+          PROJECT_NUMBER: 1
+          PROJECT_ID: PVT_kwHOBisHoc4BqdHU
+          STATUS_FIELD: PVTSSF_lAHOBisHoc4BqdHUzho0LHY
+          READY: 0f4b4858
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PROJECT_TOKEN" ]; then echo "::error::PROJECT_TOKEN secret is not set"; exit 1; fi
+          if ! [[ "$CLOSED" =~ ^[0-9]+$ ]]; then echo "::error::issue must be a number"; exit 1; fi
+
+          # "Blocked by #N" lines inside the issue's "### Dependencies" section
+          blockers() { awk '/^### Dependencies/{f=1;next} /^### /{f=0} f' | grep -i 'blocked by' | grep -oE '#[0-9]+' | tr -d '#' | sort -u || true; }
+
+          open=$(GH_TOKEN=$ISSUES_TOKEN gh issue list -R "$REPO" --state open --limit 500 --json number,body \
+            | jq --argjson c "$CLOSED" 'map(select(.number != $c))')
+          items=$(GH_TOKEN=$PROJECT_TOKEN gh project item-list "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json --limit 500)
+
+          for n in $(jq -r '.[].number' <<<"$open"); do
+            deps=$(jq -r --argjson n "$n" '.[] | select(.number == $n) | .body' <<<"$open" | tr -d '\r' | blockers)
+            grep -qx "$CLOSED" <<<"$deps" || continue
+
+            still_open=""
+            for d in $deps; do
+              jq -e --argjson d "$d" 'any(.[]; .number == $d)' <<<"$open" >/dev/null && still_open="$still_open #$d"
+            done
+            if [ -n "$still_open" ]; then echo "#$n stays: still blocked by$still_open"; continue; fi
+
+            card=$(jq -c --argjson n "$n" --arg repo "$REPO" \
+              '.items[] | select(.content.number == $n and .content.repository == $repo)' <<<"$items" | head -1)
+            if [ -z "$card" ]; then echo "#$n: no board card, skipped"; continue; fi
+            status=$(jq -r '.status // ""' <<<"$card")
+            if [ "$status" != "Backlog" ]; then echo "#$n: status is '$status', left as is"; continue; fi
+
+            echo "#$n: all blockers closed -> Ready"
+            if [ "$DRY_RUN" != "true" ]; then
+              GH_TOKEN=$PROJECT_TOKEN gh project item-edit --project-id "$PROJECT_ID" --id "$(jq -r '.id' <<<"$card")" \
+                --field-id "$STATUS_FIELD" --single-select-option-id "$READY" >/dev/null
+            fi
+          done
