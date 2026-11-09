@@ -21,6 +21,11 @@ Steps (run from the repository root):
    ```sh
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\mssqllocaldb;Database=SWorki;Trusted_Connection=True;MultipleActiveResultSets=true" --project src/SWorki.Web
    ```
+   Also set a password for the seeded Admin account (`admin@sworki.local`). Pick your own; the app will not start without it:
+   ```sh
+   dotnet user-secrets set "AdminSettings:Password" "<your-dev-admin-password>" --project src/SWorki.Web
+   ```
+   If you created the database before this change, drop it once first: `dotnet ef database drop --project src/SWorki.Web`.
 3. Create the database:
    ```sh
    dotnet ef database update --project src/SWorki.Web
@@ -33,6 +38,7 @@ Steps (run from the repository root):
    ```sh
    dotnet test SWorki.slnx
    ```
+   The database tests create and drop their own throwaway LocalDB databases (`SWorkiTests_<guid>`). Set `SWORKI_TEST_CONNECTION` to point them at another SQL Server.
 
 ## Branches
 

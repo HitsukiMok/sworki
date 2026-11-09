@@ -297,6 +297,30 @@ namespace SWorki.Web.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "StudentSkills",
+                columns: table => new
+                {
+                    Student_ID = table.Column<int>(type: "int", nullable: false),
+                    Skill_ID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StudentSkills", x => new { x.Student_ID, x.Skill_ID });
+                    table.ForeignKey(
+                        name: "FK_StudentSkills_SkillTags_Skill_ID",
+                        column: x => x.Skill_ID,
+                        principalTable: "SkillTags",
+                        principalColumn: "Skill_ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_StudentSkills_StudentProfiles_Student_ID",
+                        column: x => x.Student_ID,
+                        principalTable: "StudentProfiles",
+                        principalColumn: "StudentId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "JobApplications",
                 columns: table => new
                 {
@@ -346,6 +370,59 @@ namespace SWorki.Web.Migrations
                         principalColumn: "Job_ID",
                         onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.CreateTable(
+                name: "JobSkills",
+                columns: table => new
+                {
+                    Job_ID = table.Column<int>(type: "int", nullable: false),
+                    Skill_ID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_JobSkills", x => new { x.Job_ID, x.Skill_ID });
+                    table.ForeignKey(
+                        name: "FK_JobSkills_JobListings_Job_ID",
+                        column: x => x.Job_ID,
+                        principalTable: "JobListings",
+                        principalColumn: "Job_ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_JobSkills_SkillTags_Skill_ID",
+                        column: x => x.Skill_ID,
+                        principalTable: "SkillTags",
+                        principalColumn: "Skill_ID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ApplicationShifts",
+                columns: table => new
+                {
+                    Application_ID = table.Column<int>(type: "int", nullable: false),
+                    Shift_ID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ApplicationShifts", x => new { x.Application_ID, x.Shift_ID });
+                    table.ForeignKey(
+                        name: "FK_ApplicationShifts_JobApplications_Application_ID",
+                        column: x => x.Application_ID,
+                        principalTable: "JobApplications",
+                        principalColumn: "Application_ID",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ApplicationShifts_JobShifts_Shift_ID",
+                        column: x => x.Shift_ID,
+                        principalTable: "JobShifts",
+                        principalColumn: "Shift_ID",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ApplicationShifts_Shift_ID",
+                table: "ApplicationShifts",
+                column: "Shift_ID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
@@ -417,14 +494,27 @@ namespace SWorki.Web.Migrations
                 column: "Job_ID");
 
             migrationBuilder.CreateIndex(
+                name: "IX_JobSkills_Skill_ID",
+                table: "JobSkills",
+                column: "Skill_ID");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_StudentProfiles_UserId",
                 table: "StudentProfiles",
                 column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentSkills_Skill_ID",
+                table: "StudentSkills",
+                column: "Skill_ID");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "ApplicationShifts");
+
             migrationBuilder.DropTable(
                 name: "ApprovedSchoolDomains");
 
@@ -447,16 +537,22 @@ namespace SWorki.Web.Migrations
                 name: "ClassBlocks");
 
             migrationBuilder.DropTable(
+                name: "JobSkills");
+
+            migrationBuilder.DropTable(
+                name: "StudentSkills");
+
+            migrationBuilder.DropTable(
                 name: "JobApplications");
 
             migrationBuilder.DropTable(
                 name: "JobShifts");
 
             migrationBuilder.DropTable(
-                name: "SkillTags");
+                name: "AspNetRoles");
 
             migrationBuilder.DropTable(
-                name: "AspNetRoles");
+                name: "SkillTags");
 
             migrationBuilder.DropTable(
                 name: "StudentProfiles");

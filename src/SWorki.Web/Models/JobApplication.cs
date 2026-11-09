@@ -16,4 +16,14 @@ namespace SWorki.Web.Models
         public DateTime Applied_At { get; set; } = DateTime.UtcNow;
         public DateTime Updated_At { get; set; } = DateTime.UtcNow;
     }
+
+    // FSD §7.2 Application_Shift (Application_ID, Shift_ID): the shifts the student chose
+    public class ApplicationShift
+    {
+        public int Application_ID { get; set; }
+        public JobApplication JobApplication { get; set; } = null!;
+
+        public int Shift_ID { get; set; }
+        public JobShift JobShift { get; set; } = null!;
+    }
 }

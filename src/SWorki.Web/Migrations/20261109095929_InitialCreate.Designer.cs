@@ -12,7 +12,7 @@ using SWorki.Web.Data;
 namespace SWorki.Web.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261109075840_InitialCreate")]
+    [Migration("20261109095929_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -160,6 +160,21 @@ namespace SWorki.Web.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("SWorki.Web.Models.ApplicationShift", b =>
+                {
+                    b.Property<int>("Application_ID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Shift_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Application_ID", "Shift_ID");
+
+                    b.HasIndex("Shift_ID");
+
+                    b.ToTable("ApplicationShifts");
                 });
 
             modelBuilder.Entity("SWorki.Web.Models.ApplicationUser", b =>
@@ -458,6 +473,21 @@ namespace SWorki.Web.Migrations
                     b.ToTable("JobShifts");
                 });
 
+            modelBuilder.Entity("SWorki.Web.Models.JobSkill", b =>
+                {
+                    b.Property<int>("Job_ID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Skill_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Job_ID", "Skill_ID");
+
+                    b.HasIndex("Skill_ID");
+
+                    b.ToTable("JobSkills");
+                });
+
             modelBuilder.Entity("SWorki.Web.Models.SkillTags", b =>
                 {
                     b.Property<int>("Skill_ID")
@@ -529,6 +559,21 @@ namespace SWorki.Web.Migrations
                     b.ToTable("StudentProfiles");
                 });
 
+            modelBuilder.Entity("SWorki.Web.Models.StudentSkill", b =>
+                {
+                    b.Property<int>("Student_ID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Skill_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Student_ID", "Skill_ID");
+
+                    b.HasIndex("Skill_ID");
+
+                    b.ToTable("StudentSkills");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -578,6 +623,25 @@ namespace SWorki.Web.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SWorki.Web.Models.ApplicationShift", b =>
+                {
+                    b.HasOne("SWorki.Web.Models.JobApplication", "JobApplication")
+                        .WithMany()
+                        .HasForeignKey("Application_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SWorki.Web.Models.JobShift", "JobShift")
+                        .WithMany()
+                        .HasForeignKey("Shift_ID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("JobApplication");
+
+                    b.Navigation("JobShift");
                 });
 
             modelBuilder.Entity("SWorki.Web.Models.ClassBlock", b =>
@@ -643,6 +707,25 @@ namespace SWorki.Web.Migrations
                     b.Navigation("JobListing");
                 });
 
+            modelBuilder.Entity("SWorki.Web.Models.JobSkill", b =>
+                {
+                    b.HasOne("SWorki.Web.Models.JobListing", "JobListing")
+                        .WithMany()
+                        .HasForeignKey("Job_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SWorki.Web.Models.SkillTags", "SkillTag")
+                        .WithMany()
+                        .HasForeignKey("Skill_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobListing");
+
+                    b.Navigation("SkillTag");
+                });
+
             modelBuilder.Entity("SWorki.Web.Models.StudentProfile", b =>
                 {
                     b.HasOne("SWorki.Web.Models.ApplicationUser", "User")
@@ -652,6 +735,25 @@ namespace SWorki.Web.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SWorki.Web.Models.StudentSkill", b =>
+                {
+                    b.HasOne("SWorki.Web.Models.SkillTags", "SkillTag")
+                        .WithMany()
+                        .HasForeignKey("Skill_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SWorki.Web.Models.StudentProfile", "StudentProfile")
+                        .WithMany()
+                        .HasForeignKey("Student_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SkillTag");
+
+                    b.Navigation("StudentProfile");
                 });
 #pragma warning restore 612, 618
         }

@@ -58,6 +58,7 @@ namespace SWorki.Web.Data
                 {
                     UserName = adminEmail,
                     Email = adminEmail,
+                    Full_Name = "System Administrator",
                     EmailConfirmed = true,
                     Is_Active = true,
                     Login_Email_Verified_At = DateTime.UtcNow
