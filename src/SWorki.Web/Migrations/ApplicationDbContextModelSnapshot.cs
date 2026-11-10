@@ -347,7 +347,8 @@ namespace SWorki.Web.Migrations
 
                     b.HasKey("Employer_ID");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("EmployerProfiles");
                 });
@@ -551,7 +552,8 @@ namespace SWorki.Web.Migrations
 
                     b.HasKey("StudentId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("StudentProfiles");
                 });

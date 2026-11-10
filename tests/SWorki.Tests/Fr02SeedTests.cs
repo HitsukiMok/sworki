@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
@@ -95,6 +95,38 @@ public sealed class Fr02SeedTests : IAsyncLifetime
             sp.GetRequiredService<RoleManager<IdentityRole>>(),
             noPassword,
             sp.GetRequiredService<ILogger<Fr02SeedTests>>()));
+    }
+
+    // FR-02-AC2: the student profile offers skill tags, so the seed creates a starter list once.
+    [Fact]
+    public async Task FR02_AC2_Seed_CreatesSkillTagsOnce()
+    {
+        await SeedAsync();
+        await SeedAsync(); // running the seed again must not duplicate tags
+
+        using var scope = _factory.Services.CreateScope();
+        var names = await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>()
+            .SkillTags.Select(s => s.Name).ToListAsync();
+
+        Assert.NotEmpty(names);
+        Assert.Equal(names.Count, names.Distinct().Count());
+    }
+
+    // FR-02: each account has one matching profile record, so a second profile for the same user is refused.
+    [Fact]
+    public async Task FR02_SecondProfileForSameUser_IsRefused()
+    {
+        await SeedAsync();
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var user = new ApplicationUser { UserName = "dup@example.test", Email = "dup@example.test" };
+        await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().CreateAsync(user, SyntheticAdminPassword);
+
+        db.EmployerProfiles.Add(new EmployerProfile { UserId = user.Id, Company_Name = "Synthetic Co" });
+        await db.SaveChangesAsync();
+        db.EmployerProfiles.Add(new EmployerProfile { UserId = user.Id, Company_Name = "Synthetic Co 2" });
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
     }
 
     // S1: `dotnet ef database update` on an empty database creates every §7.2 table with its listed fields.

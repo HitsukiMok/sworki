@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -78,11 +78,11 @@ namespace SWorki.Web.Controllers
             _db.StudentSkills.AddRange(model.SkillIds.Select(id => new StudentSkill { Student_ID = profile.StudentId, Skill_ID = id }));
             await _db.SaveChangesAsync();
 
-            // TODO(BE-S1-03): the schedule screen is built in BE-S1-03.
+            // FR-02-AC2: the student goes to the schedule screen first; that screen is built in BE-S1-03 (#5).
             return Redirect("/Schedule");
         }
 
-        // TODO(question): no task seeds the skill tag list yet, so this list may be empty.
+        // The skill tag list is seeded by DbInitializer.
         private Task<List<SkillTags>> LoadSkillsAsync() =>
             _db.SkillTags.OrderBy(t => t.Name).ToListAsync();
     }

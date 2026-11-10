@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -38,7 +38,7 @@ namespace SWorki.Web.Controllers
                 ModelState.AddModelError(nameof(model.Role), "Choose Student or Employer.");
 
             // NFR-05: sign-up is refused without consent.
-            // TODO(question): FSD §7.2 has no field to store the consent timestamp, so consent is enforced but not stored.
+            // Consent is enforced, not stored: FSD §7.2 has no field for it (PM decision, PR #33).
             if (!model.Consent)
                 ModelState.AddModelError(nameof(model.Consent), "You must consent to the processing of your schedule and documents to sign up.");
 
@@ -119,7 +119,7 @@ namespace SWorki.Web.Controllers
                 return Redirect(await _db.StudentProfiles.AnyAsync(p => p.UserId == user.Id) ? "/Student/Dashboard" : "/Student/Profile");
             if (user != null && await _userManager.IsInRoleAsync(user, "Employer"))
                 return Redirect(await _db.EmployerProfiles.AnyAsync(p => p.UserId == user.Id) ? "/Employer/Dashboard" : "/Employer/Profile");
-            // TODO(question): there is no Admin dashboard in the MVP scope, so Admin goes to the home page.
+            // The MVP has no Admin screen (PM decision 2026-11-06, issue #4), so Admin goes to the home page.
             return Redirect("/");
         }
 

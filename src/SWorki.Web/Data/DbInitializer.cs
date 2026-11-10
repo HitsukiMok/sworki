@@ -32,7 +32,22 @@ namespace SWorki.Web.Data
                 }
             }
 
-            // 2. Seed Identity Roles
+            // 2. Seed a starter list of FSD §7.2 Skill Tags for the student profile (FR-02-AC2) and job posts (FR-04)
+            string[] skillNames =
+            {
+                "Cashiering", "Customer Service", "Data Entry", "Event Assistance", "Food Service",
+                "Graphic Design", "Inventory", "Social Media", "Tutoring", "Writing"
+            };
+            var existingSkills = await context.SkillTags.Select(s => s.Name).ToListAsync();
+            var newSkills = skillNames.Except(existingSkills).Select(n => new SkillTags { Name = n }).ToList();
+            if (newSkills.Count > 0)
+            {
+                context.SkillTags.AddRange(newSkills);
+                await context.SaveChangesAsync();
+                logger.LogInformation("Seeded {Count} skill tags.", newSkills.Count);
+            }
+
+            // 3. Seed Identity Roles
             string[] roles = { "Admin", "Student", "Employer" };
             foreach (var role in roles)
             {
@@ -42,7 +57,7 @@ namespace SWorki.Web.Data
                 }
             }
 
-            // 3. Seed Admin Account (NFR-02 Compliance: No hardcoded fallback password)
+            // 4. Seed Admin Account (NFR-02 Compliance: No hardcoded fallback password)
             var adminEmail = "admin@sworki.local";
             var adminPassword = configuration["AdminSettings:Password"];
 

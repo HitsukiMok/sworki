@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SWorki.Web.Data;
@@ -16,7 +16,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // sign-up and login go through AccountController, which enforces the domain, role and consent rules (FR-01, FR-02, NFR-05).
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
-        // TODO(question): email verification is FR-10 (a Should feature), so login must work right after sign-up (FR-01-AC1).
+        // Email verification is FR-10 (a Should feature, after the MVP), so login works right after sign-up (FR-01-AC1).
         options.SignIn.RequireConfirmedAccount = false;
         options.User.RequireUniqueEmail = true; // FR-01: each email can belong to only one account
         // FR-01-AC4: lock the account for 5 minutes after 5 failed logins
