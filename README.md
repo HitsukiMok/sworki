@@ -47,6 +47,67 @@ Steps (run from the repository root):
 
 See AGENTS.md for the full workflow.
 
+## Deployment (OP-S1-03)
+
+The `deploy` job in `.github/workflows/ci.yml` runs after `build-test` passes: a merge to `dev` deploys the **preview** app, a merge to `main` deploys the **production** app. If a test fails, no deploy runs. Each app has its own Azure SQL database, and the app applies the EF Core migrations to it on startup; the job then checks the app answers over HTTPS.
+
+The first request after the database has been idle is slow (up to about a minute), because the free Azure SQL tier pauses when unused (NFR-01).
+
+### One-time Azure setup (project manager)
+
+Run in [Azure Cloud Shell](https://shell.azure.com) in **Bash** mode (not PowerShell) on the Azure for Students subscription. Paste one line at a time and wait for each to finish. Variables are lost if Cloud Shell reconnects; set them again before continuing.
+
+1. Find the regions your subscription may deploy to (Azure for Students allows only a few):
+   ```sh
+   az policy assignment list --query "[].{policy:displayName, regions:parameters.listOfAllowedLocations.value}" -o json
+   ```
+2. Set the variables. App and server names must be globally unique, so pick a suffix of lowercase letters and digits. Keep passwords out of the repo, and avoid `'`, `"` and `;` in them.
+   ```sh
+   RG=sworki-rg
+   LOC=<an-allowed-region>
+   SUFFIX=<your-suffix>
+   SQLPW='<a-strong-sql-admin-password>'
+   ```
+3. Create the shared resources. The SQL provider registration is needed once per subscription:
+   ```sh
+   az provider register --namespace Microsoft.Sql --wait
+   az group create -n $RG -l $LOC
+   az appservice plan create -g $RG -n sworki-plan --sku F1 --is-linux -l $LOC
+   az sql server create -g $RG -n sworki-sql-$SUFFIX -l $LOC -u sworkiadmin -p "$SQLPW"
+   az sql server firewall-rule create -g $RG -s sworki-sql-$SUFFIX -n AllowAzure --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
+   ```
+4. Create each environment. Run this block once with `ENV=preview`, then again with `ENV=prod`, using a different admin password each time:
+   ```sh
+   ENV=preview
+   ADMINPW='<admin-password-for-this-env>'
+   az sql db create -g $RG -s sworki-sql-$SUFFIX -n sworki-$ENV -e GeneralPurpose -f Gen5 -c 2 --compute-model Serverless --use-free-limit --free-limit-exhaustion-behavior AutoPause --backup-storage-redundancy Local
+   az webapp create -g $RG -p sworki-plan -n sworki-$ENV-$SUFFIX --runtime "DOTNETCORE:10.0" --https-only true
+   CONN="Server=tcp:sworki-sql-$SUFFIX.database.windows.net,1433;Database=sworki-$ENV;User ID=sworkiadmin;Password=$SQLPW;Encrypt=True;"
+   az webapp config connection-string set -g $RG -n sworki-$ENV-$SUFFIX -t SQLAzure --settings DefaultConnection="$CONN"
+   az webapp config appsettings set -g $RG -n sworki-$ENV-$SUFFIX --settings AdminSettings__Password="$ADMINPW"
+   az resource update --ids "/subscriptions/$(az account show --query id -o tsv)/resourceGroups/$RG/providers/Microsoft.Web/sites/sworki-$ENV-$SUFFIX/basicPublishingCredentialsPolicies/scm" --set properties.allow=true
+   az webapp deployment list-publishing-profiles -g $RG -n sworki-$ENV-$SUFFIX --xml > sworki-$ENV.publishsettings
+   ```
+5. Check both profiles were written (each should be larger than 0 bytes), then download them with **Manage files → Download**:
+   ```sh
+   wc -c sworki-*.publishsettings
+   ```
+
+Troubleshooting:
+- `RequestDisallowedByAzure`: the region is not allowed for your subscription; pick one from step 1.
+- `MissingSubscriptionRegistration` for `Microsoft.Sql`: run the `az provider register` line in step 3.
+- `ProvisioningDisabled` on `az sql db create`: the free offer needs the serverless options shown; if your region still refuses, `--service-objective Basic` works at a small cost to the student credit.
+- `DOTNETCORE:10.0` rejected: list the runtimes with `az webapp list-runtimes --os linux`.
+
+Then in GitHub (Settings → Environments), create two environments:
+
+| Environment | Deployment branch | Variable `AZURE_WEBAPP_NAME` | Secret `AZURE_WEBAPP_PUBLISH_PROFILE` |
+|---|---|---|---|
+| `preview` | `dev` | `sworki-preview-<suffix>` | contents of `sworki-preview.publishsettings` |
+| `production` | `main` | `sworki-prod-<suffix>` | contents of `sworki-prod.publishsettings` |
+
+For each environment, under **Deployment branches and tags** choose **Selected branches and tags** and add the branch from the table. Delete the `.publishsettings` files afterwards, both locally and in Cloud Shell (`rm sworki-*.publishsettings`). Preview: `https://sworki-preview-<suffix>.azurewebsites.net`, production: `https://sworki-prod-<suffix>.azurewebsites.net`.
+
 ## Layout
 
 - `src/SWorki.Web`: the ASP.NET Core MVC app (Razor views, Bootstrap 5, Identity, EF Core)

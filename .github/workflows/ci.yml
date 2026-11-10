@@ -32,3 +32,39 @@ jobs:
           done
           docker logs mssql; exit 1
       - run: dotnet test SWorki.slnx --no-build --configuration Release
+
+  # OP-S1-03: after build-test passes, a push to dev deploys the preview app and a push to main the production app.
+  # Each GitHub environment holds its own app name (variable AZURE_WEBAPP_NAME) and publish profile
+  # (secret AZURE_WEBAPP_PUBLISH_PROFILE). The connection string and admin password live only in App Service settings.
+  # Migrations: Program.cs applies them to the app's own database on startup and stops the app if they fail,
+  # so the HTTPS check at the end both starts the new build and proves the migrations applied.
+  deploy:
+    needs: build-test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+      url: https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net
+    concurrency: deploy-${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish src/SWorki.Web --configuration Release --output publish
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: publish
+      # NFR-01: the free Azure SQL tier pauses when idle, so the first request can be slow; retry for up to ~5 minutes.
+      - name: Check the app serves the new build over HTTPS
+        run: |
+          url="https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net/"
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$url" || true)
+            echo "attempt $i: $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 15
+          done
+          exit 1
