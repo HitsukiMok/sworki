@@ -58,13 +58,21 @@ jobs:
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: publish
       # NFR-01: the free Azure SQL tier pauses when idle, so the first request can be slow; retry for up to ~5 minutes.
+      # A 403 ("Site Disabled" when the F1 CPU quota is used up, "Site Stopped" when the app is stopped) will not
+      # clear by retrying, so fail at once with the reason instead of waiting out the retries.
       - name: Check the app serves the new build over HTTPS
         run: |
           url="https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net/"
           for i in $(seq 1 20); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$url" || true)
-            echo "attempt $i: $code"
+            status=$(curl -s -o /dev/null -D - --max-time 60 "$url" | head -n 1 | tr -d '\r' || true)
+            code=$(echo "$status" | awk '{print $2}')
+            echo "attempt $i: ${status:-no response}"
             [ "$code" = "200" ] && exit 0
+            if [ "$code" = "403" ]; then
+              echo "::error::App Service answered '${status#* }'. If it says Site Disabled, the F1 daily CPU quota is used up (usually by an app that crashes on startup); if Site Stopped, start the app. See README, Deployment."
+              exit 1
+            fi
             sleep 15
           done
+          echo "::error::The app did not answer 200 within ~5 minutes. Check the App Service logs for a startup error."
           exit 1

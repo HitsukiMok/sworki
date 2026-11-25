@@ -53,6 +53,15 @@ The `deploy` job in `.github/workflows/ci.yml` runs after `build-test` passes: a
 
 The first request after the database has been idle is slow (up to about a minute), because the free Azure SQL tier pauses when unused (NFR-01).
 
+The F1 Free plan allows 60 CPU minutes per day, shared by the preview and production apps, and resets at 00:00 UTC. An app that crashes on startup is restarted over and over and uses that up; Azure then answers `403 Site Disabled` for both apps until the reset, and the deploy check fails with that reason. If a deploy leaves an app crashing, stop it so it does not use the shared quota, read its logs, fix the cause, then start it again:
+
+```sh
+az webapp stop -g sworki-rg -n <app-name>
+az webapp log config -g sworki-rg -n <app-name> --docker-container-logging filesystem
+az webapp log download -g sworki-rg -n <app-name> --log-file logs.zip   # works only while the site is not disabled
+az webapp start -g sworki-rg -n <app-name>
+```
+
 ### One-time Azure setup (project manager)
 
 Run in [Azure Cloud Shell](https://shell.azure.com) in **Bash** mode (not PowerShell) on the Azure for Students subscription. Paste one line at a time and wait for each to finish. Variables are lost if Cloud Shell reconnects; set them again before continuing.
@@ -98,6 +107,7 @@ Troubleshooting:
 - `MissingSubscriptionRegistration` for `Microsoft.Sql`: run the `az provider register` line in step 3.
 - `ProvisioningDisabled` on `az sql db create`: the free offer needs the serverless options shown; if your region still refuses, `--service-objective Basic` works at a small cost to the student credit.
 - `DOTNETCORE:10.0` rejected: list the runtimes with `az webapp list-runtimes --os linux`.
+- The app stops on startup with `Connection string 'DefaultConnection' is missing or empty.`: `$CONN` was empty when step 4 ran (for example after a Cloud Shell reconnect). Set the variables from step 2 again, rebuild `CONN` and rerun the `connection-string set` line.
 
 Then in GitHub (Settings → Environments), create two environments:
 
