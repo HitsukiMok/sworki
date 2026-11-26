@@ -50,7 +50,7 @@ Every issue is a card. The Status column means:
 | Status | Meaning | Who moves it, and when |
 |---|---|---|
 | Backlog | Blocked: at least one "Depends on" issue is not Done | pm-time sync puts new issues here |
-| Ready | Every "Depends on" issue is Done; can be started | Whoever closes the last blocking issue moves the issues it unblocks |
+| Ready | Every "Depends on" issue is Done; can be started | Automatic: the Auto-Ready Action (`.github/workflows/auto-ready.yml`) moves it when its last blocking issue closes as completed |
 | In progress | The assignee is working on it (branch or PR open) | The assignee, before writing the first line of code |
 | Done | PR merged and every Definition of Done box is true | Automatic when the issue closes; check it moved |
 
@@ -58,7 +58,7 @@ Rules for agents:
 - Start only from a card in Ready that is assigned to the person you work for. Never pick up a Backlog card.
 - When you start, move the card to In progress and say so in your reply.
 - Link the PR to the issue with `Closes #<issue>` in the PR body, so the merge closes the issue.
-- After the merge, check the card is Done. Then open each issue whose "Depends on" list includes this one, and move it to Ready only if all of its dependencies are now Done.
+- After the merge, check the card is Done and that the Auto-Ready run moved the issues it unblocks (Actions tab, "Auto-Ready"). If it failed, tell the project manager; do not move cards to Ready by hand.
 - If you get blocked mid-task, move the card back to Backlog and comment on the issue saying what blocks it.
 - Never move someone else's card to In progress, and never change assignees, labels, milestones or issue bodies on the board. Those come from pm-time.
 

@@ -18,4 +18,61 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet restore SWorki.slnx
       - run: dotnet build SWorki.slnx --no-restore --configuration Release
+      # SQL Server for the database tests (FR-02-AC4, S1); they apply the migrations to a throwaway DB.
+      # The sa password is generated per run and masked, so nothing is committed.
+      - name: Start SQL Server
+        run: |
+          SA_PASSWORD="Ci-$(openssl rand -hex 16)-Aa1!"
+          echo "::add-mask::$SA_PASSWORD"
+          docker run -d --name mssql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$SA_PASSWORD" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          echo "SWORKI_TEST_CONNECTION=Server=localhost,1433;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True" >> "$GITHUB_ENV"
+          for i in $(seq 1 60); do
+            docker logs mssql 2>&1 | grep -q "SQL Server is now ready for client connections" && exit 0
+            sleep 2
+          done
+          docker logs mssql; exit 1
       - run: dotnet test SWorki.slnx --no-build --configuration Release
+
+  # OP-S1-03: after build-test passes, a push to dev deploys the preview app and a push to main the production app.
+  # Each GitHub environment holds its own app name (variable AZURE_WEBAPP_NAME) and publish profile
+  # (secret AZURE_WEBAPP_PUBLISH_PROFILE). The connection string and admin password live only in App Service settings.
+  # Migrations: Program.cs applies them to the app's own database on startup and stops the app if they fail,
+  # so the HTTPS check at the end both starts the new build and proves the migrations applied.
+  deploy:
+    needs: build-test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+      url: https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net
+    concurrency: deploy-${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish src/SWorki.Web --configuration Release --output publish
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: publish
+      # NFR-01: the free Azure SQL tier pauses when idle, so the first request can be slow; retry for up to ~5 minutes.
+      # A 403 ("Site Disabled" when the F1 CPU quota is used up, "Site Stopped" when the app is stopped) will not
+      # clear by retrying, so fail at once with the reason instead of waiting out the retries.
+      - name: Check the app serves the new build over HTTPS
+        run: |
+          url="https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net/"
+          for i in $(seq 1 20); do
+            status=$(curl -s -o /dev/null -D - --max-time 60 "$url" | head -n 1 | tr -d '\r' || true)
+            code=$(echo "$status" | awk '{print $2}')
+            echo "attempt $i: ${status:-no response}"
+            [ "$code" = "200" ] && exit 0
+            if [ "$code" = "403" ]; then
+              echo "::error::App Service answered '${status#* }'. If it says Site Disabled, the F1 daily CPU quota is used up (usually by an app that crashes on startup); if Site Stopped, start the app. See README, Deployment."
+              exit 1
+            fi
+            sleep 15
+          done
+          echo "::error::The app did not answer 200 within ~5 minutes. Check the App Service logs for a startup error."
+          exit 1
