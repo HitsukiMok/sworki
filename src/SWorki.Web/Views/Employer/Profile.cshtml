@@ -1,0 +1,41 @@
+@model EmployerProfileViewModel
+@{
+    ViewData["Title"] = "Employer profile";
+}
+
+<h1>Employer profile</h1>
+
+<div class="row">
+    <div class="col-12 col-md-6">
+        <form asp-action="Profile" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="CompanyName" class="form-label"></label>
+                <input asp-for="CompanyName" class="form-control" />
+                <span asp-validation-for="CompanyName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="BusinessType" class="form-label"></label>
+                <input asp-for="BusinessType" class="form-control" />
+                <span asp-validation-for="BusinessType" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ContactNumber" class="form-label"></label>
+                <input asp-for="ContactNumber" class="form-control" type="tel" />
+                <span asp-validation-for="ContactNumber" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="BusinessAddress" class="form-label"></label>
+                <input asp-for="BusinessAddress" class="form-control" />
+                <span asp-validation-for="BusinessAddress" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Save profile</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

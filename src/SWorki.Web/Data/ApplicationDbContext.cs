@@ -52,6 +52,10 @@ namespace SWorki.Web.Data
                 .HasForeignKey(js => js.Job_ID)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // FR-02: each account has one matching profile record (FSD §4.1), so UserId is unique
+            builder.Entity<StudentProfile>().HasIndex(p => p.UserId).IsUnique();
+            builder.Entity<EmployerProfile>().HasIndex(p => p.UserId).IsUnique();
+
             // FSD §7.2 join tables: composite primary keys
             builder.Entity<StudentSkill>().HasKey(ss => new { ss.Student_ID, ss.Skill_ID });
             builder.Entity<JobSkill>().HasKey(js => new { js.Job_ID, js.Skill_ID });

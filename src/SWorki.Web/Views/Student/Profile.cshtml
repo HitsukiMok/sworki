@@ -1,0 +1,53 @@
+@model StudentProfileViewModel
+@{
+    ViewData["Title"] = "Student profile";
+}
+
+<h1>Student profile</h1>
+
+<div class="row">
+    <div class="col-12 col-md-6">
+        <form asp-action="Profile" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="StudentIdNumber" class="form-label"></label>
+                <input asp-for="StudentIdNumber" class="form-control" />
+                <span asp-validation-for="StudentIdNumber" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="College" class="form-label"></label>
+                <input asp-for="College" class="form-control" />
+                <span asp-validation-for="College" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="YearLevel" class="form-label"></label>
+                <input asp-for="YearLevel" class="form-control" />
+                <span asp-validation-for="YearLevel" class="text-danger"></span>
+            </div>
+
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">Skill tags</legend>
+                @if (Model.AvailableSkills.Count == 0)
+                {
+                    <p class="text-muted">No skill tags are available yet.</p>
+                }
+                @foreach (var skill in Model.AvailableSkills)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="SkillIds" value="@skill.Skill_ID"
+                               id="skill-@skill.Skill_ID" checked="@Model.SkillIds.Contains(skill.Skill_ID)" />
+                        <label class="form-check-label" for="skill-@skill.Skill_ID">@skill.Name</label>
+                    </div>
+                }
+                <span asp-validation-for="SkillIds" class="text-danger"></span>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary w-100">Save profile</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
