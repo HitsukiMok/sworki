@@ -85,7 +85,7 @@ Run in [Azure Cloud Shell](https://shell.azure.com) in **Bash** mode (not PowerS
    az sql server create -g $RG -n sworki-sql-$SUFFIX -l $LOC -u sworkiadmin -p "$SQLPW"
    az sql server firewall-rule create -g $RG -s sworki-sql-$SUFFIX -n AllowAzure --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
    ```
-4. Create each environment. Run this block once with `ENV=preview`, then again with `ENV=prod`, using a different admin password each time:
+4. Create each environment. Run this block once with `ENV=preview`, then again with `ENV=prod`, using a different admin password each time. The admin password must have an uppercase letter, a lowercase letter, a digit and a symbol, or the app stops on startup:
    ```sh
    ENV=preview
    ADMINPW='<admin-password-for-this-env>'
@@ -107,6 +107,7 @@ Troubleshooting:
 - `MissingSubscriptionRegistration` for `Microsoft.Sql`: run the `az provider register` line in step 3.
 - `ProvisioningDisabled` on `az sql db create`: the free offer needs the serverless options shown; if your region still refuses, `--service-objective Basic` works at a small cost to the student credit.
 - `DOTNETCORE:10.0` rejected: list the runtimes with `az webapp list-runtimes --os linux`.
+- The app stops on startup with `Failed to seed admin user: Passwords must have ...`: `AdminSettings__Password` does not meet the ASP.NET Core Identity password rules (at least 6 characters, with an uppercase letter, a lowercase letter, a digit and a non-alphanumeric character). Rerun the `appsettings set` line from step 4 with a password that does, then restart the app.
 - The app stops on startup with `Connection string 'DefaultConnection' is missing or empty.`: `$CONN` was empty when step 4 ran (for example after a Cloud Shell reconnect). Set the variables from step 2 again, rebuild `CONN` and rerun the `connection-string set` line.
 
 Then in GitHub (Settings → Environments), create two environments:
