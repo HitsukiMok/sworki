@@ -7,9 +7,22 @@ using SWorki.Web.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+// An empty value (e.g. an App Service setting saved from an unset shell variable) must fail here with a clear message,
+// not later inside SqlClient with "The ConnectionString property has not been initialized".
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException("Connection string 'DefaultConnection' is missing or empty.");
+}
+// NFR-01: the free Azure SQL database pauses when idle and can take about a minute to wake.
+// Retry transient errors (including "database is not currently available") instead of failing,
+// so startup migrations and the first requests wait for the database rather than crash the app.
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseSqlServer(connectionString, sql =>
+    {
+        sql.EnableRetryOnFailure(maxRetryCount: 10, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
+        sql.CommandTimeout(60);
+    }));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
