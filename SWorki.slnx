@@ -3,6 +3,7 @@
     <Project Path="src/SWorki.Web/SWorki.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <File Path="BeS103ScheduleTests.cs" />
     <Project Path="tests/SWorki.Tests/SWorki.Tests.csproj" />
   </Folder>
 </Solution>
