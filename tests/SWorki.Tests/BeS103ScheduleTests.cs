@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -28,8 +29,20 @@ namespace SWorki.Tests
 
         public BeS103ScheduleTests()
         {
-            _connectionString =
-                $"Server=(localdb)\\mssqllocaldb;Database={_dbName};Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true";
+            var envConn = Environment.GetEnvironmentVariable("SWORKI_TEST_CONNECTION");
+            if (!string.IsNullOrWhiteSpace(envConn))
+            {
+                var builder = new SqlConnectionStringBuilder(envConn)
+                {
+                    InitialCatalog = _dbName
+                };
+                _connectionString = builder.ConnectionString;
+            }
+            else
+            {
+                _connectionString =
+                    $"Server=(localdb)\\mssqllocaldb;Database={_dbName};Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true";
+            }
 
             var baseFactory = new WebApplicationFactory<Program>();
             _factory = baseFactory.WithWebHostBuilder(builder =>
