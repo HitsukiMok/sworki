@@ -116,6 +116,15 @@ namespace SWorki.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddClassBlock(ClassBlockInputModel input)
         {
+            if (!ModelState.IsValid)
+            {
+                TempData["ScheduleError"] = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .FirstOrDefault(m => !string.IsNullOrWhiteSpace(m)) ?? "Invalid class block input.";
+                return RedirectToAction(nameof(Schedule));
+            }
+
             var userId = _userManager.GetUserId(User)!;
             var profile = await _db.StudentProfiles.FirstOrDefaultAsync(p => p.UserId == userId);
             if (profile == null)
@@ -153,6 +162,15 @@ namespace SWorki.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditClassBlock(ClassBlockInputModel input)
         {
+            if (!ModelState.IsValid)
+            {
+                TempData["ScheduleError"] = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .FirstOrDefault(m => !string.IsNullOrWhiteSpace(m)) ?? "Invalid class block input.";
+                return RedirectToAction(nameof(Schedule));
+            }
+
             if (!input.BlockId.HasValue)
                 return BadRequest();
 
