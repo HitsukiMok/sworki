@@ -45,14 +45,34 @@ jobs:
     environment:
       name: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
       url: https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net
+    # One deploy per branch at a time. The group does not order runs by commit, so when two merges land
+    # close together the older run can get the lock last; the tip check below makes that run skip.
     concurrency: deploy-${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      # Deploy only the branch tip. A newer push has its own run that deploys after (or instead of) this one,
+      # so an older run that gets the lock late must not overwrite the newer build.
+      - name: Check this commit is still the branch tip
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/${{ github.repository }}/commits/${{ github.ref_name }}" --jq .sha)
+          if [ "$tip" = "${{ github.sha }}" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "latest=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping deploy: ${{ github.ref_name }} has moved on to ${tip:0:7}, whose run deploys it."
+          fi
+      - if: steps.tip.outputs.latest == 'true'
+        uses: actions/checkout@v4
+      - if: steps.tip.outputs.latest == 'true'
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet publish src/SWorki.Web --configuration Release --output publish
-      - uses: azure/webapps-deploy@v3
+      - if: steps.tip.outputs.latest == 'true'
+        run: dotnet publish src/SWorki.Web --configuration Release --output publish
+      - if: steps.tip.outputs.latest == 'true'
+        uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }}
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
@@ -61,6 +81,7 @@ jobs:
       # A 403 ("Site Disabled" when the F1 CPU quota is used up, "Site Stopped" when the app is stopped) will not
       # clear by retrying, so fail at once with the reason instead of waiting out the retries.
       - name: Check the app serves the new build over HTTPS
+        if: steps.tip.outputs.latest == 'true'
         run: |
           url="https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net/"
           for i in $(seq 1 20); do
