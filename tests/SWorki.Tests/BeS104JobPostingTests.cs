@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -62,11 +61,9 @@ namespace SWorki.Tests
                         services.Remove(dbDescriptor);
                     }
 
-                    services.AddSingleton<IInterceptor, ShadowEmployerFkInterceptor>();
-                    services.AddDbContext<ApplicationDbContext>((sp, options) =>
+                    services.AddDbContext<ApplicationDbContext>(options =>
                     {
                         options.UseSqlServer(_connectionString);
-                        options.AddInterceptors(sp.GetRequiredService<IInterceptor>());
                     });
 
                     services.AddAuthentication(options =>
@@ -554,46 +551,6 @@ namespace SWorki.Tests
             Assert.Equal(3, ids.Count);
             Assert.Contains(mon, ids);
             Assert.Contains(wed, ids);
-        }
-
-        private sealed class ShadowEmployerFkInterceptor : SaveChangesInterceptor
-        {
-            public override InterceptionResult<int> SavingChanges(
-                DbContextEventData eventData,
-                InterceptionResult<int> result)
-            {
-                PopulateShadowFk(eventData.Context);
-                return base.SavingChanges(eventData, result);
-            }
-
-            public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
-                DbContextEventData eventData,
-                InterceptionResult<int> result,
-                CancellationToken cancellationToken = default)
-            {
-                PopulateShadowFk(eventData.Context);
-                return base.SavingChangesAsync(eventData, result, cancellationToken);
-            }
-
-            private static void PopulateShadowFk(DbContext? db)
-            {
-                if (db is null)
-                {
-                    return;
-                }
-
-                foreach (var entry in db.ChangeTracker.Entries<JobListing>())
-                {
-                    if (entry.State is EntityState.Added or EntityState.Modified)
-                    {
-                        var shadowProp = entry.Metadata.FindProperty("EmployerProfileEmployer_ID");
-                        if (shadowProp is not null)
-                        {
-                            entry.Property("EmployerProfileEmployer_ID").CurrentValue = entry.Entity.Employer_ID;
-                        }
-                    }
-                }
-            }
         }
 
         private static EmployerController CreateEmployerController(ApplicationDbContext dbContext, string userId)
