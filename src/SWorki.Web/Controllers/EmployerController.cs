@@ -14,11 +14,6 @@ namespace SWorki.Web.Controllers
     [Authorize(Roles = "Employer")]
     public class EmployerController : Controller
     {
-        private static readonly string[] ValidDays =
-        [
-            "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
-        ];
-
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser>? _userManager;
 
@@ -162,8 +157,8 @@ namespace SWorki.Web.Controllers
                 return View(model);
             }
 
-            var normalizedMode = NormalizeWorkMode(model.WorkMode)!;
-            var normalizedSchedule = NormalizeScheduleType(model.ScheduleType)!;
+            var normalizedMode = JobPostingValidator.NormalizeWorkMode(model.WorkMode)!;
+            var normalizedSchedule = JobPostingValidator.NormalizeScheduleType(model.ScheduleType)!;
 
             var job = new JobListing
             {
@@ -185,17 +180,17 @@ namespace SWorki.Web.Controllers
             };
 
             _context.JobListings.Add(job);
-            await _context.SaveChangesAsync();
 
-            var shiftEntities = model.Shifts.Select(s => new JobShift
+            foreach (var s in model.Shifts)
             {
-                Job_ID = job.Job_ID,
-                Day_Of_Week = JobPostingValidator.NormalizeDay(s.DayOfWeek)!,
-                Start_Time = s.StartTime,
-                End_Time = s.EndTime
-            }).ToList();
-
-            _context.JobShifts.AddRange(shiftEntities);
+                _context.JobShifts.Add(new JobShift
+                {
+                    JobListing = job,
+                    Day_Of_Week = JobPostingValidator.NormalizeDay(s.DayOfWeek)!,
+                    Start_Time = s.StartTime,
+                    End_Time = s.EndTime
+                });
+            }
 
             var distinctSkillIds = model.SkillTagIds.Distinct().ToList();
             if (distinctSkillIds.Count > 0)
@@ -209,13 +204,15 @@ namespace SWorki.Web.Controllers
                 {
                     _context.JobSkills.Add(new JobSkill
                     {
-                        Job_ID = job.Job_ID,
+                        JobListing = job,
                         Skill_ID = skillId
                     });
                 }
             }
 
+            // Single SaveChangesAsync so JobListing, JobShifts, and JobSkills persist atomically
             await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -311,8 +308,62 @@ namespace SWorki.Web.Controllers
                 return View(model);
             }
 
-            var normalizedMode = NormalizeWorkMode(model.WorkMode)!;
-            var normalizedSchedule = NormalizeScheduleType(model.ScheduleType)!;
+            var existingShifts = await _context.JobShifts
+                .Where(s => s.Job_ID == job.Job_ID)
+                .ToListAsync();
+
+            var keptShiftIds = model.Shifts
+                .Where(s => s.ShiftId.HasValue)
+                .Select(s => s.ShiftId!.Value)
+                .ToHashSet();
+
+            var shiftsToRemove = existingShifts
+                .Where(s => !keptShiftIds.Contains(s.Shift_ID))
+                .ToList();
+
+            if (shiftsToRemove.Count > 0)
+            {
+                var candidateShiftIds = shiftsToRemove.Select(s => s.Shift_ID).ToList();
+                var hasChosenApplicantShifts = await _context.ApplicationShifts
+                    .AsNoTracking()
+                    .AnyAsync(ash => candidateShiftIds.Contains(ash.Shift_ID));
+
+                if (hasChosenApplicantShifts)
+                {
+                    // TODO(question): Confirm with PM / FSD how shift removal/modification should behave when an applicant has already selected a shift.
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Cannot remove a shift that has already been selected by an applicant.");
+                    return View(model);
+                }
+
+                _context.JobShifts.RemoveRange(shiftsToRemove);
+            }
+
+            var existingById = existingShifts.ToDictionary(s => s.Shift_ID);
+            foreach (var shiftInput in model.Shifts)
+            {
+                var normalizedDay = JobPostingValidator.NormalizeDay(shiftInput.DayOfWeek)!;
+                if (shiftInput.ShiftId.HasValue && existingById.TryGetValue(shiftInput.ShiftId.Value, out var existingShift))
+                {
+                    existingShift.Day_Of_Week = normalizedDay;
+                    existingShift.Start_Time = shiftInput.StartTime;
+                    existingShift.End_Time = shiftInput.EndTime;
+                }
+                else
+                {
+                    _context.JobShifts.Add(new JobShift
+                    {
+                        Job_ID = job.Job_ID,
+                        Day_Of_Week = normalizedDay,
+                        Start_Time = shiftInput.StartTime,
+                        End_Time = shiftInput.EndTime
+                    });
+                }
+            }
+
+            var normalizedMode = JobPostingValidator.NormalizeWorkMode(model.WorkMode)!;
+            var normalizedSchedule = JobPostingValidator.NormalizeScheduleType(model.ScheduleType)!;
 
             job.Title = model.Title.Trim();
             job.Description = (model.Description ?? string.Empty).Trim();
@@ -326,20 +377,6 @@ namespace SWorki.Web.Controllers
             job.Min_Shifts = normalizedSchedule == "Flexible"
                 ? model.MinShifts
                 : model.Shifts.Count;
-
-            var existingShifts = await _context.JobShifts
-                .Where(s => s.Job_ID == job.Job_ID)
-                .ToListAsync();
-            _context.JobShifts.RemoveRange(existingShifts);
-
-            var newShifts = model.Shifts.Select(s => new JobShift
-            {
-                Job_ID = job.Job_ID,
-                Day_Of_Week = JobPostingValidator.NormalizeDay(s.DayOfWeek)!,
-                Start_Time = s.StartTime,
-                End_Time = s.EndTime
-            }).ToList();
-            _context.JobShifts.AddRange(newShifts);
 
             var existingSkills = await _context.JobSkills
                 .Where(js => js.Job_ID == job.Job_ID)
@@ -422,55 +459,6 @@ namespace SWorki.Web.Controllers
                 .AsNoTracking()
                 .FirstOrDefaultAsync(e => e.UserId == userId);
         }
-
-        private static string? NormalizeWorkMode(string? workMode)
-        {
-            if (string.IsNullOrWhiteSpace(workMode))
-            {
-                return null;
-            }
-
-            return workMode.Trim().ToLowerInvariant() switch
-            {
-                "on-site" or "onsite" => "On-site",
-                "remote" => "Remote",
-                _ => null
-            };
-        }
-
-        private static string? NormalizeScheduleType(string? scheduleType)
-        {
-            if (string.IsNullOrWhiteSpace(scheduleType))
-            {
-                return null;
-            }
-
-            return scheduleType.Trim().ToLowerInvariant() switch
-            {
-                "fixed" => "Fixed",
-                "flexible" => "Flexible",
-                _ => null
-            };
-        }
-
-        public static string? NormalizeDay(string? day)
-        {
-            if (string.IsNullOrWhiteSpace(day))
-            {
-                return null;
-            }
-
-            var trimmed = day.Trim();
-            foreach (var valid in ValidDays)
-            {
-                if (string.Equals(valid, trimmed, StringComparison.OrdinalIgnoreCase))
-                {
-                    return valid;
-                }
-            }
-
-            return null;
-        }
     }
 
     public sealed class EmployerJobSummaryItem
@@ -534,6 +522,60 @@ namespace SWorki.Web.Controllers
 
     public static class JobPostingValidator
     {
+        private static readonly string[] ValidDays =
+        [
+            "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
+        ];
+
+        public static string? NormalizeWorkMode(string? workMode)
+        {
+            if (string.IsNullOrWhiteSpace(workMode))
+            {
+                return null;
+            }
+
+            return workMode.Trim().ToLowerInvariant() switch
+            {
+                "on-site" or "onsite" => "On-site",
+                "remote" => "Remote",
+                _ => null
+            };
+        }
+
+        public static string? NormalizeScheduleType(string? scheduleType)
+        {
+            if (string.IsNullOrWhiteSpace(scheduleType))
+            {
+                return null;
+            }
+
+            return scheduleType.Trim().ToLowerInvariant() switch
+            {
+                "fixed" => "Fixed",
+                "flexible" => "Flexible",
+                _ => null
+            };
+        }
+
+        public static string? NormalizeDay(string? day)
+        {
+            if (string.IsNullOrWhiteSpace(day))
+            {
+                return null;
+            }
+
+            var trimmed = day.Trim();
+            foreach (var valid in ValidDays)
+            {
+                if (string.Equals(valid, trimmed, StringComparison.OrdinalIgnoreCase))
+                {
+                    return valid;
+                }
+            }
+
+            return null;
+        }
+
         public static string? Validate(JobPostingInputModel model)
         {
             if (string.IsNullOrWhiteSpace(model.Title))
@@ -551,13 +593,7 @@ namespace SWorki.Web.Controllers
                 return "Openings must be at least 1.";
             }
 
-            var normalizedMode = model.WorkMode?.Trim().ToLowerInvariant() switch
-            {
-                "on-site" or "onsite" => "On-site",
-                "remote" => "Remote",
-                _ => null
-            };
-
+            var normalizedMode = NormalizeWorkMode(model.WorkMode);
             if (normalizedMode is null)
             {
                 return "Work mode must be On-site or Remote.";
@@ -568,13 +604,7 @@ namespace SWorki.Web.Controllers
                 return "Address is required for On-site jobs.";
             }
 
-            var normalizedSchedule = model.ScheduleType?.Trim().ToLowerInvariant() switch
-            {
-                "fixed" => "Fixed",
-                "flexible" => "Flexible",
-                _ => null
-            };
-
+            var normalizedSchedule = NormalizeScheduleType(model.ScheduleType);
             if (normalizedSchedule is null)
             {
                 return "Schedule type must be Fixed or Flexible.";
@@ -622,7 +652,5 @@ namespace SWorki.Web.Controllers
 
             return null;
         }
-
-        public static string? NormalizeDay(string? day) => EmployerController.NormalizeDay(day);
     }
 }
