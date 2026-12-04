@@ -405,9 +405,6 @@ namespace SWorki.Web.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("EmployerProfileEmployer_ID")
-                        .HasColumnType("int");
-
                     b.Property<int>("Employer_ID")
                         .HasColumnType("int");
 
@@ -438,7 +435,7 @@ namespace SWorki.Web.Migrations
 
                     b.HasKey("Job_ID");
 
-                    b.HasIndex("EmployerProfileEmployer_ID");
+                    b.HasIndex("Employer_ID");
 
                     b.ToTable("JobListings");
                 });
@@ -688,7 +685,7 @@ namespace SWorki.Web.Migrations
                 {
                     b.HasOne("SWorki.Web.Models.EmployerProfile", "EmployerProfile")
                         .WithMany()
-                        .HasForeignKey("EmployerProfileEmployer_ID")
+                        .HasForeignKey("Employer_ID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
