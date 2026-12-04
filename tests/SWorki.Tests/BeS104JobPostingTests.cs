@@ -414,6 +414,148 @@ namespace SWorki.Tests
             Assert.Equal(2, item.ApplicantCount);
         }
 
+        private async Task<(int JobId, int ShiftMon, int ShiftWed)> SeedJobWithPickedShiftAsync(
+            string empUser,
+            string stuUser,
+            string stuNo)
+        {
+            var (_, employerId) = await SeedEmployerAsync(empUser, "Verify Co");
+            var studentId = await SeedStudentAsync(stuUser, stuNo);
+
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+            var job = new JobListing
+            {
+                Employer_ID = employerId,
+                Title = "Verify Job",
+                Description = "d",
+                Hourly_Rate = 100m,
+                Work_Mode = "Remote",
+                Address = "",
+                Openings = 1,
+                Schedule_Type = "Flexible",
+                Min_Shifts = 1,
+                Status = "Active"
+            };
+
+            var mon = new JobShift
+            {
+                JobListing = job,
+                Day_Of_Week = "Monday",
+                Start_Time = new TimeSpan(9, 0, 0),
+                End_Time = new TimeSpan(12, 0, 0)
+            };
+
+            var wed = new JobShift
+            {
+                JobListing = job,
+                Day_Of_Week = "Wednesday",
+                Start_Time = new TimeSpan(9, 0, 0),
+                End_Time = new TimeSpan(12, 0, 0)
+            };
+
+            db.AddRange(job, mon, wed);
+
+            var app = new JobApplication
+            {
+                JobListing = job,
+                Student_ID = studentId,
+                Status = "Pending"
+            };
+
+            db.JobApplications.Add(app);
+            db.ApplicationShifts.Add(new ApplicationShift
+            {
+                JobApplication = app,
+                JobShift = mon
+            });
+
+            await db.SaveChangesAsync();
+            return (job.Job_ID, mon.Shift_ID, wed.Shift_ID);
+        }
+
+        private static JobPostingInputModel EditModel(
+            params (int? Id, string Day, int StartH, int EndH)[] shifts) => new()
+            {
+                Title = "Verify Job Edited",
+                Description = "d",
+                HourlyRate = 120m,
+                WorkMode = "Remote",
+                Address = "",
+                Openings = 1,
+                ScheduleType = "Flexible",
+                MinShifts = 1,
+                Shifts = shifts.Select(s => new JobShiftInputModel
+                {
+                    ShiftId = s.Id,
+                    DayOfWeek = s.Day,
+                    StartTime = new TimeSpan(s.StartH, 0, 0),
+                    EndTime = new TimeSpan(s.EndH, 0, 0)
+                }).ToList()
+            };
+
+        [Fact]
+        public async Task FR04_Edit_RemovingPickedShift_IsRefused_AndNothingChanges()
+        {
+            var (jobId, mon, wed) = await SeedJobWithPickedShiftAsync("v-emp1", "v-stu1", "2023-90001-MN-0");
+
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var result = await CreateEmployerController(db, "v-emp1")
+                .Edit(jobId, EditModel((wed, "Wednesday", 9, 12)));
+
+            Assert.IsType<ViewResult>(result);
+
+            using var v = _factory.Services.CreateScope();
+            var vdb = v.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            Assert.True(await vdb.JobShifts.AnyAsync(s => s.Shift_ID == mon));
+            Assert.Equal("Verify Job", (await vdb.JobListings.FirstAsync(j => j.Job_ID == jobId)).Title);
+        }
+
+        [Fact]
+        public async Task FR04_Edit_ChangingPickedShiftTime_Succeeds_AndKeepsShiftId()
+        {
+            var (jobId, mon, wed) = await SeedJobWithPickedShiftAsync("v-emp2", "v-stu2", "2023-90002-MN-0");
+
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var result = await CreateEmployerController(db, "v-emp2")
+                .Edit(jobId, EditModel((mon, "Monday", 10, 13), (wed, "Wednesday", 9, 12)));
+
+            Assert.IsType<RedirectToActionResult>(result);
+
+            using var v = _factory.Services.CreateScope();
+            var vdb = v.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var shift = await vdb.JobShifts.FirstAsync(s => s.Shift_ID == mon);
+            Assert.Equal(new TimeSpan(10, 0, 0), shift.Start_Time);
+            Assert.True(await vdb.ApplicationShifts.AnyAsync(a => a.Shift_ID == mon));
+            Assert.Equal("Verify Job Edited", (await vdb.JobListings.FirstAsync(j => j.Job_ID == jobId)).Title);
+        }
+
+        [Fact]
+        public async Task FR04_Edit_AddingShift_KeepsExistingIds()
+        {
+            var (jobId, mon, wed) = await SeedJobWithPickedShiftAsync("v-emp3", "v-stu3", "2023-90003-MN-0");
+
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var result = await CreateEmployerController(db, "v-emp3")
+                .Edit(jobId, EditModel(
+                    (mon, "Monday", 9, 12),
+                    (wed, "Wednesday", 9, 12),
+                    (null, "Friday", 13, 15)));
+
+            Assert.IsType<RedirectToActionResult>(result);
+
+            using var v = _factory.Services.CreateScope();
+            var vdb = v.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var ids = await vdb.JobShifts.Where(s => s.Job_ID == jobId).Select(s => s.Shift_ID).ToListAsync();
+            Assert.Equal(3, ids.Count);
+            Assert.Contains(mon, ids);
+            Assert.Contains(wed, ids);
+        }
+
         private sealed class ShadowEmployerFkInterceptor : SaveChangesInterceptor
         {
             public override InterceptionResult<int> SavingChanges(
@@ -461,7 +603,7 @@ namespace SWorki.Tests
                 User = new ClaimsPrincipal(new ClaimsIdentity(
                 [
                     new Claim(ClaimTypes.NameIdentifier, userId),
-                    new Claim(ClaimTypes.Name, $"{userId}@example.com"),
+                    new Claim(ClaimTypes.Name, $"synthetic.{userId}@example.com"),
                     new Claim(ClaimTypes.Role, "Employer")
                 ], "TestAuth"))
             };
@@ -523,11 +665,12 @@ namespace SWorki.Tests
                 await roleManager.CreateAsync(new IdentityRole("Employer"));
             }
 
+            var email = $"synthetic.{userId}@example.com";
             var user = new ApplicationUser
             {
                 Id = userId,
-                UserName = $"{userId}@example.com",
-                Email = $"{userId}@example.com",
+                UserName = email,
+                Email = email,
                 EmailConfirmed = true,
                 Is_Active = true
             };
@@ -562,11 +705,12 @@ namespace SWorki.Tests
                 await roleManager.CreateAsync(new IdentityRole("Student"));
             }
 
+            var email = $"synthetic.{userId}@iskolarngbayan.pup.edu.ph";
             var user = new ApplicationUser
             {
                 Id = userId,
-                UserName = $"{userId}@iskolarngbayan.pup.edu.ph",
-                Email = $"{userId}@iskolarngbayan.pup.edu.ph",
+                UserName = email,
+                Email = email,
                 EmailConfirmed = true,
                 Is_Active = true
             };
@@ -634,7 +778,7 @@ namespace SWorki.Tests
                 var claims = new[]
                 {
                     new Claim(ClaimTypes.NameIdentifier, userId),
-                    new Claim(ClaimTypes.Name, $"{userId}@example.com"),
+                    new Claim(ClaimTypes.Name, $"synthetic.{userId}@example.com"),
                     new Claim(ClaimTypes.Role, role)
                 };
                 var identity = new ClaimsIdentity(claims, "TestAuth");
