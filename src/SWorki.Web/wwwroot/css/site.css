@@ -1,6 +1,5 @@
 html {
   font-size: 14px;
-  overflow-x: clip;
 }
 
 @media (min-width: 768px) {
@@ -17,7 +16,6 @@ body.sworki-body {
   margin-bottom: 0;
   background-color: #ffffff;
   color: #181818;
-  overflow-x: clip;
 }
 
 .sworki-footer {
@@ -30,7 +28,6 @@ body.sworki-body {
   max-width: min(100%, 540px);
   margin: 0 auto;
   padding-block: clamp(0.5rem, 2.5vw, 1.5rem);
-  overflow-x: clip;
 }
 
 .sworki-card {

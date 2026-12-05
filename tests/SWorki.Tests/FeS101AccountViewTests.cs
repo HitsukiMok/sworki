@@ -30,7 +30,7 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
     {
         var csb = new SqlConnectionStringBuilder(
             Environment.GetEnvironmentVariable("SWORKI_TEST_CONNECTION")
-            ?? @"Server=.\SQLEXPRESS;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true")
+            ?? @"Server=(localdb)\mssqllocaldb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true")
         {
             InitialCatalog = $"SWorkiFeTests_{Guid.NewGuid():N}",
         };
