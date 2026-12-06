@@ -12,8 +12,10 @@
     <title>@ViewData["Title"] · SWorki</title>
     <link rel="icon" href="~/sq/assets/app/logo.png">
     <link rel="stylesheet" href="~/sq/css/@(sqPage).css" asp-append-version="true">
+    @* Phone and tablet rules for the desktop-only design (NFR-03). Desktop (1200px+) is untouched. *@
+    <link rel="stylesheet" href="~/sq/css/responsive.css" asp-append-version="true">
 </head>
-<body>
+<body data-sq-page="@sqPage">
     @RenderBody()
 
     @if (User.Identity?.IsAuthenticated == true)

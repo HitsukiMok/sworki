@@ -9,10 +9,10 @@
   <div class="topnav-inner">
     <a class="nav-logo" asp-controller="Student" asp-action="Dashboard" aria-label="SWorki home"><img src="~/sq/assets/app/logo.png" alt="SWorki"></a>
     <nav class="nav-links" aria-label="Main">
-      <a class="nav-item active" asp-controller="Student" asp-action="Dashboard" aria-current="@Cur("dashboard")">
+      <a class="nav-item@(current == "dashboard" ? " active" : "")" asp-controller="Student" asp-action="Dashboard" aria-current="@Cur("dashboard")">
         <div class="ico"><img src="~/sq/assets/app/nav-dashboard.svg" width="35" height="35" alt=""></div>
         <span>Dashboard</span>
-        <img class="underline" src="~/sq/assets/app/nav-underline-gold.svg" alt="">
+        @if (current == "dashboard") { <img class="underline" src="~/sq/assets/app/nav-underline-gold.svg" alt=""> }
       </a>
       <a class="nav-item" href="#" aria-disabled="true" title="Coming soon">
         <div class="ico"><img src="~/sq/assets/app/nav-schedule.svg" width="35" height="32" alt=""></div>
@@ -35,9 +35,10 @@
         <span>Verification</span>
       </a>
       <div class="nav-divider" aria-hidden="true"><img src="~/sq/assets/app/nav-divider.svg" alt=""></div>
-      <a class="nav-item" asp-controller="Student" asp-action="Profile" aria-current="@Cur("settings")">
+      <a class="nav-item@(current == "settings" ? " active" : "")" asp-controller="Student" asp-action="Profile" aria-current="@Cur("settings")">
         <div class="ico"><img src="~/sq/assets/app/nav-settings-student.svg" width="28.1227" height="31.1144" alt=""></div>
         <span>Settings</span>
+        @if (current == "settings") { <img class="underline" src="~/sq/assets/app/nav-underline-gold.svg" alt=""> }
       </a>
       <a class="nav-item signout" href="#" data-signout>
         <div class="ico"><img src="~/sq/assets/app/nav-signout-student.svg" width="28.25" height="28.25" alt=""></div>
