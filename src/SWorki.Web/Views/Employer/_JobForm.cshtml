@@ -25,7 +25,9 @@
     <div class="job-form-row3 mb-3">
         <div>
             <label asp-for="HourlyRate" class="form-label fw-medium">Hourly rate (₱)</label>
-            <input asp-for="HourlyRate" class="form-control sworki-input" type="number" min="1" step="0.01" inputmode="decimal" />
+            @* NFR-03: start empty instead of "0" so employers don't have to delete it first *@
+            <input asp-for="HourlyRate" class="form-control sworki-input" type="number" min="1" step="0.01" inputmode="decimal"
+                   value="@(Model.HourlyRate > 0 ? Model.HourlyRate.ToString("0.##") : "")" placeholder="95" />
             <span asp-validation-for="HourlyRate" class="text-danger small"></span>
         </div>
         <div>
