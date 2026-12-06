@@ -1,0 +1,25 @@
+@model SWorki.Web.Controllers.JobPostingInputModel
+@{
+    ViewData["Title"] = "Post a shift";
+    ViewData["FormAction"] = "Create";
+    ViewData["SubmitLabel"] = "Publish job";
+}
+
+@* FR-04: employer posts a job (FE-S1-03) *@
+<section class="sworki-shell">
+    <div class="mb-3">
+        <h1 class="sworki-title mb-1">Post a shift</h1>
+        <p class="sworki-subtitle mb-0">Short, predictable shifts get matched with more students whose classes leave that time free.</p>
+    </div>
+    <div class="sworki-card">
+        <div class="sworki-card-banner"></div>
+        <div class="sworki-card-body">
+            <partial name="_JobForm" model="Model" />
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/job-form.js" asp-append-version="true"></script>
+}

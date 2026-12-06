@@ -1,0 +1,68 @@
+@model List<SWorki.Web.Controllers.EmployerJobSummaryItem>
+@{
+    ViewData["Title"] = "My listings";
+    var activeCount = Model.Count(j => j.Status == "Active");
+    var totalApplicants = Model.Sum(j => j.ApplicantCount);
+}
+
+@* FR-04: employer job list with status, applicant count (FR-04-AC5) and Edit/Close actions (FE-S1-03) *@
+<section class="sworki-shell sworki-shell-wide">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+            <h1 class="sworki-title mb-1">My listings</h1>
+            <p class="sworki-subtitle mb-0">Your posted jobs and how many students applied.</p>
+        </div>
+        <a asp-action="Create" class="btn sworki-btn sworki-btn-primary">+ Post a shift</a>
+    </div>
+
+    <div class="job-stats mb-3" aria-label="Summary">
+        <div class="job-stat"><p class="job-stat-num">@activeCount</p><p class="job-stat-label">Active listings</p></div>
+        <div class="job-stat"><p class="job-stat-num">@totalApplicants</p><p class="job-stat-label">Applicants</p></div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="sworki-card">
+            <div class="sworki-card-body text-center py-5">
+                <p class="fw-bold mb-1">No listings yet</p>
+                <p class="sworki-subtitle mb-3">Post your first shift and we'll match it with students who are free at that time.</p>
+                <a asp-action="Create" class="btn sworki-btn sworki-btn-primary">Post a shift</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="d-grid gap-2">
+            @foreach (var job in Model)
+            {
+                var isActive = job.Status == "Active";
+                <article class="sworki-card job-row">
+                    <div class="job-row-main">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h2 class="h6 fw-bold mb-0 text-break">@job.Title</h2>
+                            <span class="job-pill @(isActive ? "job-pill-active" : "job-pill-closed")">@job.Status</span>
+                        </div>
+                        <p class="sworki-subtitle small mb-0">
+                            @job.WorkMode · @job.ScheduleType · ₱@job.HourlyRate.ToString("0.##")/hr · @job.Openings @(job.Openings == 1 ? "opening" : "openings")
+                        </p>
+                    </div>
+                    <div class="job-row-side">
+                        <p class="job-count mb-0" aria-label="@job.ApplicantCount applicants">
+                            <b>@job.ApplicantCount</b> <span>@(job.ApplicantCount == 1 ? "applicant" : "applicants")</span>
+                        </p>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@job.JobId" class="btn btn-outline-dark btn-sm">Edit</a>
+                            @if (isActive)
+                            {
+                                <form asp-action="Close" asp-route-id="@job.JobId" method="post"
+                                      onsubmit="return confirm('Close this listing? Students will no longer see it.');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Close</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

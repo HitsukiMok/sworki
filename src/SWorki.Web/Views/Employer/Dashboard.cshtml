@@ -8,7 +8,12 @@
         <div class="sworki-card-banner"></div>
         <div class="sworki-card-body">
             <h1 class="sworki-title mb-1">Employer dashboard</h1>
-            <p class="sworki-subtitle mb-0">Your posted shifts and student applicants will appear here.</p>
+            <p class="sworki-subtitle mb-3">Your posted shifts and student applicants will appear here.</p>
+            @* FE-S1-03: entry points to the FR-04 job views *@
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Create" class="btn sworki-btn sworki-btn-primary">Post a shift</a>
+                <a asp-action="Index" class="btn btn-outline-dark sworki-btn">My listings</a>
+            </div>
         </div>
     </div>
 </section>

@@ -1,0 +1,25 @@
+@model SWorki.Web.Controllers.JobPostingInputModel
+@{
+    ViewData["Title"] = "Edit listing";
+    ViewData["FormAction"] = "Edit";
+    ViewData["SubmitLabel"] = "Save changes";
+}
+
+@* FR-04: employer edits a job (FE-S1-03) *@
+<section class="sworki-shell">
+    <div class="mb-3">
+        <h1 class="sworki-title mb-1">Edit listing</h1>
+        <p class="sworki-subtitle mb-0">Changes show to students as soon as you save.</p>
+    </div>
+    <div class="sworki-card">
+        <div class="sworki-card-banner"></div>
+        <div class="sworki-card-body">
+            <partial name="_JobForm" model="Model" />
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/job-form.js" asp-append-version="true"></script>
+}
