@@ -462,3 +462,27 @@ html { overflow-x: hidden; }
 /* SWorki addition: server-side error messages (no design for these) */
 .sq-alert { margin: 0 0 16px; padding: 10px 14px; border: 1px solid #b82936; border-radius: 8px; background: #fff6f6; color: #b82936; font-size: 15px; line-height: 20px; }
 .sq-alert:empty { display: none; }
+
+/* SWorki: Flexible jobs need Min_Shifts (FR-04); same size as one schedule card */
+.f-min { margin: 16px 0 0 11px; max-width: 490px; }
+.f-min[hidden] { display: none; }
+/* Let the schedule cards grow on narrow screens; on desktop the text fits and they stay 112px */
+.sched__card { height: auto; min-height: 112px; padding-bottom: 16px; }
+
+/* SWorki: phone layout (NFR-03, 360 px). The design is desktop-only; desktop is unchanged. */
+@media (max-width: 600px) {
+  .content { padding-left: 0; }
+  .title { margin-top: 24px; font-size: 32px; line-height: 40px; }
+  .card { padding: 24px 16px; }
+  .row3 { grid-template-columns: 1fr 1fr; gap: 12px; white-space: normal; }
+  .row3 .field:last-child { grid-column: 1 / -1; }
+  .shift { margin-left: 0; }
+  .shift__box { flex-wrap: wrap; height: auto; padding: 9px; gap: 8px; }
+  .shift__day { flex: 1 1 100%; }
+  .shift__time { flex: 1 1 0; }
+  .summary, .sched-label, .f-min { margin-left: 0; }
+  .sched { grid-template-columns: 1fr; margin-left: 0; }
+  .form-actions { gap: 24px; margin-top: 40px; }
+  .shift__time input { padding: 0 30px 0 8px; font-size: 17px; }
+  .shift__time img, .shift__time + .shift__time img { right: 8px; }
+}

@@ -13,7 +13,9 @@
     var skills = await Db.SkillTags.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
     var chosen = skills.Where(s => Model.SkillTagIds.Contains(s.Skill_ID)).ToList();
     var days = new[] { ("M", "Monday"), ("T", "Tuesday"), ("W", "Wednesday"), ("Th", "Thursday"), ("F", "Friday"), ("Sa", "Saturday"), ("Su", "Sunday") };
-    var pickedDays = Model.Shifts.Select(s => s.DayOfWeek).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    // A new form carries one blank shift (DayOfWeek defaults to "Monday"), so only shifts with
+    // times count as picked days; as in the design, no day starts selected.
+    var pickedDays = Model.Shifts.Where(s => s.EndTime > s.StartTime).Select(s => s.DayOfWeek).ToHashSet(StringComparer.OrdinalIgnoreCase);
     var first = Model.Shifts.FirstOrDefault(s => s.EndTime > s.StartTime);
     string T(TimeSpan t) => DateTime.Today.Add(t).ToString("h:mm tt");
     var isRemote = string.Equals(Model.WorkMode, "Remote", StringComparison.OrdinalIgnoreCase);

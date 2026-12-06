@@ -401,3 +401,15 @@ html { overflow-x: hidden; }
 /* SWorki addition: server-side error messages (no design for these) */
 .sq-alert { margin: 0 0 16px; padding: 10px 14px; border: 1px solid #b82936; border-radius: 8px; background: #fff6f6; color: #b82936; font-size: 15px; line-height: 20px; }
 .sq-alert:empty { display: none; }
+
+/* SWorki: phone layout (NFR-03, 360 px). The design is desktop-only; desktop is unchanged. */
+@media (max-width: 600px) {
+  .title { margin-left: 0; font-size: 32px; line-height: 40px; }
+  .sub { margin-left: 0; }
+  .card { width: 100%; margin-left: 0; padding: 24px 16px 16px; }
+  .f-row3 { grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .f-pay { grid-column: 1 / -1; }
+  .f-row3 .label { height: auto; padding: 12px 0 6px; margin-left: 0; }
+  .f-row2 { grid-template-columns: 1fr; gap: 16px 0; margin: 32px 0 0; }
+  .actions { margin-right: 0; }
+}

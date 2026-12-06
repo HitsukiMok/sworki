@@ -4,8 +4,8 @@
 @{
     // FR-04 edit a job (FR-04-AC4, FE-S1-03). SideQuest design "listing" (Edit listing).
     // Work mode offers On-site and Remote only, and shift days Monday to Saturday: BE-S1-04
-    // rejects the design's "Hybrid" and "Sunday". The design has no Min_Shifts field, so the
-    // job's current value is kept.
+    // rejects the design's "Hybrid" and "Sunday". The design has no Min_Shifts field, so one is
+    // added below the schedule type and shown only for Flexible jobs.
     Layout = "_SqLayout";
     ViewData["Title"] = "Edit listing";
     ViewData["SqPage"] = "listing";
@@ -25,7 +25,6 @@
 
         <form class="card" id="listing-form" asp-action="Edit" asp-route-id="@Model.JobId" method="post" novalidate>
           <partial name="_SqModelErrors" />
-          <input type="hidden" name="MinShifts" value="@Model.MinShifts">
 
           <label class="field">
             <span class="label" style="margin-left:3px">Job Title</span>
@@ -132,6 +131,14 @@
             </label>
           </div>
 
+          @* FR-04: a Flexible job needs the minimum number of shifts a student must take. The
+             design has no field for it, so this one uses the page's own field styles and shows
+             only when Flexible is picked. A Fixed job stores its shift count, so it starts at 1. *@
+          <label class="field f-min" id="min-field" hidden="@(!isFlexible)">
+            <span class="label">Minimum shifts to take</span>
+            <input class="control" type="number" name="MinShifts" id="min-shifts" min="1" step="1" inputmode="numeric" value="@(isFlexible ? Model.MinShifts : 1)">
+          </label>
+
           <div class="form-actions">
             <a class="cancel" asp-action="Index">Cancel</a>
             <button class="save" type="submit">Save a shift</button>
@@ -192,6 +199,7 @@
         var mins = (parseInt(e.slice(0, 2), 10) * 60 + parseInt(e.slice(3), 10)) - (parseInt(s.slice(0, 2), 10) * 60 + parseInt(s.slice(3), 10));
         if (mins > 0) { count++; hours += mins / 60; }
       });
+      document.getElementById('min-shifts').max = Math.max(1, shifts.querySelectorAll('.shift').length);
       var pay = parseFloat(document.getElementById('pay').value) || 0;
       var h = Math.round(hours * 10) / 10;
       document.getElementById('summary').textContent = count + (count === 1 ? ' shift' : ' shifts') + ' · ' + h + ' hrs/week · up to ₱' +
@@ -213,6 +221,13 @@
     function syncMode() { document.getElementById('address').required = mode.value !== 'Remote'; }
     mode.addEventListener('change', syncMode);
     syncMode();
+
+    // Minimum shifts shows only for Flexible jobs (FR-04, FR-04-AC3)
+    form.querySelectorAll('[name="ScheduleType"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        document.getElementById('min-field').hidden = form.querySelector('[name="ScheduleType"]:checked').value !== 'Flexible';
+      });
+    });
 
     // Skills from the seeded skill tags
     SqJobForm.skills({
