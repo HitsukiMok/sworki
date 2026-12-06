@@ -1,25 +1,242 @@
 @model SWorki.Web.Controllers.JobPostingInputModel
+@inject SWorki.Web.Data.ApplicationDbContext Db
+@using Microsoft.EntityFrameworkCore
 @{
+    // FR-04 edit a job (FR-04-AC4, FE-S1-03). SideQuest design "listing" (Edit listing).
+    // Work mode offers On-site and Remote only, and shift days Monday to Saturday: BE-S1-04
+    // rejects the design's "Hybrid" and "Sunday". The design has no Min_Shifts field, so the
+    // job's current value is kept.
+    Layout = "_SqLayout";
     ViewData["Title"] = "Edit listing";
-    ViewData["FormAction"] = "Edit";
-    ViewData["SubmitLabel"] = "Save changes";
+    ViewData["SqPage"] = "listing";
+    ViewData["SqNav"] = "listings";
+    var skills = await Db.SkillTags.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+    var chosen = skills.Where(s => Model.SkillTagIds.Contains(s.Skill_ID)).ToList();
+    var days = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    var isFlexible = string.Equals(Model.ScheduleType, "Flexible", StringComparison.OrdinalIgnoreCase);
+    string Hm(TimeSpan t) => t.ToString(@"hh\:mm");
 }
+<partial name="_SqEmployerNav" />
+<main class="frame">
+    <div class="wrap">
+      <div class="content">
+        <h1 class="title">Edit listing</h1>
+        <a class="post-btn" asp-action="Create"><img src="~/sq/assets/listing/plus-circle.svg" alt="">Post a shift</a>
 
-@* FR-04: employer edits a job (FE-S1-03) *@
-<section class="sworki-shell">
-    <div class="mb-3">
-        <h1 class="sworki-title mb-1">Edit listing</h1>
-        <p class="sworki-subtitle mb-0">Changes show to students as soon as you save.</p>
+        <form class="card" id="listing-form" asp-action="Edit" asp-route-id="@Model.JobId" method="post" novalidate>
+          <partial name="_SqModelErrors" />
+          <input type="hidden" name="MinShifts" value="@Model.MinShifts">
+
+          <label class="field">
+            <span class="label" style="margin-left:3px">Job Title</span>
+            <input class="control" type="text" name="Title" value="@Model.Title">
+          </label>
+
+          <label class="field f-desc">
+            <span class="label">Description</span>
+            <textarea class="control" name="Description">@Model.Description</textarea>
+          </label>
+
+          <div class="row3">
+            <label class="field">
+              <span class="label">Hourly pay (₱)</span>
+              <input class="control" type="number" name="HourlyRate" min="0" step="1" inputmode="numeric" value="@(Model.HourlyRate > 0 ? Model.HourlyRate.ToString("0.##") : "")" id="pay">
+            </label>
+            <label class="field">
+              <span class="label" style="margin-left:0">Openings</span>
+              <input class="control" type="number" name="Openings" min="1" step="1" inputmode="numeric" value="@Model.Openings">
+            </label>
+            <label class="field">
+              <span class="label" style="margin-left:0">Work mode</span>
+              <span class="select-wrap">
+                <select class="control" name="WorkMode" id="work-mode">
+                  <option selected="@string.Equals(Model.WorkMode, "On-site", StringComparison.OrdinalIgnoreCase)">On-site</option>
+                  <option selected="@string.Equals(Model.WorkMode, "Remote", StringComparison.OrdinalIgnoreCase)">Remote</option>
+                </select>
+                <img src="~/sq/assets/listing/chevron-down.svg" alt="">
+              </span>
+            </label>
+          </div>
+
+          <div class="field f-skills">
+            <span class="label" id="skills-label">Required skills</span>
+            <div class="control skills-box" id="skills-box">
+              @foreach (var s in chosen)
+              {
+                  <span class="skill-chip">@s.Name <button type="button" aria-label="Remove @s.Name"><img src="~/sq/assets/listing/chip-x.svg" alt=""></button><input type="hidden" name="SkillTagIds" value="@s.Skill_ID"></span>
+              }
+              <input type="text" id="skill-input" aria-labelledby="skills-label" list="skill-options">
+            </div>
+            <datalist id="skill-options">
+              @foreach (var s in skills)
+              {
+                  <option value="@s.Name" data-id="@s.Skill_ID"></option>
+              }
+            </datalist>
+            <div class="skill-add">
+              @for (var i = 0; i < 7; i++)
+              {
+                  <button type="button">+ Skill</button>
+              }
+            </div>
+          </div>
+
+          <label class="field f-address">
+            <span class="label">Address</span>
+            <input class="control" type="text" name="Address" value="@Model.Address" id="address">
+          </label>
+
+          <p class="shifts-label">Shifts</p>
+          <div class="shifts" id="shifts">
+            @for (var i = 0; i < Model.Shifts.Count; i++)
+            {
+                var s = Model.Shifts[i];
+                <div class="shift">
+                  <input type="hidden" data-field="ShiftId" name="Shifts[@i].ShiftId" value="@s.ShiftId">
+                  <div class="shift__box">
+                    <span class="select-wrap shift__day">
+                      <select class="control" aria-label="Day" data-field="DayOfWeek" name="Shifts[@i].DayOfWeek">
+                        <option value=""></option>
+                        @foreach (var d in days)
+                        {
+                            <option selected="@string.Equals(d, s.DayOfWeek, StringComparison.OrdinalIgnoreCase)">@d</option>
+                        }
+                      </select>
+                      <img src="~/sq/assets/listing/chevron-down.svg" alt="">
+                    </span>
+                    <span class="shift__time">
+                      <input class="control" type="time" aria-label="Start time" data-field="StartTime" name="Shifts[@i].StartTime" value="@Hm(s.StartTime)">
+                      <img src="~/sq/assets/listing/clock.svg" alt="">
+                    </span>
+                    <span class="shift__time">
+                      <input class="control" type="time" aria-label="End time" data-field="EndTime" name="Shifts[@i].EndTime" value="@Hm(s.EndTime)">
+                      <img src="~/sq/assets/listing/clock.svg" alt="">
+                    </span>
+                  </div>
+                  <button class="shift__remove" type="button" aria-label="Remove shift"><img src="~/sq/assets/listing/remove-x.svg" alt=""></button>
+                </div>
+            }
+          </div>
+          <button class="add-shift" type="button" id="add-shift">+ Add Shift</button>
+          <p class="summary" id="summary"></p>
+
+          <p class="sched-label" id="sched-label">Schedule type</p>
+          <div class="sched" role="radiogroup" aria-labelledby="sched-label">
+            <label class="sched__opt">
+              <input type="radio" name="ScheduleType" value="Fixed" checked="@(!isFlexible)">
+              <span class="sched__card"><b>Fixed</b>The student works every shift</span>
+            </label>
+            <label class="sched__opt">
+              <input type="radio" name="ScheduleType" value="Flexible" checked="@isFlexible">
+              <span class="sched__card"><b>Flexible</b>The student picks which shifts to work</span>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <a class="cancel" asp-action="Index">Cancel</a>
+            <button class="save" type="submit">Save a shift</button>
+          </div>
+        </form>
+      </div>
     </div>
-    <div class="sworki-card">
-        <div class="sworki-card-banner"></div>
-        <div class="sworki-card-body">
-            <partial name="_JobForm" model="Model" />
-        </div>
+</main>
+
+<template id="shift-tpl">
+  <div class="shift">
+    <input type="hidden" data-field="ShiftId" value="">
+    <div class="shift__box">
+      <span class="select-wrap shift__day">
+        <select class="control" aria-label="Day" data-field="DayOfWeek">
+          <option value=""></option>
+          @foreach (var d in days)
+          {
+              <option>@d</option>
+          }
+        </select>
+        <img src="~/sq/assets/listing/chevron-down.svg" alt="">
+      </span>
+      <span class="shift__time">
+        <input class="control is-empty" type="time" aria-label="Start time" data-field="StartTime">
+        <img src="~/sq/assets/listing/clock.svg" alt="">
+      </span>
+      <span class="shift__time">
+        <input class="control is-empty" type="time" aria-label="End time" data-field="EndTime">
+        <img src="~/sq/assets/listing/clock.svg" alt="">
+      </span>
     </div>
-</section>
+    <button class="shift__remove" type="button" aria-label="Remove shift"><img src="~/sq/assets/listing/remove-x.svg" alt=""></button>
+  </div>
+</template>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-    <script src="~/js/job-form.js" asp-append-version="true"></script>
+<script src="~/js/sq-job-form.js" asp-append-version="true"></script>
+<script>
+  (function () {
+    var form = document.getElementById('listing-form');
+    var shifts = document.getElementById('shifts');
+    var tpl = document.getElementById('shift-tpl');
+
+    // Keep Shifts[i].* names sequential so MVC binds every row (FR-04)
+    function reindex() {
+      shifts.querySelectorAll('.shift').forEach(function (row, i) {
+        row.querySelectorAll('[data-field]').forEach(function (el) { el.name = 'Shifts[' + i + '].' + el.dataset.field; });
+      });
+      summary();
+    }
+    // "5 shifts · 10 hrs/week · up to ₱1,000/week per student"
+    function summary() {
+      var count = 0, hours = 0;
+      shifts.querySelectorAll('.shift').forEach(function (row) {
+        var s = row.querySelector('[data-field="StartTime"]').value, e = row.querySelector('[data-field="EndTime"]').value;
+        if (!s || !e) return;
+        var mins = (parseInt(e.slice(0, 2), 10) * 60 + parseInt(e.slice(3), 10)) - (parseInt(s.slice(0, 2), 10) * 60 + parseInt(s.slice(3), 10));
+        if (mins > 0) { count++; hours += mins / 60; }
+      });
+      var pay = parseFloat(document.getElementById('pay').value) || 0;
+      var h = Math.round(hours * 10) / 10;
+      document.getElementById('summary').textContent = count + (count === 1 ? ' shift' : ' shifts') + ' · ' + h + ' hrs/week · up to ₱' +
+        Math.round(hours * pay).toLocaleString('en-PH') + '/week per student';
+    }
+    document.getElementById('add-shift').addEventListener('click', function () { shifts.appendChild(tpl.content.cloneNode(true)); reindex(); });
+    shifts.addEventListener('click', function (e) {
+      var btn = e.target.closest('.shift__remove');
+      if (btn) { btn.closest('.shift').remove(); reindex(); }
+    });
+    shifts.addEventListener('input', function (e) {
+      if (e.target.type === 'time') e.target.classList.toggle('is-empty', !e.target.value);
+      summary();
+    });
+    document.getElementById('pay').addEventListener('input', summary);
+
+    // Address is required for On-site jobs (FR-04-AC2)
+    var mode = document.getElementById('work-mode');
+    function syncMode() { document.getElementById('address').required = mode.value !== 'Remote'; }
+    mode.addEventListener('change', syncMode);
+    syncMode();
+
+    // Skills from the seeded skill tags
+    SqJobForm.skills({
+      input: document.getElementById('skill-input'),
+      list: document.getElementById('skill-options'),
+      box: document.getElementById('skills-box'),
+      before: function () { return document.getElementById('skill-input'); },
+      chip: function (name) {
+        var chip = document.createElement('span');
+        chip.className = 'skill-chip';
+        chip.textContent = name + ' ';
+        var x = document.createElement('button');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Remove ' + name);
+        x.innerHTML = '<img src="@Url.Content("~/sq/assets/listing/chip-x.svg")" alt="">';
+        chip.appendChild(x);
+        return chip;
+      },
+      addButtons: '.never',
+      removeButtons: '.skill-chip button',
+      addOutside: document.querySelector('.skill-add')
+    });
+
+    reindex();
+  })();
+</script>
 }

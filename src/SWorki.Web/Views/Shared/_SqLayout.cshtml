@@ -1,0 +1,31 @@
+@{
+    // SideQuest design layout. Each page sets ViewData["SqPage"] to the stylesheet
+    // extracted from the design (wwwroot/sq/css/<page>.css). Bootstrap is not loaded
+    // here so the design renders exactly as drawn.
+    var sqPage = (string)ViewData["SqPage"]!;
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] · SWorki</title>
+    <link rel="icon" href="~/sq/assets/app/logo.png">
+    <link rel="stylesheet" href="~/sq/css/@(sqPage).css" asp-append-version="true">
+</head>
+<body>
+    @RenderBody()
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        @* "Sign Out" links in the navs post this form (Logout is [HttpPost] with antiforgery). *@
+        <form id="sq-signout" asp-controller="Account" asp-action="Logout" method="post" hidden></form>
+        <script>
+            document.querySelectorAll('[data-signout]').forEach(function (a) {
+                a.addEventListener('click', function (e) { e.preventDefault(); document.getElementById('sq-signout').submit(); });
+            });
+        </script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,25 +1,180 @@
 @model SWorki.Web.Controllers.JobPostingInputModel
+@inject SWorki.Web.Data.ApplicationDbContext Db
+@using Microsoft.EntityFrameworkCore
 @{
+    // FR-04 post a job (FE-S1-03). SideQuest design "post-shift".
+    // Each selected day + the start/end time becomes one shift for BE-S1-04 (Shifts[i]).
+    // Sunday is shown but disabled: shifts are Monday to Saturday (FR-04, FR-03).
+    // The design has no Fixed/Flexible choice, so new jobs are Fixed; it can be changed on Edit.
+    Layout = "_SqLayout";
     ViewData["Title"] = "Post a shift";
-    ViewData["FormAction"] = "Create";
-    ViewData["SubmitLabel"] = "Publish job";
+    ViewData["SqPage"] = "post-shift";
+    ViewData["SqNav"] = "post";
+    var skills = await Db.SkillTags.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+    var chosen = skills.Where(s => Model.SkillTagIds.Contains(s.Skill_ID)).ToList();
+    var days = new[] { ("M", "Monday"), ("T", "Tuesday"), ("W", "Wednesday"), ("Th", "Thursday"), ("F", "Friday"), ("Sa", "Saturday"), ("Su", "Sunday") };
+    var pickedDays = Model.Shifts.Select(s => s.DayOfWeek).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    var first = Model.Shifts.FirstOrDefault(s => s.EndTime > s.StartTime);
+    string T(TimeSpan t) => DateTime.Today.Add(t).ToString("h:mm tt");
+    var isRemote = string.Equals(Model.WorkMode, "Remote", StringComparison.OrdinalIgnoreCase);
+    var titleErr = ViewData.ModelState.TryGetValue("Title", out var te) && te.Errors.Count > 0;
 }
+<partial name="_SqEmployerNav" />
+<main class="frame">
+    <div class="wrap">
+      <h1 class="title">Post a flexible shift</h1>
+      <p class="sub">Short, predictable shifts get matched with more students whose classes leave that time free.</p>
 
-@* FR-04: employer posts a job (FE-S1-03) *@
-<section class="sworki-shell">
-    <div class="mb-3">
-        <h1 class="sworki-title mb-1">Post a shift</h1>
-        <p class="sworki-subtitle mb-0">Short, predictable shifts get matched with more students whose classes leave that time free.</p>
-    </div>
-    <div class="sworki-card">
-        <div class="sworki-card-banner"></div>
-        <div class="sworki-card-body">
-            <partial name="_JobForm" model="Model" />
+      <form class="card" id="shift-form" asp-action="Create" method="post" novalidate>
+        <partial name="_SqModelErrors" />
+        <input type="hidden" name="ScheduleType" value="@(string.IsNullOrEmpty(Model.ScheduleType) ? "Fixed" : Model.ScheduleType)">
+        <input type="hidden" name="MinShifts" value="@Model.MinShifts">
+        <input type="hidden" name="WorkMode" value="@(isRemote ? "Remote" : "On-site")" id="work-mode">
+        <div id="shift-inputs"></div>
+
+        <div class="f-title@(titleErr ? " is-invalid" : "")">
+          <label class="label" for="job-title">Job Title <span class="err" id="job-title-err" role="alert" hidden="@(!titleErr)">Job title is required.</span></label>
+          <input class="input" id="job-title" name="Title" type="text" value="@Model.Title" placeholder="Evening Barista (Micro-shift)" aria-describedby="job-title-err">
         </div>
+
+        <fieldset class="f-days" style="border:0;padding:0;margin-inline:0;min-width:0">
+          <legend class="label" style="padding:0">Shift days</legend>
+          <div class="days">
+            @foreach (var (abbr, name) in days)
+            {
+                var sunday = name == "Sunday";
+                <button class="day" type="button" aria-pressed="@(pickedDays.Contains(name) ? "true" : "false")" aria-label="@name" data-day="@name"
+                        disabled="@sunday" title="@(sunday ? "Shifts are Monday to Saturday" : null)">@abbr</button>
+            }
+          </div>
+        </fieldset>
+
+        <div class="f-row3">
+          <div class="f-start">
+            <label class="label" for="shift-start">Shift starts</label>
+            <div class="time"><input class="input" id="shift-start" type="text" value="@(first is null ? "" : T(first.StartTime))" placeholder="8:30 PM" autocomplete="off"><img src="~/sq/assets/post-shift/clock.svg" alt=""></div>
+          </div>
+          <div class="f-end">
+            <label class="label" for="shift-end">Shift ends</label>
+            <div class="time"><input class="input" id="shift-end" type="text" value="@(first is null ? "" : T(first.EndTime))" placeholder="5:30 AM" autocomplete="off"><img src="~/sq/assets/post-shift/clock.svg" alt=""></div>
+          </div>
+          <div class="f-pay">
+            <label class="label" for="pay">Hourly pay (₱)</label>
+            <input class="input" id="pay" name="HourlyRate" type="number" min="0" step="1" inputmode="numeric" value="@(Model.HourlyRate > 0 ? Model.HourlyRate.ToString("0.##") : "")">
+          </div>
+        </div>
+
+        <div class="f-skills">
+          <label class="label" for="skill-input">Required skills</label>
+          <input class="input" id="skill-input" type="text" placeholder="Type a skill or press Enter" autocomplete="off" list="skill-options">
+          <datalist id="skill-options">
+            @foreach (var s in skills)
+            {
+                <option value="@s.Name" data-id="@s.Skill_ID"></option>
+            }
+          </datalist>
+          <div class="skills" id="skills">
+            @foreach (var s in chosen)
+            {
+                <span class="skill">@s.Name<button type="button" class="skill__x" aria-label="Remove @s.Name">×</button><input type="hidden" name="SkillTagIds" value="@s.Skill_ID"></span>
+            }
+            @for (var i = 0; i < 7; i++)
+            {
+                <button class="skill skill--add" type="button">+ Skill</button>
+            }
+          </div>
+        </div>
+
+        <div class="f-row2">
+          <div class="f-loc">
+            <label class="label" for="location">Location</label>
+            <input class="input" id="location" name="Address" type="text" value="@Model.Address" placeholder="Street, location">
+            <label class="remote"><input type="checkbox" id="remote" checked="@isRemote"><span>This is a remote job</span></label>
+          </div>
+          <div class="f-open">
+            <label class="label" for="openings">Openings</label>
+            <input class="input" id="openings" name="Openings" type="number" min="1" step="1" inputmode="numeric" value="@Model.Openings">
+          </div>
+        </div>
+
+        <div class="f-desc">
+          <label class="label" for="desc">Description</label>
+          <textarea class="input" id="desc" name="Description">@Model.Description</textarea>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn--ghost" asp-action="Index">Cancel</a>
+          <button class="btn btn--primary" type="submit">Publish Shift</button>
+        </div>
+      </form>
     </div>
-</section>
+</main>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-    <script src="~/js/job-form.js" asp-append-version="true"></script>
+<script src="~/js/sq-job-form.js" asp-append-version="true"></script>
+<script>
+  (function () {
+    var form = document.getElementById('shift-form');
+
+    // Shift day chips toggle
+    form.querySelectorAll('.day').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      });
+    });
+
+    // Skills: "+ Skill" (or Enter) turns the typed skill into a chip, if it is one of the skill tags
+    SqJobForm.skills({
+      input: document.getElementById('skill-input'),
+      list: document.getElementById('skill-options'),
+      box: document.getElementById('skills'),
+      before: function () { return document.querySelector('#skills .skill--add'); },
+      chip: function (name, id) {
+        var chip = document.createElement('span');
+        chip.className = 'skill';
+        chip.textContent = name;
+        var x = document.createElement('button');
+        x.type = 'button'; x.className = 'skill__x'; x.textContent = '×';
+        x.setAttribute('aria-label', 'Remove ' + name);
+        chip.appendChild(x);
+        return chip;
+      },
+      addButtons: '.skill--add',
+      removeButtons: '.skill__x'
+    });
+
+    // On-site / Remote (FR-04-AC2): the address is required unless the job is remote
+    var remote = document.getElementById('remote');
+    var loc = document.getElementById("location");
+    function syncMode() {
+      document.getElementById('work-mode').value = remote.checked ? 'Remote' : 'On-site';
+      loc.required = !remote.checked;
+    }
+    remote.addEventListener('change', syncMode);
+    syncMode();
+
+    // Publish: Job Title is required; every picked day becomes a shift with the same times
+    var title = document.getElementById('job-title');
+    var titleField = title.closest('.f-title');
+    var err = document.getElementById('job-title-err');
+    function setInvalid(on) {
+      titleField.classList.toggle('is-invalid', on);
+      err.hidden = !on;
+      title.setAttribute('aria-invalid', on ? 'true' : 'false');
+    }
+    title.addEventListener('input', function () { if (title.value.trim()) setInvalid(false); });
+    form.addEventListener('submit', function (e) {
+      if (!title.value.trim()) { e.preventDefault(); setInvalid(true); title.focus(); return; }
+      var start = SqJobForm.parseTime(document.getElementById('shift-start').value);
+      var end = SqJobForm.parseTime(document.getElementById('shift-end').value);
+      var out = document.getElementById('shift-inputs');
+      out.innerHTML = '';
+      form.querySelectorAll('.day[aria-pressed="true"]').forEach(function (btn, i) {
+        SqJobForm.hidden(out, 'Shifts[' + i + '].DayOfWeek', btn.dataset.day);
+        SqJobForm.hidden(out, 'Shifts[' + i + '].StartTime', start || '');
+        SqJobForm.hidden(out, 'Shifts[' + i + '].EndTime', end || '');
+      });
+    });
+  })();
+</script>
 }

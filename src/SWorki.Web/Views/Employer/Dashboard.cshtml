@@ -1,19 +1,10 @@
 @{
+    // FR-01-AC2 employer dashboard. In the SideQuest design the employer's home is My Listings,
+    // so the dashboard shows the same page.
+    Layout = "_SqLayout";
     ViewData["Title"] = "Employer dashboard";
+    ViewData["SqPage"] = "employer";
+    ViewData["SqNav"] = "listings";
 }
-
-@* FR-01-AC2: placeholder; dashboard content comes in later tasks *@
-<section class="sworki-shell">
-    <div class="sworki-card">
-        <div class="sworki-card-banner"></div>
-        <div class="sworki-card-body">
-            <h1 class="sworki-title mb-1">Employer dashboard</h1>
-            <p class="sworki-subtitle mb-3">Your posted shifts and student applicants will appear here.</p>
-            @* FE-S1-03: entry points to the FR-04 job views *@
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-action="Create" class="btn sworki-btn sworki-btn-primary">Post a shift</a>
-                <a asp-action="Index" class="btn btn-outline-dark sworki-btn">My listings</a>
-            </div>
-        </div>
-    </div>
-</section>
+<partial name="_SqEmployerNav" />
+<partial name="_SqListings" />

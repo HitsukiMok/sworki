@@ -1,0 +1,23 @@
+@{
+    // Employer nav from the SideQuest design. ViewData["SqNav"]: "post", "listings" or "profile".
+    // Applicants, Messages and Settings have no pages yet (FE-S2-02 and later), so they stay inert.
+    var current = ViewData["SqNav"] as string;
+    string? Cur(string key) => current == key ? "page" : null;
+}
+<header class="enav">
+    <nav class="enav__inner" aria-label="Employer">
+      <a class="enav__logo" asp-controller="Employer" asp-action="Index" aria-label="SWorki home"><img src="~/sq/assets/app/logo.png" alt=""></a>
+      <div class="enav__group enav__group--main">
+        <a class="enav__item is-active" asp-controller="Employer" asp-action="Create" aria-current="@Cur("post")"><img src="~/sq/assets/app/nav-post.svg" alt=""><span>Post a shift</span></a>
+        <a class="enav__item" asp-controller="Employer" asp-action="Index" aria-current="@Cur("listings")"><img src="~/sq/assets/app/nav-listings.svg" alt=""><span>My Listings</span></a>
+        <a class="enav__item" href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-applicants.svg" alt=""><span>Applicants</span></a>
+        <a class="enav__item" href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-messages.svg" alt=""><span>Messages</span></a>
+      </div>
+      <div class="enav__divider" aria-hidden="true"><img src="~/sq/assets/app/nav-divider.svg" alt=""></div>
+      <div class="enav__group enav__group--side">
+        <a class="enav__item enav__item--settings" href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-settings.svg" alt=""><span>Settings</span></a>
+        <a class="enav__item enav__item--signout" href="#" data-signout><img src="~/sq/assets/app/nav-signout.svg" alt=""><span>Sign Out</span></a>
+        <a class="enav__item enav__item--profile" asp-controller="Employer" asp-action="Profile" aria-current="@Cur("profile")"><img src="~/sq/assets/app/nav-profile.svg" alt=""><span>Profile</span></a>
+      </div>
+    </nav>
+  </header>

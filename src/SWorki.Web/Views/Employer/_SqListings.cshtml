@@ -1,0 +1,92 @@
+@inject SWorki.Web.Data.ApplicationDbContext Db
+@inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> UserManager
+@using Microsoft.EntityFrameworkCore
+@{
+    // FR-04 employer job list (FE-S1-03), SideQuest design "employer" (My Listings).
+    // Shows each job's status, shifts, rate, applicant count (FR-04-AC5) and Edit / Close (FR-04-AC4).
+    // The design's Delete and Reopen actions are left out: BE-S1-04 has no delete or reopen.
+    var userId = UserManager.GetUserId(User);
+    var employer = await Db.EmployerProfiles.AsNoTracking().FirstOrDefaultAsync(e => e.UserId == userId);
+    var eid = employer?.Employer_ID ?? -1;
+    var jobs = await Db.JobListings.AsNoTracking()
+        .Where(j => j.Employer_ID == eid)
+        .OrderByDescending(j => j.Created_At)
+        .Select(j => new {
+            j.Job_ID, j.Title, j.Status, j.Schedule_Type, j.Min_Shifts, j.Hourly_Rate, j.Openings, j.Created_At,
+            Shifts = Db.JobShifts.Where(s => s.Job_ID == j.Job_ID).Select(s => new { s.Day_Of_Week, s.Start_Time, s.End_Time }).ToList(),
+            Applicants = Db.JobApplications.Count(a => a.Job_ID == j.Job_ID),
+            Pending = Db.JobApplications.Count(a => a.Job_ID == j.Job_ID && a.Status == "Pending"),
+            Hired = Db.JobApplications.Count(a => a.Job_ID == j.Job_ID && a.Status == "Hired")
+        })
+        .ToListAsync();
+    var order = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    string Time(TimeSpan t) => DateTime.Today.Add(t).ToString("h:mm tt");
+    string Posted(DateTime utc)
+    {
+        var days = (DateTime.UtcNow.Date - utc.Date).Days;
+        return days <= 0 ? "today" : days < 7 ? $"{days}d ago" : utc.ToLocalTime().ToString("MMM d, yyyy");
+    }
+}
+<main class="frame">
+    <div class="wrap">
+      <div class="col@(jobs.Count == 0 ? " is-empty" : "")" id="listings">
+        <div class="head">
+          <div class="head__text">
+            <h1 class="head__title">@(employer?.Company_Name ?? "Company name")</h1>
+            <p class="head__sub">No reviews yet</p>
+          </div>
+          <a class="post-btn" asp-controller="Employer" asp-action="Create"><img src="~/sq/assets/employer/plus-circle.svg" alt="">Post a shift</a>
+        </div>
+
+        <section class="stats" aria-label="Summary">
+          <div class="stat"><p class="stat__num" data-active-count>@jobs.Count(j => j.Status == "Active")</p><p class="stat__label">Active listings</p></div>
+          <div class="stat"><p class="stat__num">@jobs.Sum(j => j.Pending)</p><p class="stat__label">Applications awaiting review</p></div>
+          <div class="stat"><p class="stat__num">@jobs.Sum(j => j.Hired)</p><p class="stat__label">Students hired</p></div>
+        </section>
+
+        <section class="rows" aria-label="Listings">
+          @for (var i = 0; i < jobs.Count; i++)
+          {
+              var j = jobs[i];
+              var closed = j.Status != "Active";
+              var days = string.Join(", ", j.Shifts.Select(s => s.Day_Of_Week).Distinct().OrderBy(d => Array.IndexOf(order, d)).Select(d => d[..3]));
+              var times = j.Shifts.Select(s => $"{Time(s.Start_Time)} – {Time(s.End_Time)}").Distinct().ToList();
+              var when = times.Count == 1 ? times[0] : $"{times.Count} time slots";
+              var sched = j.Schedule_Type == "Flexible" ? $"Flexible · min {j.Min_Shifts}" : "Fixed";
+              <article class="row row--@(i % 2 == 0 ? "a" : "b")@(closed ? " is-closed" : "")">
+                <div class="row__main">
+                  <div class="row__top">
+                    <a class="row__title" asp-controller="Employer" asp-action="Edit" asp-route-id="@j.Job_ID">@j.Title </a>
+                    <span class="pill">@j.Status</span>
+                  </div>
+                  <p class="row__meta"><img src="~/sq/assets/employer/calendar.svg" alt=""><span class="t1">@days · @when</span><span class="t2"> @sched ₱@j.Hourly_Rate.ToString("0.##")/hr Posted @Posted(j.Created_At)</span></p>
+                </div>
+                <div class="row__right">
+                  <span class="counts" aria-label="Applicants for @j.Title">
+                    <span class="count"><b>@j.Applicants</b><span>applicants</span></span>
+                    <span class="count"><b>@j.Pending</b><span>pending</span></span>
+                    <span class="count"><b>@j.Hired/@j.Openings</b><span>hired</span></span>
+                  </span>
+                  <div class="acts">
+                    <a class="act" asp-controller="Employer" asp-action="Edit" asp-route-id="@j.Job_ID">Edit</a>
+                    @if (!closed)
+                    {
+                        <form asp-controller="Employer" asp-action="Close" asp-route-id="@j.Job_ID" method="post" style="display:contents"
+                              onsubmit="return confirm('Close this listing? Students will no longer see it.');">
+                          <button class="act" type="submit">Close</button>
+                        </form>
+                    }
+                  </div>
+                </div>
+              </article>
+          }
+        </section>
+
+        <section class="empty" aria-live="polite">
+          <div class="empty__icon"><img class="circle" src="~/sq/assets/employer/empty-circle.svg" alt=""><img class="case" src="~/sq/assets/employer/briefcase.svg" alt=""></div>
+          <p class="empty__title">No listings yet</p>
+          <p class="empty__sub">Post your first flexible shift and we'll match it with students who are free at that time.</p>
+        </section>
+      </div>
+    </div>
+</main>
