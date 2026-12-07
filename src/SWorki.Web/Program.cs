@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SWorki.Web.Data;
 using SWorki.Web.Models;
+using SWorki.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,17 +29,17 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // AddIdentity (not AddDefaultIdentity) so the default Identity UI pages are not served;
 // sign-up and login go through AccountController, which enforces the domain, role and consent rules (FR-01, FR-02, NFR-05).
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
-    {
-        // Email verification is FR-10 (a Should feature, after the MVP), so login works right after sign-up (FR-01-AC1).
-        options.SignIn.RequireConfirmedAccount = false;
-        options.User.RequireUniqueEmail = true; // FR-01: each email can belong to only one account
-        // FR-01-AC4: lock the account for 5 minutes after 5 failed logins
-        options.Lockout.MaxFailedAccessAttempts = 5;
-        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
-        options.Lockout.AllowedForNewUsers = true;
-        // AddDefaultIdentity set 128-char key columns; keep it so the model matches the InitialCreate migration (no schema change).
-        options.Stores.MaxLengthForKeys = 128;
-    })
+{
+    // Email verification is FR-10 (a Should feature, after the MVP), so login works right after sign-up (FR-01-AC1).
+    options.SignIn.RequireConfirmedAccount = false;
+    options.User.RequireUniqueEmail = true; // FR-01: each email can belong to only one account
+                                            // FR-01-AC4: lock the account for 5 minutes after 5 failed logins
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.AllowedForNewUsers = true;
+    // AddDefaultIdentity set 128-char key columns; keep it so the model matches the InitialCreate migration (no schema change).
+    options.Stores.MaxLengthForKeys = 128;
+})
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 builder.Services.ConfigureApplicationCookie(options =>
@@ -55,6 +56,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 // NFR-02: every MVC POST must carry a valid antiforgery token.
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+
+builder.Services.Configure<MatchingOptions>(builder.Configuration.GetSection("Matching"));
+builder.Services.AddScoped<MatchingService>();
 
 var app = builder.Build();
 
