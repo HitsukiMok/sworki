@@ -1,7 +1,14 @@
 ﻿using System.Diagnostics;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using SWorki.Web.Controllers;
 using SWorki.Web.Data;
 using SWorki.Web.Models;
 using SWorki.Web.Models.ViewModels;
@@ -12,6 +19,49 @@ namespace SWorki.Tests
 {
     public class BeS201MatchingTests
     {
+        private sealed class TestUserStore : IUserStore<ApplicationUser>
+        {
+            public Task<string> GetUserIdAsync(ApplicationUser user, CancellationToken cancellationToken) =>
+                Task.FromResult(user.Id);
+
+            public Task<string?> GetUserNameAsync(ApplicationUser user, CancellationToken cancellationToken) =>
+                Task.FromResult(user.UserName);
+
+            public Task SetUserNameAsync(ApplicationUser user, string? userName, CancellationToken cancellationToken)
+            {
+                user.UserName = userName;
+                return Task.CompletedTask;
+            }
+
+            public Task<string?> GetNormalizedUserNameAsync(ApplicationUser user, CancellationToken cancellationToken) =>
+                Task.FromResult(user.NormalizedUserName);
+
+            public Task SetNormalizedUserNameAsync(ApplicationUser user, string? normalizedName, CancellationToken cancellationToken)
+            {
+                user.NormalizedUserName = normalizedName;
+                return Task.CompletedTask;
+            }
+
+            public Task<IdentityResult> CreateAsync(ApplicationUser user, CancellationToken cancellationToken) =>
+                Task.FromResult(IdentityResult.Success);
+
+            public Task<IdentityResult> UpdateAsync(ApplicationUser user, CancellationToken cancellationToken) =>
+                Task.FromResult(IdentityResult.Success);
+
+            public Task<IdentityResult> DeleteAsync(ApplicationUser user, CancellationToken cancellationToken) =>
+                Task.FromResult(IdentityResult.Success);
+
+            public Task<ApplicationUser?> FindByIdAsync(string userId, CancellationToken cancellationToken) =>
+                Task.FromResult<ApplicationUser?>(null);
+
+            public Task<ApplicationUser?> FindByNameAsync(string normalizedUserName, CancellationToken cancellationToken) =>
+                Task.FromResult<ApplicationUser?>(null);
+
+            public void Dispose()
+            {
+            }
+        }
+
         private static MatchingStudentContext DefaultStudent(
             int travelBufferMinutes = 30,
             TimeSpan? earliest = null,
@@ -81,6 +131,39 @@ namespace SWorki.Tests
                 }).ToList(),
                 RequiredSkillIds = requiredSkillIds?.ToArray() ?? []
             };
+        }
+
+        private static StudentController CreateStudentController(ApplicationDbContext db, string userId)
+        {
+            var store = new TestUserStore();
+            var userManager = new UserManager<ApplicationUser>(
+                store,
+                Options.Create(new IdentityOptions()),
+                new PasswordHasher<ApplicationUser>(),
+                [],
+                [],
+                new UpperInvariantLookupNormalizer(),
+                new IdentityErrorDescriber(),
+                null!,
+                NullLogger<UserManager<ApplicationUser>>.Instance);
+
+            var matchingService = new MatchingService(Options.Create(new MatchingOptions()));
+            var controller = new StudentController(userManager, db, matchingService)
+            {
+                ControllerContext = new ControllerContext
+                {
+                    HttpContext = new DefaultHttpContext
+                    {
+                        User = new ClaimsPrincipal(new ClaimsIdentity(
+                        [
+                            new Claim(ClaimTypes.NameIdentifier, userId),
+                            new Claim(ClaimTypes.Role, "Student")
+                        ], "TestAuth"))
+                    }
+                }
+            };
+
+            return controller;
         }
 
         [Fact]
@@ -320,26 +403,63 @@ namespace SWorki.Tests
 
             try
             {
-                var userId = "synthetic-emp-perf";
-                db.Users.Add(new ApplicationUser
-                {
-                    Id = userId,
-                    UserName = $"synthetic.{userId}@example.com",
-                    NormalizedUserName = $"SYNTHETIC.{userId.ToUpperInvariant()}@EXAMPLE.COM",
-                    Email = $"synthetic.{userId}@example.com",
-                    NormalizedEmail = $"SYNTHETIC.{userId.ToUpperInvariant()}@EXAMPLE.COM",
-                    EmailConfirmed = true,
-                    Is_Active = true
-                });
+                var empUserId = "synthetic-emp-perf";
+                var stuUserId = "synthetic-stu-perf";
+
+                db.Users.AddRange(
+                    new ApplicationUser
+                    {
+                        Id = empUserId,
+                        UserName = $"synthetic.{empUserId}@example.com",
+                        NormalizedUserName = $"SYNTHETIC.{empUserId.ToUpperInvariant()}@EXAMPLE.COM",
+                        Email = $"synthetic.{empUserId}@example.com",
+                        NormalizedEmail = $"SYNTHETIC.{empUserId.ToUpperInvariant()}@EXAMPLE.COM",
+                        EmailConfirmed = true,
+                        Is_Active = true
+                    },
+                    new ApplicationUser
+                    {
+                        Id = stuUserId,
+                        UserName = $"synthetic.{stuUserId}@example.com",
+                        NormalizedUserName = $"SYNTHETIC.{stuUserId.ToUpperInvariant()}@EXAMPLE.COM",
+                        Email = $"synthetic.{stuUserId}@example.com",
+                        NormalizedEmail = $"SYNTHETIC.{stuUserId.ToUpperInvariant()}@EXAMPLE.COM",
+                        EmailConfirmed = true,
+                        Is_Active = true
+                    });
 
                 var employer = new EmployerProfile
                 {
-                    UserId = userId,
+                    UserId = empUserId,
                     Company_Name = "Synthetic Perf Co",
                     Business_Address = "Manila"
                 };
+
+                var studentProfile = new StudentProfile
+                {
+                    UserId = stuUserId,
+                    Student_ID_Number = "2023-99001-MN-0",
+                    College = "CCIS",
+                    Year_Level = "3",
+                    Earliest_Work_Time = new TimeSpan(7, 0, 0),
+                    Latest_Work_Time = new TimeSpan(22, 0, 0),
+                    Travel_Buffer_Minutes = 30,
+                    Max_Hours_Per_Week = 20,
+                    Location_Preference = "Either"
+                };
+
                 db.EmployerProfiles.Add(employer);
+                db.StudentProfiles.Add(studentProfile);
                 await db.SaveChangesAsync();
+
+                db.ClassBlocks.Add(new ClassBlock
+                {
+                    Student_ID = studentProfile.StudentId,
+                    Course_Code = "COMP 20013",
+                    Day_Of_Week = "Monday",
+                    Start_Time = new TimeSpan(13, 0, 0),
+                    End_Time = new TimeSpan(16, 0, 0)
+                });
 
                 var jobs = new List<JobListing>(500);
                 var shifts = new List<JobShift>(500);
@@ -380,69 +500,14 @@ namespace SWorki.Tests
                 db.JobShifts.AddRange(shifts);
                 await db.SaveChangesAsync();
 
-                var matcher = new MatchingService();
-                var student = DefaultStudent(
-                    travelBufferMinutes: 30,
-                    locationPreference: "Either",
-                    classBlocks:
-                    [
-                        new MatchingClassBlock
-                        {
-                            DayOfWeek = "Monday",
-                            StartTime = new TimeSpan(13, 0, 0),
-                            EndTime = new TimeSpan(16, 0, 0)
-                        }
-                    ]);
+                var controller = CreateStudentController(db, stuUserId);
 
                 var sw = Stopwatch.StartNew();
-
-                var activeJobs = await db.JobListings
-                    .AsNoTracking()
-                    .Where(j => j.Status == "Active" && j.Openings > 0)
-                    .ToListAsync();
-
-                var jobIds = activeJobs.Select(j => j.Job_ID).ToList();
-                var allShifts = await db.JobShifts
-                    .AsNoTracking()
-                    .Where(s => jobIds.Contains(s.Job_ID))
-                    .ToListAsync();
-
-                var allSkills = await db.JobSkills
-                    .AsNoTracking()
-                    .Where(js => jobIds.Contains(js.Job_ID))
-                    .ToListAsync();
-
-                var shiftsByJob = allShifts.GroupBy(s => s.Job_ID).ToDictionary(g => g.Key, g => g.ToList());
-                var skillsByJob = allSkills.GroupBy(s => s.Job_ID).ToDictionary(g => g.Key, g => g.Select(x => x.Skill_ID).ToList());
-
-                var candidates = activeJobs.Select(j => new MatchingJobCandidate
-                {
-                    JobId = j.Job_ID,
-                    EmployerId = j.Employer_ID,
-                    Title = j.Title,
-                    Description = j.Description,
-                    HourlyRate = j.Hourly_Rate,
-                    WorkMode = j.Work_Mode,
-                    Address = j.Address,
-                    Openings = j.Openings,
-                    ScheduleType = j.Schedule_Type,
-                    MinShifts = j.Min_Shifts,
-                    Status = j.Status,
-                    CreatedAt = j.Created_At,
-                    Shifts = shiftsByJob.TryGetValue(j.Job_ID, out var js)
-                        ? js.Select(s => new MatchingShiftItem
-                        {
-                            ShiftId = s.Shift_ID,
-                            DayOfWeek = s.Day_Of_Week,
-                            StartTime = s.Start_Time,
-                            EndTime = s.End_Time
-                        }).ToList()
-                        : [],
-                    RequiredSkillIds = skillsByJob.TryGetValue(j.Job_ID, out var sk) ? sk : []
-                });
-
-                var matches = matcher.RankMatches(student, candidates);
+                var actionResult = await controller.Matches();
                 sw.Stop();
+
+                var viewResult = Assert.IsType<ViewResult>(actionResult);
+                var matches = Assert.IsAssignableFrom<IReadOnlyList<MatchedJobItem>>(viewResult.Model);
 
                 Assert.Equal(500, matches.Count);
                 Assert.True(sw.Elapsed < TimeSpan.FromSeconds(3), $"Expected < 3s, took {sw.Elapsed.TotalSeconds:F2}s.");

@@ -15,6 +15,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException("Connection string 'DefaultConnection' is missing or empty.");
 }
+
 // NFR-01: the free Azure SQL database pauses when idle and can take about a minute to wake.
 // Retry transient errors (including "database is not currently available") instead of failing,
 // so startup migrations and the first requests wait for the database rather than crash the app.
@@ -24,6 +25,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         sql.EnableRetryOnFailure(maxRetryCount: 10, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
         sql.CommandTimeout(60);
     }));
+
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // AddIdentity (not AddDefaultIdentity) so the default Identity UI pages are not served;
@@ -33,15 +35,16 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     // Email verification is FR-10 (a Should feature, after the MVP), so login works right after sign-up (FR-01-AC1).
     options.SignIn.RequireConfirmedAccount = false;
     options.User.RequireUniqueEmail = true; // FR-01: each email can belong to only one account
-                                            // FR-01-AC4: lock the account for 5 minutes after 5 failed logins
+    // FR-01-AC4: lock the account for 5 minutes after 5 failed logins
     options.Lockout.MaxFailedAccessAttempts = 5;
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     options.Lockout.AllowedForNewUsers = true;
     // AddDefaultIdentity set 128-char key columns; keep it so the model matches the InitialCreate migration (no schema change).
     options.Stores.MaxLengthForKeys = 128;
 })
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -53,6 +56,7 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     };
 });
+
 // NFR-02: every MVC POST must carry a valid antiforgery token.
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
@@ -81,7 +85,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
