@@ -35,7 +35,6 @@ namespace SWorki.Web.Services
             }
 
             var maxRate = passed.Max(x => x.Job.HourlyRate);
-            var totalWeight = _options.SkillWeight + _options.ShiftFitWeight + _options.LocationWeight + _options.PayWeight;
 
             var results = passed.Select(item =>
             {
@@ -49,11 +48,8 @@ namespace SWorki.Web.Services
                     (_options.LocationWeight * item.LocationFactor) +
                     (_options.PayWeight * payFactor);
 
-                var normalizedScore = totalWeight > 0
-                    ? (rawScore / totalWeight) * 100.0
-                    : rawScore;
-
-                var roundedScore = (int)Math.Clamp(Math.Round(normalizedScore, MidpointRounding.AwayFromZero), 0, 100);
+                // FR-05-AC9: FSD §4.1 score is the weighted sum itself, rounded to a whole number from 0 to 100.
+                var roundedScore = (int)Math.Clamp(Math.Round(rawScore, MidpointRounding.AwayFromZero), 0, 100);
 
                 var matchedSkills = item.Job.RequiredSkillIds.Count == 0
                     ? 0
@@ -215,6 +211,7 @@ namespace SWorki.Web.Services
             }
             else if (isFlexible)
             {
+                // TODO(question): FSD says "at least Min_Shifts" and the form allows 0. We treat 0 as 1 so a job with no fitting shift stays hidden. Confirm with the group.
                 var requiredMinShifts = Math.Max(1, job.MinShifts);
                 if (fittingShifts.Count < requiredMinShifts)
                 {
