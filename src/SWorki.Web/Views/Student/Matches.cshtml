@@ -1,9 +1,15 @@
-﻿@model IReadOnlyList<SWorki.Web.Models.ViewModels.MatchedJobItem>
+@model IReadOnlyList<SWorki.Web.Models.ViewModels.MatchedJobItem>
 @{
     ViewData["Title"] = "Matched Jobs";
 }
 
 <h1>Matched Jobs</h1>
+
+@* FR-06-AC1, FR-05-AC10: refusal from the Apply recheck; styled views come in FE-S2-01 *@
+@if (TempData["ApplyError"] is string applyError)
+{
+    <div class="alert alert-danger" role="alert">@applyError</div>
+}
 
 @if (Model.Count == 0)
 {
@@ -16,6 +22,18 @@ else
         {
             <li>
                 <strong>@job.Title</strong> — Score: @job.Score — @job.Reason
+                <form asp-action="Apply" method="post">
+                    <input type="hidden" name="jobId" value="@job.JobId" />
+                    @if (job.ScheduleType == "Flexible")
+                    {
+                        @* FR-06-AC2: pick at least Min_Shifts of the shifts that fit *@
+                        @foreach (var shiftId in job.FittingShiftIds)
+                        {
+                            <label><input type="checkbox" name="shiftIds" value="@shiftId" /> Shift @shiftId</label>
+                        }
+                    }
+                    <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+                </form>
             </li>
         }
     </ul>
