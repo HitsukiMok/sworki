@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using SWorki.Web.Data;
 using SWorki.Web.Models;
 using SWorki.Web.Models.ViewModels;
+using SWorki.Web.Services;
 
 namespace SWorki.Web.Controllers
 {
@@ -431,6 +432,116 @@ namespace SWorki.Web.Controllers
             job.Status = "Closed";
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
+        }
+
+        // FR-06-AC6, NFR-05: applicants of the employer's own job; a student appears here only after applying
+        [HttpGet]
+        public async Task<IActionResult> Applicants(int id)
+        {
+            var employer = await GetCurrentEmployerProfileAsync();
+            if (employer is null)
+            {
+                return Forbid();
+            }
+
+            var job = await _context.JobListings.AsNoTracking().FirstOrDefaultAsync(j => j.Job_ID == id);
+            if (job is null)
+            {
+                return NotFound();
+            }
+
+            if (job.Employer_ID != employer.Employer_ID)
+            {
+                return Forbid();
+            }
+
+            var applications = await _context.JobApplications
+                .AsNoTracking()
+                .Where(a => a.Job_ID == id)
+                .OrderByDescending(a => a.Applied_At)
+                .Select(a => new
+                {
+                    a.Application_ID,
+                    a.Student_ID,
+                    a.Status,
+                    a.Applied_At,
+                    a.Updated_At,
+                    a.StudentProfile.User.Full_Name,
+                    a.StudentProfile.College,
+                    a.StudentProfile.Year_Level
+                })
+                .ToListAsync();
+
+            var studentIds = applications.Select(a => a.Student_ID).ToList();
+            var skillsByStudent = (await _context.StudentSkills
+                    .AsNoTracking()
+                    .Where(s => studentIds.Contains(s.Student_ID))
+                    .Select(s => new { s.Student_ID, s.SkillTag.Name })
+                    .ToListAsync())
+                .ToLookup(s => s.Student_ID, s => s.Name);
+
+            var applicationIds = applications.Select(a => a.Application_ID).ToList();
+            var shiftsByApplication = (await _context.ApplicationShifts
+                    .AsNoTracking()
+                    .Where(s => applicationIds.Contains(s.Application_ID))
+                    .Select(s => new { s.Application_ID, s.JobShift.Day_Of_Week, s.JobShift.Start_Time, s.JobShift.End_Time })
+                    .ToListAsync())
+                .ToLookup(s => s.Application_ID, s => $"{s.Day_Of_Week} {s.Start_Time:hh\\:mm}–{s.End_Time:hh\\:mm}");
+
+            return View(new EmployerApplicantsViewModel
+            {
+                JobId = job.Job_ID,
+                JobTitle = job.Title,
+                Applicants = applications.Select(a => new EmployerApplicantItem
+                {
+                    ApplicationId = a.Application_ID,
+                    StudentName = a.Full_Name,
+                    College = a.College,
+                    YearLevel = a.Year_Level,
+                    Skills = skillsByStudent[a.Student_ID].OrderBy(n => n).ToList(),
+                    ChosenShifts = shiftsByApplication[a.Application_ID].ToList(),
+                    Status = a.Status,
+                    AppliedAt = a.Applied_At,
+                    UpdatedAt = a.Updated_At
+                }).ToList()
+            });
+        }
+
+        // FR-06-AC3, FR-06-AC5, NFR-02: only the hiring employer moves an application, and only along the allowed changes
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateApplicationStatus(int id, string status)
+        {
+            var employer = await GetCurrentEmployerProfileAsync();
+            if (employer is null)
+            {
+                return Forbid();
+            }
+
+            var application = await _context.JobApplications
+                .Include(a => a.JobListing)
+                .FirstOrDefaultAsync(a => a.Application_ID == id);
+
+            if (application is null)
+            {
+                return NotFound();
+            }
+
+            if (application.JobListing.Employer_ID != employer.Employer_ID)
+            {
+                return Forbid();
+            }
+
+            if (!ApplicationStatus.EmployerCanChange(application.Status, status))
+            {
+                TempData["ApplicationError"] = $"A {application.Status} application cannot be changed to {status}.";
+                return RedirectToAction(nameof(Applicants), new { id = application.Job_ID });
+            }
+
+            application.Status = status;
+            application.Updated_At = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Applicants), new { id = application.Job_ID });
         }
 
         private string? GetCurrentUserId()

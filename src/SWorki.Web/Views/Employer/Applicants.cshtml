@@ -1,0 +1,49 @@
+@model SWorki.Web.Models.ViewModels.EmployerApplicantsViewModel
+@{
+    ViewData["Title"] = "Applicants";
+    // FR-06-AC3: the buttons offered for each status
+    var actions = new Dictionary<string, string[]>
+    {
+        ["Pending"] = new[] { "Shortlisted", "Declined" },
+        ["Shortlisted"] = new[] { "Hired", "Declined" }
+    };
+}
+
+@* FR-06-AC6, NFR-05: applicant list; styled view comes in FE-S2-02 *@
+<h1>Applicants for @Model.JobTitle</h1>
+
+@if (TempData["ApplicationError"] is string applicationError)
+{
+    <div class="alert alert-danger" role="alert">@applicationError</div>
+}
+
+@if (Model.Applicants.Count == 0)
+{
+    <p>No one has applied yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var a in Model.Applicants)
+        {
+            <li>
+                <strong>@a.StudentName</strong> — @a.College, year @a.YearLevel — Skills: @string.Join(", ", a.Skills)
+                @if (a.ChosenShifts.Count > 0)
+                {
+                    <span>— Shifts: @string.Join(", ", a.ChosenShifts)</span>
+                }
+                — <strong>@a.Status</strong>
+                @if (actions.TryGetValue(a.Status, out var next))
+                {
+                    @foreach (var status in next)
+                    {
+                        <form asp-action="UpdateApplicationStatus" asp-route-id="@a.ApplicationId" method="post" class="d-inline">
+                            <input type="hidden" name="status" value="@status" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">@status</button>
+                        </form>
+                    }
+                }
+            </li>
+        }
+    </ul>
+}

@@ -46,6 +46,122 @@ namespace SWorki.Web.Controllers
             return View(matches);
         }
 
+        // FR-06-AC1, FR-06-AC2, FR-05-AC10: recheck the job against the current schedule, then save it as Pending
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Apply(int jobId, List<int>? shiftIds)
+        {
+            var profile = await GetCurrentStudentProfileAsync();
+            if (profile == null)
+                return RedirectToAction(nameof(Profile));
+
+            var (student, jobs) = await LoadMatchingInputAsync(profile);
+            var job = jobs.FirstOrDefault(j => j.JobId == jobId);
+            if (job == null)
+                return RefuseApply("This job is closed or has no openings left.");
+
+            var check = _matchingService.EvaluateForApply(student, job);
+            if (!check.CanApply || check.Match == null)
+                return RefuseApply($"You can no longer apply to this job: {check.Reason}");
+
+            var chosen = new List<MatchingShiftItem>();
+            if (string.Equals(job.ScheduleType, "Flexible", StringComparison.OrdinalIgnoreCase))
+            {
+                var ids = (shiftIds ?? []).Distinct().ToList();
+                chosen = job.Shifts.Where(s => ids.Contains(s.ShiftId)).ToList();
+                // Same minimum as the matcher's Flexible rule (MatchingService treats Min_Shifts 0 as 1)
+                var minShifts = Math.Max(1, job.MinShifts);
+
+                if (chosen.Count != ids.Count)
+                    return RefuseApply("Pick shifts from this job only.");
+                if (chosen.Count < minShifts)
+                    return RefuseApply($"Pick at least {minShifts} shift(s).");
+                if (chosen.Any(s => !check.Match.FittingShiftIds.Contains(s.ShiftId)))
+                    return RefuseApply("One of the shifts you picked no longer fits your schedule.");
+                if (student.AlreadyHiredHoursPerWeek + chosen.Sum(s => s.DurationHours) > student.MaxHoursPerWeek)
+                    return RefuseApply("The shifts you picked put you over your weekly hour limit.");
+            }
+
+            var now = DateTime.UtcNow;
+            var application = new JobApplication
+            {
+                Job_ID = job.JobId,
+                Student_ID = profile.StudentId,
+                Status = ApplicationStatus.Pending,
+                Applied_At = now,
+                Updated_At = now
+            };
+            _db.JobApplications.Add(application);
+            // One SaveChanges so the application and its chosen shifts are stored together
+            _db.ApplicationShifts.AddRange(chosen.Select(s => new ApplicationShift
+            {
+                JobApplication = application,
+                Shift_ID = s.ShiftId
+            }));
+            await _db.SaveChangesAsync();
+
+            TempData["ApplySuccess"] = $"Applied to {job.Title}.";
+            return RedirectToAction(nameof(Applications));
+        }
+
+        // FR-06-AC6: the student's tracker, read fresh on every open or refresh
+        [HttpGet]
+        public async Task<IActionResult> Applications()
+        {
+            var profile = await GetCurrentStudentProfileAsync();
+            if (profile == null)
+                return RedirectToAction(nameof(Profile));
+
+            var items = await _db.JobApplications
+                .AsNoTracking()
+                .Where(a => a.Student_ID == profile.StudentId)
+                .OrderByDescending(a => a.Updated_At)
+                .Select(a => new StudentApplicationItem
+                {
+                    ApplicationId = a.Application_ID,
+                    JobId = a.Job_ID,
+                    JobTitle = a.JobListing.Title,
+                    CompanyName = a.JobListing.EmployerProfile.Company_Name,
+                    Status = a.Status,
+                    AppliedAt = a.Applied_At,
+                    UpdatedAt = a.Updated_At
+                })
+                .ToListAsync();
+
+            return View(items);
+        }
+
+        // FR-06-AC4, FR-06-AC5, NFR-02: only the applicant can withdraw, and only while Pending
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Withdraw(int id)
+        {
+            var profile = await GetCurrentStudentProfileAsync();
+            if (profile == null)
+                return RedirectToAction(nameof(Profile));
+
+            var application = await _db.JobApplications.FirstOrDefaultAsync(a => a.Application_ID == id);
+            if (application == null || application.Student_ID != profile.StudentId)
+                return NotFound();
+
+            if (!ApplicationStatus.StudentCanWithdraw(application.Status))
+            {
+                TempData["ApplicationError"] = $"A {application.Status} application cannot be withdrawn.";
+                return RedirectToAction(nameof(Applications));
+            }
+
+            application.Status = ApplicationStatus.Withdrawn;
+            application.Updated_At = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+            return RedirectToAction(nameof(Applications));
+        }
+
+        private IActionResult RefuseApply(string message)
+        {
+            TempData["ApplyError"] = message;
+            return RedirectToAction(nameof(Matches));
+        }
+
         // FR-02-AC2
         [HttpGet]
         public async Task<IActionResult> Profile()
@@ -304,6 +420,13 @@ namespace SWorki.Web.Controllers
 
         internal async Task<List<MatchedJobItem>> GetMatchesForProfileAsync(StudentProfile profile)
         {
+            var (student, jobs) = await LoadMatchingInputAsync(profile);
+            return _matchingService.RankMatches(student, jobs).ToList();
+        }
+
+        // FR-05 inputs from the student's current schedule; shared by the matched list and the Apply recheck (FR-06-AC1)
+        private async Task<(MatchingStudentContext Student, List<MatchingJobCandidate> Jobs)> LoadMatchingInputAsync(StudentProfile profile)
+        {
             var classBlocks = await _db.ClassBlocks
                 .AsNoTracking()
                 .Where(c => c.Student_ID == profile.StudentId)
@@ -393,13 +516,32 @@ namespace SWorki.Web.Controllers
                 }
             }
 
+            var studentContext = new MatchingStudentContext
+            {
+                StudentId = profile.StudentId,
+                EarliestWorkTime = profile.Earliest_Work_Time,
+                LatestWorkTime = profile.Latest_Work_Time,
+                TravelBufferMinutes = profile.Travel_Buffer_Minutes,
+                MaxHoursPerWeek = profile.Max_Hours_Per_Week,
+                LocationPreference = profile.Location_Preference,
+                SkillIds = skillIds,
+                ClassBlocks = classBlocks.Select(c => new MatchingClassBlock
+                {
+                    DayOfWeek = c.Day_Of_Week,
+                    StartTime = c.Start_Time,
+                    EndTime = c.End_Time
+                }).ToList(),
+                AppliedJobIds = appliedJobIds,
+                AlreadyHiredHoursPerWeek = alreadyHiredHours
+            };
+
             var activeJobs = await _db.JobListings
                 .AsNoTracking()
                 .Where(j => j.Status == "Active")
                 .ToListAsync();
 
             if (activeJobs.Count == 0)
-                return [];
+                return (studentContext, []);
 
             var activeJobIds = activeJobs.Select(j => j.Job_ID).ToList();
 
@@ -422,25 +564,6 @@ namespace SWorki.Web.Controllers
 
             var shiftsByJob = allShifts.GroupBy(s => s.Job_ID).ToDictionary(g => g.Key, g => g.ToList());
             var skillsByJob = allSkills.GroupBy(s => s.Job_ID).ToDictionary(g => g.Key, g => g.Select(x => x.Skill_ID).ToList());
-
-            var studentContext = new MatchingStudentContext
-            {
-                StudentId = profile.StudentId,
-                EarliestWorkTime = profile.Earliest_Work_Time,
-                LatestWorkTime = profile.Latest_Work_Time,
-                TravelBufferMinutes = profile.Travel_Buffer_Minutes,
-                MaxHoursPerWeek = profile.Max_Hours_Per_Week,
-                LocationPreference = profile.Location_Preference,
-                SkillIds = skillIds,
-                ClassBlocks = classBlocks.Select(c => new MatchingClassBlock
-                {
-                    DayOfWeek = c.Day_Of_Week,
-                    StartTime = c.Start_Time,
-                    EndTime = c.End_Time
-                }).ToList(),
-                AppliedJobIds = appliedJobIds,
-                AlreadyHiredHoursPerWeek = alreadyHiredHours
-            };
 
             var candidates = new List<MatchingJobCandidate>(activeJobs.Count);
             foreach (var j in activeJobs)
@@ -477,7 +600,7 @@ namespace SWorki.Web.Controllers
                 });
             }
 
-            return _matchingService.RankMatches(studentContext, candidates).ToList();
+            return (studentContext, candidates);
         }
 
         private async Task<StudentProfile?> GetCurrentStudentProfileAsync()
