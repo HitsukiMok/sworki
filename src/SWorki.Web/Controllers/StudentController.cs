@@ -23,11 +23,11 @@ namespace SWorki.Web.Controllers
         public StudentController(
             UserManager<ApplicationUser> userManager,
             ApplicationDbContext db,
-            MatchingService? matchingService = null)
+            MatchingService matchingService)
         {
             _userManager = userManager;
             _db = db;
-            _matchingService = matchingService ?? new MatchingService();
+            _matchingService = matchingService;
         }
 
         // FR-01-AC1
@@ -35,7 +35,7 @@ namespace SWorki.Web.Controllers
         public IActionResult Dashboard() => View();
 
         // FR-04-AC5 & FR-05: load student matches dynamically on each page load
-        [HttpGet("/Matches")]
+        [HttpGet]
         public async Task<IActionResult> Matches()
         {
             var profile = await GetCurrentStudentProfileAsync();

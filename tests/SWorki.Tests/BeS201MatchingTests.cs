@@ -385,6 +385,172 @@ namespace SWorki.Tests
         }
 
         [Fact]
+        public async Task FR04_AC5_JobWithNoRemainingOpeningsAfterHired_ExcludedFromMatches()
+        {
+            var dbName = $"SWorki_BeS201_Openings_{Guid.NewGuid():N}";
+            var envConn = Environment.GetEnvironmentVariable("SWORKI_TEST_CONNECTION");
+            var connStr = !string.IsNullOrWhiteSpace(envConn)
+                ? new SqlConnectionStringBuilder(envConn) { InitialCatalog = dbName }.ConnectionString
+                : $"Server=(localdb)\\mssqllocaldb;Database={dbName};Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true";
+
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseSqlServer(connStr)
+                .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+                .Options;
+
+            await using var db = new ApplicationDbContext(options);
+            await db.Database.EnsureCreatedAsync();
+
+            try
+            {
+                const string empUserId = "synthetic-emp-openings";
+                const string otherStuUserId = "synthetic-stu-hired";
+                const string targetStuUserId = "synthetic-stu-target";
+
+                db.Users.AddRange(
+                    new ApplicationUser
+                    {
+                        Id = empUserId,
+                        UserName = $"synthetic.{empUserId}@example.com",
+                        NormalizedUserName = $"SYNTHETIC.{empUserId.ToUpperInvariant()}@EXAMPLE.COM",
+                        Email = $"synthetic.{empUserId}@example.com",
+                        NormalizedEmail = $"SYNTHETIC.{empUserId.ToUpperInvariant()}@EXAMPLE.COM",
+                        EmailConfirmed = true,
+                        Is_Active = true
+                    },
+                    new ApplicationUser
+                    {
+                        Id = otherStuUserId,
+                        UserName = $"synthetic.{otherStuUserId}@example.com",
+                        NormalizedUserName = $"SYNTHETIC.{otherStuUserId.ToUpperInvariant()}@EXAMPLE.COM",
+                        Email = $"synthetic.{otherStuUserId}@example.com",
+                        NormalizedEmail = $"SYNTHETIC.{otherStuUserId.ToUpperInvariant()}@EXAMPLE.COM",
+                        EmailConfirmed = true,
+                        Is_Active = true
+                    },
+                    new ApplicationUser
+                    {
+                        Id = targetStuUserId,
+                        UserName = $"synthetic.{targetStuUserId}@example.com",
+                        NormalizedUserName = $"SYNTHETIC.{targetStuUserId.ToUpperInvariant()}@EXAMPLE.COM",
+                        Email = $"synthetic.{targetStuUserId}@example.com",
+                        NormalizedEmail = $"SYNTHETIC.{targetStuUserId.ToUpperInvariant()}@EXAMPLE.COM",
+                        EmailConfirmed = true,
+                        Is_Active = true
+                    });
+
+                var employer = new EmployerProfile
+                {
+                    UserId = empUserId,
+                    Company_Name = "Synthetic Openings Co",
+                    Business_Address = "Manila"
+                };
+
+                var hiredStudent = new StudentProfile
+                {
+                    UserId = otherStuUserId,
+                    Student_ID_Number = "2023-99002-MN-0",
+                    College = "CCIS",
+                    Year_Level = "3",
+                    Earliest_Work_Time = new TimeSpan(7, 0, 0),
+                    Latest_Work_Time = new TimeSpan(22, 0, 0),
+                    Travel_Buffer_Minutes = 30,
+                    Max_Hours_Per_Week = 20,
+                    Location_Preference = "Either"
+                };
+
+                var targetStudent = new StudentProfile
+                {
+                    UserId = targetStuUserId,
+                    Student_ID_Number = "2023-99003-MN-0",
+                    College = "CCIS",
+                    Year_Level = "3",
+                    Earliest_Work_Time = new TimeSpan(7, 0, 0),
+                    Latest_Work_Time = new TimeSpan(22, 0, 0),
+                    Travel_Buffer_Minutes = 30,
+                    Max_Hours_Per_Week = 20,
+                    Location_Preference = "Either"
+                };
+
+                db.EmployerProfiles.Add(employer);
+                db.StudentProfiles.AddRange(hiredStudent, targetStudent);
+                await db.SaveChangesAsync();
+
+                var fullJob = new JobListing
+                {
+                    Employer_ID = employer.Employer_ID,
+                    Title = "Already Filled Role",
+                    Description = "1 opening already taken by Hired student",
+                    Hourly_Rate = 120m,
+                    Work_Mode = "Remote",
+                    Address = "",
+                    Openings = 1,
+                    Schedule_Type = "Fixed",
+                    Min_Shifts = 1,
+                    Status = "Active",
+                    Created_At = DateTime.UtcNow
+                };
+
+                var availableJob = new JobListing
+                {
+                    Employer_ID = employer.Employer_ID,
+                    Title = "Still Open Role",
+                    Description = "Has 1 remaining opening",
+                    Hourly_Rate = 120m,
+                    Work_Mode = "Remote",
+                    Address = "",
+                    Openings = 1,
+                    Schedule_Type = "Fixed",
+                    Min_Shifts = 1,
+                    Status = "Active",
+                    Created_At = DateTime.UtcNow.AddMinutes(1)
+                };
+
+                db.JobListings.AddRange(fullJob, availableJob);
+                await db.SaveChangesAsync();
+
+                db.JobShifts.AddRange(
+                    new JobShift
+                    {
+                        Job_ID = fullJob.Job_ID,
+                        Day_Of_Week = "Tuesday",
+                        Start_Time = new TimeSpan(9, 0, 0),
+                        End_Time = new TimeSpan(11, 0, 0)
+                    },
+                    new JobShift
+                    {
+                        Job_ID = availableJob.Job_ID,
+                        Day_Of_Week = "Thursday",
+                        Start_Time = new TimeSpan(9, 0, 0),
+                        End_Time = new TimeSpan(11, 0, 0)
+                    });
+
+                db.JobApplications.Add(new JobApplication
+                {
+                    Job_ID = fullJob.Job_ID,
+                    Student_ID = hiredStudent.StudentId,
+                    Status = "Hired"
+                });
+
+                await db.SaveChangesAsync();
+
+                var controller = CreateStudentController(db, targetStuUserId);
+                var actionResult = await controller.Matches();
+
+                var viewResult = Assert.IsType<ViewResult>(actionResult);
+                var matches = Assert.IsAssignableFrom<IReadOnlyList<MatchedJobItem>>(viewResult.Model);
+
+                Assert.Single(matches);
+                Assert.Equal(availableJob.Job_ID, matches[0].JobId);
+                Assert.DoesNotContain(matches, m => m.JobId == fullJob.Job_ID);
+            }
+            finally
+            {
+                await db.Database.EnsureDeletedAsync();
+            }
+        }
+
+        [Fact]
         public async Task NFR01_500ActiveSyntheticJobsOnLocalDb_ReturnsInUnderThreeSeconds()
         {
             var dbName = $"SWorki_BeS201_Perf_{Guid.NewGuid():N}";

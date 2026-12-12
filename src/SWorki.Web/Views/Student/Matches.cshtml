@@ -1,0 +1,22 @@
+﻿@model IReadOnlyList<SWorki.Web.Models.ViewModels.MatchedJobItem>
+@{
+    ViewData["Title"] = "Matched Jobs";
+}
+
+<h1>Matched Jobs</h1>
+
+@if (Model.Count == 0)
+{
+    <p>No matching jobs found right now.</p>
+}
+else
+{
+    <ul>
+        @foreach (var job in Model)
+        {
+            <li>
+                <strong>@job.Title</strong> — Score: @job.Score — @job.Reason
+            </li>
+        }
+    </ul>
+}
