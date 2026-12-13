@@ -17,15 +17,18 @@ namespace SWorki.Web.Controllers
         private static readonly string[] ValidLocationPreferences = { "On-site", "Remote", "Either" };
 
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ApplicationDbContext _db;
         private readonly MatchingService _matchingService;
 
         public StudentController(
             UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
             ApplicationDbContext db,
             MatchingService matchingService)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
             _db = db;
             _matchingService = matchingService;
         }
@@ -208,14 +211,12 @@ namespace SWorki.Web.Controllers
             profile.Student_ID_Number = model.StudentIdNumber;
             profile.College = model.College;
             profile.Year_Level = model.YearLevel;
-            await _db.SaveChangesAsync(); // assigns StudentId for a new profile
+            await _db.SaveChangesAsync();
 
-            // Replace the student's skill tags with the posted ones.
             _db.StudentSkills.RemoveRange(await _db.StudentSkills.Where(s => s.Student_ID == profile.StudentId).ToListAsync());
             _db.StudentSkills.AddRange(model.SkillIds.Select(id => new StudentSkill { Student_ID = profile.StudentId, Skill_ID = id }));
             await _db.SaveChangesAsync();
 
-            // FR-02-AC2: the student goes to the schedule screen first; that screen is built in BE-S1-03 (#5).
             return Redirect("/Schedule");
         }
 
@@ -418,6 +419,95 @@ namespace SWorki.Web.Controllers
             return RedirectToAction(nameof(Schedule));
         }
 
+        // NFR-05 (RA 10173) & NFR-02: confirmed student account and data deletion
+        [HttpGet]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            return View();
+        }
+
+        [HttpPost, ActionName("DeleteAccount")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAccountConfirmed()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+
+            var profile = await _db.StudentProfiles
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.UserId == user.Id);
+
+            if (profile != null)
+            {
+                var trackedProfile = _db.ChangeTracker.Entries<StudentProfile>()
+                    .FirstOrDefault(e => e.Entity.StudentId == profile.StudentId);
+                if (trackedProfile != null)
+                {
+                    trackedProfile.State = EntityState.Detached;
+                }
+
+                foreach (var appEntry in _db.ChangeTracker.Entries<JobApplication>()
+                    .Where(e => e.Entity.Student_ID == profile.StudentId)
+                    .ToList())
+                {
+                    appEntry.State = EntityState.Detached;
+                }
+
+                var applicationIds = await _db.JobApplications
+                    .Where(a => a.Student_ID == profile.StudentId)
+                    .Select(a => a.Application_ID)
+                    .ToListAsync();
+
+                if (applicationIds.Count > 0)
+                {
+                    await _db.ApplicationShifts
+                        .Where(s => applicationIds.Contains(s.Application_ID))
+                        .ExecuteDeleteAsync();
+
+                    await _db.JobApplications
+                        .Where(a => a.Student_ID == profile.StudentId)
+                        .ExecuteDeleteAsync();
+                }
+
+                await _db.StudentSkills
+                    .Where(s => s.Student_ID == profile.StudentId)
+                    .ExecuteDeleteAsync();
+
+                await _db.ClassBlocks
+                    .Where(c => c.Student_ID == profile.StudentId)
+                    .ExecuteDeleteAsync();
+
+                await _db.StudentProfiles
+                    .Where(p => p.StudentId == profile.StudentId)
+                    .ExecuteDeleteAsync();
+            }
+
+            await transaction.CommitAsync();
+
+            await _signInManager.SignOutAsync();
+
+            var deleteResult = await _userManager.DeleteAsync(user);
+            if (!deleteResult.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, "Unable to delete your account. Please try again.");
+                return View("DeleteAccount");
+            }
+
+            TempData["StatusMessage"] = "Your account and associated data have been permanently deleted.";
+            return RedirectToAction("Login", "Account");
+        }
+
         internal async Task<List<MatchedJobItem>> GetMatchesForProfileAsync(StudentProfile profile)
         {
             var (student, jobs) = await LoadMatchingInputAsync(profile);
@@ -438,7 +528,6 @@ namespace SWorki.Web.Controllers
                 .Select(s => s.Skill_ID)
                 .ToListAsync();
 
-            // TODO(question): FSD does not specify whether a Withdrawn application still counts as already applied; confirm with group.
             var studentApplications = await _db.JobApplications
                 .AsNoTracking()
                 .Where(a => a.Student_ID == profile.StudentId)
