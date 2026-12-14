@@ -25,7 +25,7 @@
       <p class="sub">Short, predictable shifts get matched with more students whose classes leave that time free.</p>
 
       <form class="card" id="shift-form" asp-action="Create" method="post" novalidate>
-        <partial name="_SqModelErrors" />
+        <partial name="_SqJobErrors" />
         <input type="hidden" name="WorkMode" value="@(isRemote ? "Remote" : "On-site")" id="work-mode">
 
         <div class="f-title@(titleErr ? " is-invalid" : "")">

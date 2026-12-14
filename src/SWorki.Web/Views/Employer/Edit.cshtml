@@ -24,7 +24,7 @@
         <a class="post-btn" asp-action="Create"><img src="~/sq/assets/listing/plus-circle.svg" alt="">Post a shift</a>
 
         <form class="card" id="listing-form" asp-action="Edit" asp-route-id="@Model.JobId" method="post" novalidate>
-          <partial name="_SqModelErrors" />
+          <partial name="_SqJobErrors" />
 
           <label class="field">
             <span class="label" style="margin-left:3px">Job Title</span>

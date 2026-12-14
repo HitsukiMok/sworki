@@ -458,6 +458,24 @@ namespace SWorki.Tests
         }
 
         [Fact]
+        public async Task FR04_AC1_ClearedOpenings_ShowsErrorMessage_And_SavesNothing()
+        {
+            // A binding error (empty Openings) must be shown, not just reload the form silently.
+            var (_, employerId) = await SeedEmployerAsync("emp-web-openings", "Web Openings Co");
+            _currentTestUserId = "emp-web-openings";
+            var form = JobForm("Web Stocker", "Remote", "");
+            form[form.FindIndex(f => f.Key == "Openings")] = new("Openings", "");
+
+            var response = await PostJobFormAsync(NewWebClient(), form);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Matches(new Regex("<p class=\"sq-alert\" role=\"alert\">[^<]*\\S[^<]*</p>"), await response.Content.ReadAsStringAsync());
+
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            Assert.False(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Web Stocker"));
+        }
+
+        [Fact]
         public async Task FR04_AC5_EmployerJobList_ShowsApplicantCount()
         {
             var (_, employerId) = await SeedEmployerAsync("emp-web-count", "Web Count Co");

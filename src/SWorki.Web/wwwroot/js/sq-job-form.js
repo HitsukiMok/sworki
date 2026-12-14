@@ -1,21 +1,5 @@
 // Shared helpers for the SideQuest job forms (Post a shift, Edit listing). FR-04, FE-S1-03.
 window.SqJobForm = (function () {
-  // "8:30 PM", "8:30pm", "8 PM" or "20:30" -> "20:30"; anything else -> null
-  function parseTime(text) {
-    var m = String(text || '').trim().toLowerCase().match(/^(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?$/);
-    if (!m) return null;
-    var h = parseInt(m[1], 10), min = m[2] ? parseInt(m[2], 10) : 0;
-    if (min > 59) return null;
-    if (m[3]) {
-      if (h < 1 || h > 12) return null;
-      if (m[3] === 'p' && h !== 12) h += 12;
-      if (m[3] === 'a' && h === 12) h = 0;
-    } else if (h > 23) {
-      return null;
-    }
-    return (h < 10 ? '0' : '') + h + ':' + (min < 10 ? '0' : '') + min;
-  }
-
   function hidden(parent, name, value) {
     var input = document.createElement('input');
     input.type = 'hidden'; input.name = name; input.value = value;
@@ -56,5 +40,5 @@ window.SqJobForm = (function () {
     }
   }
 
-  return { parseTime: parseTime, hidden: hidden, skills: skills };
+  return { skills: skills };
 })();
