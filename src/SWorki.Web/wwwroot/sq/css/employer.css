@@ -121,7 +121,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       background: var(--canvas);
       color: #000;
       min-height: 100vh;
-      overflow-x: hidden;
     }
 
     /* ---------- Employer nav (2:6025) — shared with applicants.html ---------- */
@@ -388,13 +387,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     .empty__icon .case { left: 26px; top: 27px; width: 47px; height: 46px; }
     .empty__title { margin-top: 16px; font-weight: 600; font-size: 20px; line-height: 24px; color: #4d4a4a; }
     .empty__sub { width: min(610px, calc(100% - 32px)); margin-top: 9px; font-size: 20px; line-height: 24px; color: #4d4a4a; }
-
-    /* ---------- Responsive fallback (mobile ref 2:9035) ---------- */
-    
-    
-    
-  
-html { overflow-x: hidden; }
 /* SWorki: phone layout (NFR-03, 360 px). The design is desktop-only; desktop is unchanged. */
 @media (max-width: 600px) {
   .head__title { font-size: 32px; line-height: 40px; }

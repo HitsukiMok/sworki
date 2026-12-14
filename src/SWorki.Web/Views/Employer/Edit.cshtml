@@ -73,10 +73,7 @@
               }
             </datalist>
             <div class="skill-add">
-              @for (var i = 0; i < 7; i++)
-              {
-                  <button type="button">+ Skill</button>
-              }
+              <button type="button">+ Skill</button>
             </div>
           </div>
 
@@ -216,9 +213,13 @@
     });
     document.getElementById('pay').addEventListener('input', summary);
 
-    // Address is required for On-site jobs (FR-04-AC2)
+    // Address is required for On-site jobs and hidden for Remote ones (FR-04-AC2)
     var mode = document.getElementById('work-mode');
-    function syncMode() { document.getElementById('address').required = mode.value !== 'Remote'; }
+    function syncMode() {
+      var addr = document.getElementById('address');
+      addr.required = mode.value !== 'Remote';
+      addr.closest('.f-address').style.display = mode.value === 'Remote' ? 'none' : '';
+    }
     mode.addEventListener('change', syncMode);
     syncMode();
 

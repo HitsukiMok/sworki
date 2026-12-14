@@ -1,190 +1,75 @@
 @model RegisterViewModel
 @{
-    // FR-01 / FR-02: sign up. SideQuest design "signup" (two steps: role, then details).
-    // The design's University Administrator role is left out: sign-up only offers Student and Employer (FR-02-AC1).
-    Layout = "_SqLayout";
     ViewData["Title"] = "Sign up";
-    ViewData["SqPage"] = "signup";
-
-    var posted = Context.Request.Method == "POST";
-    var role = Model?.Role == "Employer" ? "Employer" : "Student";
-    string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
-    string FieldClass(string baseClass, string key) => Err(key) is null ? baseClass : baseClass + " is-invalid has-msg";
-    var pwHint = "At least 8 characters, with upper and lower case letters, a number and a symbol.";
-    var emailHint = "Use your institutional email (ending in .edu or .edu.ph).";
 }
-<main class="auth" data-step="@(posted ? "2" : "1")" data-role="@role.ToLowerInvariant()">
-    <img class="auth__shape" src="~/sq/assets/login-wave.svg" alt="" aria-hidden="true">
-    <div class="auth__body">
-      <h1 class="auth__title">Create your account</h1>
-      <p class="auth__sub">Already have one? <a asp-action="Login">Sign in</a></p>
 
-      <nav class="toggle" aria-label="Account">
-        <a asp-action="Register" aria-current="page">Sign up</a>
-        <a asp-action="Login">Log In</a>
-      </nav>
+<section class="sworki-shell">
+    <div class="sworki-card">
+        <div class="sworki-card-banner"></div>
+        <div class="sworki-card-body">
+            <h1 class="sworki-title text-center mb-1">Create your account</h1>
+            <p class="sworki-subtitle text-center mb-4">
+                Already have one? <a asp-action="Login" class="fw-semibold text-dark text-decoration-none">Sign in</a>
+            </p>
 
-      <!-- Step 1: who is signing up. The radios belong to the step-2 form (form="step-form"). -->
-      <form class="step step--role" id="step-role" novalidate hidden="@posted">
-        <fieldset class="roles">
-          <legend class="roles__legend">I am signing up as a…</legend>
-          <label class="role">
-            <input type="radio" name="Role" value="Student" form="step-form" checked="@(role == "Student")">
-            <strong>Working Student</strong>
-            Find shifts that fit your classes
-          </label>
-          <label class="role">
-            <input type="radio" name="Role" value="Employer" form="step-form" checked="@(role == "Employer")">
-            <strong>Employer</strong>
-            Post flexible micro-shifts
-          </label>
-        </fieldset>
-        <button class="btn btn--primary btn--next" type="submit">Next</button>
-      </form>
+            <form asp-action="Register" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
-      <!-- Step 2: account details -->
-      <form class="form step@(posted ? " has-errors" : "")" id="step-form" asp-action="Register" method="post" novalidate hidden="@(!posted)">
-        <partial name="_SqModelErrors" />
-        <label class="@FieldClass("field field--name", "FullName")">
-          <span class="field__label">Full Name</span>
-          <input class="field__input" type="text" asp-for="FullName" autocomplete="name">
-          <span class="field__msg" data-hint="">@Err("FullName")</span>
-        </label>
-        <label class="@FieldClass("field field--email", "Email")">
-          <span class="field__label" data-email-label>@(role == "Student" ? "School email address" : "Email address")</span>
-          <input class="field__input" type="email" asp-for="Email" autocomplete="email" placeholder="@(role == "Student" ? "you@school.edu.ph" : "you@company.com")">
-          <span class="field__msg" data-hint="@emailHint">@(Err("Email") ?? (role == "Student" ? emailHint : ""))</span>
-        </label>
-        <div class="pw-row">
-          <label class="@FieldClass("field field--password", "Password")">
-            <span class="field__label">Password</span>
-            <input class="field__input" type="password" asp-for="Password" autocomplete="new-password">
-            <span class="field__msg" data-hint="@pwHint">@(Err("Password") ?? pwHint)</span>
-          </label>
-          <label class="@FieldClass("field field--confirm", "ConfirmPassword")">
-            <span class="field__label field__label--confirm">Confirm password</span>
-            <input class="field__input" type="password" asp-for="ConfirmPassword" autocomplete="new-password">
-            <span class="field__msg" data-hint="">@Err("ConfirmPassword")</span>
-          </label>
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label fw-medium"></label>
+                    <input asp-for="FullName" class="form-control sworki-input" autocomplete="name" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-medium"></label>
+                    <input asp-for="Email" class="form-control sworki-input" placeholder="you@example.com" autocomplete="username" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label fw-medium"></label>
+                    <input asp-for="Password" class="form-control sworki-input" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label fw-medium"></label>
+                    <input asp-for="ConfirmPassword" class="form-control sworki-input" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                @* FR-02-AC1: Student or Employer only *@
+                <fieldset class="mb-3">
+                    <legend class="form-label fw-medium fs-6 mb-2">I am signing up as</legend>
+                    <div class="role-grid">
+                        <div class="form-check role-pill">
+                            <input class="form-check-input" type="radio" asp-for="Role" value="Student" id="RoleStudent" />
+                            <label class="form-check-label w-100" for="RoleStudent">Student</label>
+                        </div>
+                        <div class="form-check role-pill">
+                            <input class="form-check-input" type="radio" asp-for="Role" value="Employer" id="RoleEmployer" />
+                            <label class="form-check-label w-100" for="RoleEmployer">Employer</label>
+                        </div>
+                    </div>
+                    <span asp-validation-for="Role" class="text-danger small d-block mt-1"></span>
+                </fieldset>
+
+                @* NFR-05: Consent checkbox (Data Privacy Act of 2012 / RA 10173) *@
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input asp-for="Consent" class="form-check-input" />
+                        <label asp-for="Consent" class="form-check-label small sworki-subtitle"></label>
+                    </div>
+                    <span asp-validation-for="Consent" class="text-danger small d-block mt-1"></span>
+                </div>
+
+                <button type="submit" class="btn sworki-btn-primary sworki-btn w-100">Create an Account</button>
+            </form>
         </div>
-        <label class="consent@(Err("Consent") is null ? "" : " is-invalid")">
-          <input type="checkbox" name="Consent" value="true" checked="@(Model?.Consent == true)">
-          <span>I consent to SWorki collecting and processing my personal data, class schedule, and ID documents for job matching and verification, in accordance with the Data Privacy Act of 2012 (RA 10173). I can request deletion of my data at any time.</span>
-        </label>
-        @if (Err("Consent") is { } consentErr)
-        {
-            <p class="sq-alert" role="alert">@consentErr</p>
-        }
-        @if (Err("Role") is { } roleErr)
-        {
-            <p class="sq-alert" role="alert">@roleErr</p>
-        }
-        <div class="actions">
-          <button class="btn btn--primary sworki-btn-primary" type="submit">Log in</button>
-          <button class="btn btn--back" type="button" data-back>Back</button>
-        </div>
-      </form>
     </div>
-</main>
+</section>
 
 @section Scripts {
-<script>
-  (function () {
-    var main = document.querySelector('.auth');
-    var stepRole = document.getElementById('step-role');
-    var form = document.getElementById('step-form');
-    var email = form.elements.Email;
-    var emailLabel = form.querySelector('[data-email-label]');
-    var radios = document.querySelectorAll('input[name="Role"]');
-    var ROLES = {
-      Student:  { label: 'School email address', placeholder: 'you@school.edu.ph' },
-      Employer: { label: 'Email address', placeholder: 'you@company.com' }
-    };
-    function roleValue() { var r = document.querySelector('input[name="Role"]:checked'); return r ? r.value : 'Student'; }
-    function showStep(n, role) {
-      if (role) {
-        var cfg = ROLES[role];
-        main.dataset.role = role.toLowerCase();
-        emailLabel.textContent = cfg.label;
-        email.placeholder = cfg.placeholder;
-        radios.forEach(function (r) { r.checked = r.value === role; });
-      }
-      main.dataset.step = String(n);
-      stepRole.hidden = n !== 1;
-      form.hidden = n !== 2;
-      window.scrollTo(0, 0);
-    }
-    function setMsg(field, msg) {
-      var el = field.querySelector('.field__msg');
-      field.classList.toggle('is-invalid', !!msg);
-      var hint = el.dataset.hint;
-      if (field.classList.contains('field--email') && roleValue() !== 'Student') hint = '';
-      el.textContent = msg || hint;
-      field.classList.toggle('has-msg', !!el.textContent);
-    }
-    function clearAll() {
-      form.querySelectorAll('.field').forEach(function (f) { setMsg(f, ''); });
-      form.querySelector('.consent').classList.remove('is-invalid');
-      form.classList.remove('has-errors');
-    }
-    stepRole.addEventListener('submit', function (e) {
-      e.preventDefault();
-      clearAll();
-      showStep(2, roleValue());
-      history.replaceState(null, '', '#' + roleValue().toLowerCase());
-    });
-    form.querySelector('[data-back]').addEventListener('click', function () {
-      clearAll();
-      showStep(1);
-      history.replaceState(null, '', location.pathname);
-    });
-    form.addEventListener('submit', function (e) {
-      clearAll();
-      var role = roleValue();
-      var el = form.elements;
-      var bad = false;
-      function fail(name, msg) { setMsg(form.querySelector('.field--' + name), msg); bad = true; }
-      if (!el.FullName.value.trim()) fail('name', 'This is required.');
-      var mail = el.Email.value.trim().toLowerCase();
-      if (!mail) {
-        fail('email', role === 'Student'
-          ? 'Please enter your institutional email (ending in .edu or .edu.ph).'
-          : 'This is required.');
-      } else if (!/^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(mail)) {
-        fail('email', role === 'Student'
-          ? 'Please enter your institutional email (ending in .edu or .edu.ph).'
-          : 'Please enter a valid email address.');
-      } else if (role === 'Student' && !/\.edu(\.ph)?$/.test(mail)) {
-        fail('email', 'Domain not supported. Student accounts require an approved university email (e.g., @@iskolarngbayan.pup.edu.ph).');
-      }
-      var pw = el.Password.value, confirm = el.ConfirmPassword.value;
-      if (!pw) fail('password', 'Password is required.');
-      else if (pw.length < 8 || !/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/\d/.test(pw) || !/[^a-zA-Z0-9]/.test(pw)) fail('password', '@pwHint');
-      if (!confirm) fail('confirm', 'Please create a password.');
-      else if (pw && confirm !== pw) fail('confirm', 'Passwords do not match. Please re-enter your password.');
-      if (!el.Consent.checked) {
-        form.querySelector('.consent').classList.add('is-invalid');
-        bad = true;
-      }
-      if (bad) {
-        e.preventDefault();
-        form.classList.add('has-errors');
-        var first = form.querySelector('.is-invalid input');
-        if (first) first.focus();
-      }
-    });
-    // Clear a field's error as soon as it is edited
-    form.addEventListener('input', function (e) {
-      var field = e.target.closest('.field');
-      if (field && field.classList.contains('is-invalid')) setMsg(field, '');
-      if (e.target.name === 'Consent') form.querySelector('.consent').classList.remove('is-invalid');
-      if (!form.querySelector('.is-invalid')) form.classList.remove('has-errors');
-    });
-    // #student and #employer open step 2 directly (landing page links)
-    var hash = location.hash.slice(1);
-    if (main.dataset.step === '1' && (hash === 'student' || hash === 'employer')) {
-      showStep(2, hash === 'employer' ? 'Employer' : 'Student');
-    }
-  })();
-</script>
+    <partial name="_ValidationScriptsPartial" />
 }

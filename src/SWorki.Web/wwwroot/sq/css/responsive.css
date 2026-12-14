@@ -1,16 +1,7 @@
 /* SWorki: phone and tablet rules for the SideQuest design (NFR-03: every screen works at 360 px).
    The design was drawn for 1440 px only. Loaded after each page's own stylesheet by _SqLayout,
    which sets <body data-sq-page="<page>"> so rules here only touch the page they are meant for.
-   Rules sit in media queries below the desktop widths, so the 1440 px layout is unchanged,
-   except the few marked "all widths", which fix text that is longer than the design's sample text. */
-
-/* ===================== All widths ===================== */
-
-/* Sign-up password hint is longer than the design's; let it wrap inside its column */
-[data-sq-page="signup"] .pw-row .field__msg { white-space: normal; }
-
-/* Student profile skill suggestions carry real tag names, wider than the design's "+ Skill" */
-[data-sq-page="settings"] .add-skill { width: auto; padding: 0 10px; white-space: nowrap; }
+   Rules sit in media queries below the desktop widths, so the 1440 px layout is unchanged. */
 
 /* ===================== Shared navs ===================== */
 
@@ -20,124 +11,6 @@
   .enav__inner::-webkit-scrollbar { display: none; }
   .enav__group, .enav__divider { flex: none; }
   .enav__group--main { margin-left: 8px; }
-}
-
-/* Student nav: the logo is absolute in the design and the items need about 850px */
-@media (max-width: 960px) {
-  .topnav-inner { overflow-x: auto; scrollbar-width: none; padding-right: 8px; }
-  .topnav-inner::-webkit-scrollbar { display: none; }
-  .nav-logo { position: static; flex: none; margin: 14px 8px 0 16px; }
-  .nav-links { flex: none; margin-left: 0; }
-  .nav-item + .nav-item, .nav-item.ml-32 { margin-left: 12px; }
-}
-
-/* ===================== Landing page ===================== */
-
-/* Tablets and small laptops: scale the 1440 px layout down whole (the design's own plan:
-   "Narrower screens: scale the 1440 layout down"). Views/Home/Index.cshtml sets --fit. */
-@media (min-width: 768px) and (max-width: 1439px) {
-  [data-sq-page="index"] .site { zoom: var(--fit, 1); }
-}
-
-/* Phones: stack the sections (the design's "Phones: stack") and drop the decorative collage */
-@media (max-width: 767px) {
-  [data-sq-page="index"] .site { zoom: 1; }
-  [data-sq-page="index"] .wrap { width: auto; }
-  [data-sq-page="index"] .deco,
-  [data-sq-page="index"] .header__rule,
-  [data-sq-page="index"] .week__layer:not(.week__layer--sharp),
-  [data-sq-page="index"] .wire,
-  [data-sq-page="index"] .notif,
-  [data-sq-page="index"] .qcard,
-  [data-sq-page="index"] .cta__glow { display: none; }
-
-  [data-sq-page="index"] .header { height: auto; padding: 16px 20px; }
-  [data-sq-page="index"] .section-title { font-size: 32px; letter-spacing: -.64px; }
-
-  [data-sq-page="index"] .hero { height: auto; padding: 24px 20px 40px; }
-  [data-sq-page="index"] .hero__tag { width: auto; max-width: 100%; height: auto; padding: 5px 14px; transform: none; font-size: 14px; text-align: center; }
-  [data-sq-page="index"] .hero__title { width: auto; height: auto; margin-top: 16px; transform: none; font-size: 38px; letter-spacing: -.76px; }
-  [data-sq-page="index"] .hero__lede { width: auto; height: auto; margin-top: 14px; transform: none; font-size: 18px; line-height: 24px; }
-  [data-sq-page="index"] .week { width: 100%; height: auto; aspect-ratio: 1073 / 305; margin-top: 32px; transform: none; }
-  [data-sq-page="index"] .week__layer--sharp { -webkit-mask-image: none; mask-image: none; }
-  [data-sq-page="index"] .week__card { border-radius: 20px; }
-
-  [data-sq-page="index"] .quests { height: auto; padding: 32px 20px 40px; }
-  [data-sq-page="index"] .quests__intro { width: auto; }
-  [data-sq-page="index"] .quests__intro .section-title { height: auto; }
-  [data-sq-page="index"] .quests__intro p:last-child { height: auto; font-size: 18px; line-height: 24px; }
-  [data-sq-page="index"] .abs { position: static; transform: none; filter: none; }
-  [data-sq-page="index"] .night-badge { width: auto; height: auto; margin-top: 24px; padding: 10px 16px; font-size: 13px; letter-spacing: 2px; white-space: normal; text-align: center; }
-  [data-sq-page="index"] .match { width: auto; height: auto; margin-top: 16px; padding: 12px 16px; flex-wrap: wrap; white-space: normal; font-size: 16px; }
-  [data-sq-page="index"] .match__text { margin: 0; }
-  [data-sq-page="index"] .match__pill { margin: 8px 0 0 auto; }
-  [data-sq-page="index"] .conflicts { width: fit-content; margin-top: 10px; padding-right: 6px; }
-  [data-sq-page="index"] .evening { width: auto; height: auto; margin-top: 24px; padding: 20px; background: #2b2a2a; }
-  [data-sq-page="index"] .evening h3 { height: auto; }
-  [data-sq-page="index"] .evening p { width: auto; font-size: 17px; }
-  [data-sq-page="index"] .evening__bars { margin: 16px 0 0; gap: 8px; }
-  [data-sq-page="index"] .evening__bars img { width: 22%; height: auto; }
-
-  [data-sq-page="index"] .employers { height: auto; padding: 0 16px 40px; }
-  [data-sq-page="index"] .panel { position: static; width: auto; height: auto; flex-direction: column; padding: 28px 20px; border-radius: 24px; }
-  [data-sq-page="index"] .panel__copy { width: auto; }
-  [data-sq-page="index"] .panel__list .section-title { width: auto; height: auto; }
-  [data-sq-page="index"] .panel__list p { height: auto; font-size: 17px; }
-  [data-sq-page="index"] .applicant { width: 100%; height: auto; margin: 40px 0 0; padding: 0 16px 20px; }
-  [data-sq-page="index"] .applicant__chips { flex-wrap: wrap; }
-  [data-sq-page="index"] .chip--ok, [data-sq-page="index"] .chip--fit { width: auto; }
-  [data-sq-page="index"] .applicant__quote { width: auto; height: auto; padding: 14px 16px; }
-  [data-sq-page="index"] .applicant__quote p { width: auto; }
-  [data-sq-page="index"] .applicant__steps { width: auto; gap: 8px; }
-  [data-sq-page="index"] .applicant__steps img { width: 31%; }
-  [data-sq-page="index"] .new-tag { left: auto; right: 12px; }
-
-  [data-sq-page="index"] .cta .wrap { height: auto; flex-direction: column; gap: 16px; padding: 40px 20px; }
-  [data-sq-page="index"] .cta__copy { width: auto; margin-top: 0; }
-  [data-sq-page="index"] .cta__copy .section-title { height: auto; white-space: normal; }
-  [data-sq-page="index"] .cta__copy p:last-child { height: auto; font-size: 18px; }
-  [data-sq-page="index"] .pill-btn--create { width: 100%; max-width: 298px; margin: 8px 0 0; }
-  [data-sq-page="index"] .text-link { height: auto; margin: 0; padding: 10px 0; }
-
-  [data-sq-page="index"] .footer { background: #1b1b1b; }
-  [data-sq-page="index"] .footer .wrap { height: auto; flex-direction: column; gap: 8px; padding: 28px 20px; font-size: 15px; white-space: normal; }
-}
-
-/* ===================== Login and sign-up ===================== */
-
-/* The design shifts the column off centre; below about 800px that cuts the left edge */
-@media (max-width: 800px) {
-  [data-sq-page="login"] .auth__body { transform: none; }
-  [data-sq-page="signup"] .auth__body { left: 0; }
-}
-
-@media (max-width: 600px) {
-  [data-sq-page="login"] .auth__body { padding-top: 210px; padding-bottom: 60px; }
-  [data-sq-page="login"] .auth__title { top: 0; padding-left: 0; text-align: center; font-size: 44px; }
-  [data-sq-page="login"] .auth__sub { top: 0; padding-left: 0; text-align: center; font-size: 22px; }
-  [data-sq-page="login"] .toggle { margin-top: 32px; }
-  [data-sq-page="login"] .toggle a,
-  [data-sq-page="login"] .toggle a + a { place-items: center; padding-left: 0; font-size: 20px; }
-  [data-sq-page="login"] .field { margin-top: 40px; }
-  [data-sq-page="login"] .field + .field { margin-top: 32px; }
-  [data-sq-page="login"] .field__label { font-size: 20px; }
-  [data-sq-page="login"] .submit { margin-top: 40px; padding-left: 0; text-align: center; font-size: 26px; }
-
-  [data-sq-page="signup"] .auth__body,
-  [data-sq-page="signup"] .auth[data-step="2"] .auth__body { padding-top: 200px; padding-bottom: 48px; }
-  [data-sq-page="signup"] .auth__title { transform: none; font-size: 44px; }
-  [data-sq-page="signup"] .auth__sub { transform: none; font-size: 22px; }
-  [data-sq-page="signup"] .toggle a { padding: 12px 0 0; font-size: 20px; }
-  [data-sq-page="signup"] .auth[data-step="2"] .toggle,
-  [data-sq-page="signup"] .auth[data-step="2"] .form { transform: none; }
-  [data-sq-page="signup"] .roles__legend { font-size: 20px; }
-  [data-sq-page="signup"] .role,
-  [data-sq-page="signup"] .roles__legend + .role { height: auto; min-height: 84px; padding: 14px 16px; font-size: 18px; line-height: 24px; }
-  [data-sq-page="signup"] .field__label { font-size: 20px; }
-  /* The design colours this label black for students; on the phone background it disappears */
-  [data-sq-page="signup"] .field__label--confirm { color: var(--gold); }
-  [data-sq-page="signup"] .pw-row { grid-template-columns: minmax(0, 1fr); row-gap: 17px; }
-  [data-sq-page="signup"] .btn { font-size: 26px; }
 }
 
 /* ===================== Employer pages ===================== */
@@ -175,44 +48,3 @@
   [data-sq-page="listing"] .shift__time { flex-basis: 100%; }
 }
 
-/* Employer profile */
-@media (max-width: 919px) {
-  /* The two fields stack here; the design's -6px only lines them up side by side */
-  [data-sq-page="employer-profile"] .field--type { margin-top: 16px; }
-}
-@media (max-width: 600px) {
-  [data-sq-page="employer-profile"] .card { min-height: 0; padding: 20px 16px 28px; }
-  [data-sq-page="employer-profile"] .form { margin-left: 0; }
-  [data-sq-page="employer-profile"] .field { width: 100%; }
-}
-
-/* ===================== Student pages ===================== */
-
-/* Dashboard */
-@media (max-width: 1247px) {
-  [data-sq-page="dashboard"] .page { padding-left: 16px; padding-right: 16px; }
-}
-@media (max-width: 1023px) {
-  [data-sq-page="dashboard"] .columns { grid-template-columns: minmax(0, 1fr); }
-  [data-sq-page="dashboard"] .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 600px) {
-  [data-sq-page="dashboard"] .welcome { flex-direction: column; align-items: flex-start; }
-  [data-sq-page="dashboard"] .greeting h1 { font-size: 28px; line-height: 34px; }
-  [data-sq-page="dashboard"] .actions { flex-wrap: wrap; }
-  [data-sq-page="dashboard"] .metrics { gap: 10px; }
-  [data-sq-page="dashboard"] .metric-label { white-space: normal; }
-  [data-sq-page="dashboard"] .panel-link { padding: 10px 0; }
-}
-
-/* Student profile */
-@media (max-width: 980px) {
-  [data-sq-page="settings"] .col { width: auto; left: 0; padding: 0 16px; }
-}
-@media (max-width: 600px) {
-  [data-sq-page="settings"] .page-title { font-size: 32px; line-height: 40px; }
-  [data-sq-page="settings"] .page-sub { font-size: 16px; overflow-wrap: anywhere; }
-  [data-sq-page="settings"] .card { min-height: 0; padding: 24px 16px; }
-  [data-sq-page="settings"] .row { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
-  [data-sq-page="settings"] .add-skill { height: 32px; }
-}
