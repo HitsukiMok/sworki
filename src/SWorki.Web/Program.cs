@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SWorki.Web.Data;
 using SWorki.Web.Models;
+using SWorki.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,6 +56,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 // NFR-02: every MVC POST must carry a valid antiforgery token.
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+
+builder.Services.Configure<MatchingOptions>(builder.Configuration.GetSection("Matching"));
+builder.Services.AddScoped<MatchingService>();
 
 var app = builder.Build();
 

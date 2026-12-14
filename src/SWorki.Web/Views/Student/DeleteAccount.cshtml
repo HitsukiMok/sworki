@@ -1,0 +1,30 @@
+﻿@model dynamic
+@{
+    ViewData["Title"] = "Delete Account";
+    var deletionWarning = ViewData["DeletionWarning"] as string
+        ?? "Deleting your account permanently removes your profile, schedule and all your job applications. Employers you applied to will no longer see your applications. This cannot be undone.";
+}
+
+<section class="sworki-shell">
+    <div class="mb-3">
+        <h1 class="sworki-title mb-1 text-danger">Delete Account</h1>
+        <p class="sworki-subtitle mb-0">Permanently remove your student account and all associated data.</p>
+    </div>
+
+    <div class="sworki-card border-danger">
+        <div class="sworki-card-body">
+            <div class="alert alert-danger" role="alert">
+                <strong>Warning:</strong> @deletionWarning
+            </div>
+
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <form asp-action="DeleteAccount" method="post">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">Permanently delete account</button>
+                    <a asp-action="Profile" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

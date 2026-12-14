@@ -75,6 +75,12 @@
         <span class="saved" role="status" hidden>Profile saved.</span>
       </div>
     </form>
+    @* BE-S2-03 (from dev): link to the delete-account confirmation page. *@
+    <section class="card danger">
+      <h2>Delete account</h2>
+      <p class="danger__text">Permanently delete your account, schedule, and applications.</p>
+      <a class="danger__btn" asp-action="DeleteAccount">Delete account</a>
+    </section>
   </div>
 </main>
 
