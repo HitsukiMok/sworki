@@ -326,19 +326,63 @@ namespace SWorki.Tests
             Assert.Equal(ApplicationStatus.Pending, await StatusAsync(appId));
         }
 
+        // T-11 (FR-05-AC10, NFR-06): integration test through the matched list and the BE-S2-02 Apply recheck.
+        // FSD §4.1 baseline: class Monday 13:00–16:00, 30-minute travel buffer, work window 07:00–22:00.
         [Fact]
-        public async Task FR05_AC10_ConflictingClassAdded_JobLeavesListAndApplyIsRefused()
+        public async Task T11_ConflictingClassAdded_JobLeavesMatchedListAndApplyIsRefused()
         {
-            var job = await AddJobAsync("Fixed");
-            Assert.Contains((Assert.IsType<ViewResult>(await Student().Matches()).Model as IEnumerable<MatchedJobItem>)!, m => m.JobId == job.Job_ID);
+            var profile = await _db.StudentProfiles.SingleAsync(p => p.StudentId == _studentId);
+            profile.Travel_Buffer_Minutes = 30;
+            _db.ClassBlocks.Add(new ClassBlock
+            {
+                Student_ID = _studentId,
+                Course_Code = "SYN100",
+                Day_Of_Week = "Monday",
+                Start_Time = new TimeSpan(13, 0, 0),
+                End_Time = new TimeSpan(16, 0, 0)
+            });
+            var job = new JobListing
+            {
+                Employer_ID = _employerId,
+                Title = "Synthetic T-11 job",
+                Hourly_Rate = 100m,
+                Work_Mode = "On-site",
+                Address = "Manila",
+                Openings = 1,
+                Schedule_Type = "Fixed",
+                Min_Shifts = 1,
+                Status = "Active"
+            };
+            _db.JobListings.Add(job);
+            await _db.SaveChangesAsync();
+            _db.JobShifts.Add(new JobShift { Job_ID = job.Job_ID, Day_Of_Week = "Wednesday", Start_Time = new TimeSpan(9, 0, 0), End_Time = new TimeSpan(12, 0, 0) });
+            await _db.SaveChangesAsync();
 
-            await AddMondayClassAsync();
+            Assert.Contains(await MatchedJobIdsAsync(), id => id == job.Job_ID);
 
-            Assert.DoesNotContain((Assert.IsType<ViewResult>(await Student().Matches()).Model as IEnumerable<MatchedJobItem>)!, m => m.JobId == job.Job_ID);
+            // The new class starts at 12:00, inside the shift's 30-minute buffer (12:30)
+            _db.ClassBlocks.Add(new ClassBlock
+            {
+                Student_ID = _studentId,
+                Course_Code = "SYN200",
+                Day_Of_Week = "Wednesday",
+                Start_Time = new TimeSpan(12, 0, 0),
+                End_Time = new TimeSpan(14, 0, 0)
+            });
+            await _db.SaveChangesAsync();
+
+            Assert.DoesNotContain(await MatchedJobIdsAsync(), id => id == job.Job_ID);
             var student = Student();
-            await student.Apply(job.Job_ID, null);
-            Assert.Empty(await ApplicationsAsync());
+            var result = await student.Apply(job.Job_ID, null);
+            Assert.Equal("Matches", Assert.IsType<RedirectToActionResult>(result).ActionName);
             Assert.NotNull(student.TempData["ApplyError"]);
+            Assert.Empty(await ApplicationsAsync());
+        }
+
+        private async Task<List<int>> MatchedJobIdsAsync()
+        {
+            var view = Assert.IsType<ViewResult>(await Student().Matches());
+            return Assert.IsAssignableFrom<IEnumerable<MatchedJobItem>>(view.Model).Select(m => m.JobId).ToList();
         }
 
         private async Task<SkillTags> AddSkillAsync(string name)
