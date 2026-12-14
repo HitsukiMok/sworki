@@ -28,9 +28,6 @@
 
 /* Post a shift */
 @media (max-width: 600px) {
-  [data-sq-page="post-shift"] .time .input { padding-left: 12px; padding-right: 40px; }
-  [data-sq-page="post-shift"] .f-start .time img,
-  [data-sq-page="post-shift"] .f-end .time img { right: 12px; }
   [data-sq-page="post-shift"] .f-desc textarea.input { width: 100%; margin-left: 0; }
   [data-sq-page="post-shift"] .skill { min-height: 32px; height: auto; }
 }

@@ -262,45 +262,10 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     .err[hidden] { display: none; }
     .f-title.is-invalid .input { border-color: var(--red); background: #fff6f6; }
 
-    /* Shift days */
-    .f-days { margin-top: 15px; }
-    .f-days .label { margin-left: 2px; }
-    .days { display: flex; flex-wrap: wrap; margin: 6px 0 0 4px; }
-    .day {
-      flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      margin-right: 6.5px;
-      background: rgba(247, 227, 165, 0.43);
-      border: 0.5px solid #fff;
-      border-radius: 5px;
-      font-family: "Plus Jakarta Sans", var(--font-sans);
-      font-weight: 500;
-      font-size: 16px;
-      line-height: 20px;
-      color: #000;
-    }
-    .day:nth-child(2) { margin-right: 7px; }
-    .day:nth-child(4) { margin-right: 7px; }
-    .day:nth-child(5),
-    .day:nth-child(6) { margin-right: 8px; }
-    .day[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); }
-
-    /* Times + pay */
+    /* Pay */
     .f-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 21px; }
     .f-row3 .label { height: 40px; }
-    .f-start .label { padding: 11px 0 0 3px; }
-    .f-end .label { padding: 13px 0 0 4px; }
     .f-pay .label { padding: 8px 0 0; margin-left: -1px; }
-    .time { position: relative; }
-    .time img { position: absolute; top: 10.65px; width: 20.7px; height: 20.7px; pointer-events: none; }
-    .f-start .time img { right: 16.65px; }
-    .f-end .time img { right: 18.65px; }
-    .f-start .input { padding-left: 33px; }
-    .f-end .input { padding-left: 31px; }
 
     /* Skills */
     .f-skills { margin-top: 15px; }
