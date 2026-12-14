@@ -1,0 +1,486 @@
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/284bb947c5.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/046090ca20.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url(../assets/fonts/395290514d.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url(../assets/fonts/567244088c.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: italic;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../assets/fonts/917695753a.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: italic;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../assets/fonts/f6b684fdd8.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/9f6257e36e.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/fdb05bf0ea.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+/* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
+:root {
+  --ink: #1c1c1e;
+  --subtle: #665f55;
+  --muted: #71695e;
+  --quiet-dark: #c4bbaf;
+  --line: #ded7cb;
+  --surface: #ffffff;
+  --wash: #f7f4ef;
+  --tile: #f1ece4;
+  --canvas: #efebe4;
+  --on-dark: #faf8f4;
+  --gold: #f5c531;
+  --gold-soft: #f7e3a5;
+  --free: #fbf0cc;
+  --free-edge: #d0a024;
+  --green: #23684e;
+  --green-wash: #e5f2e9;
+  --red: #b82936;
+  --blue: #465bce;
+  --black: #050000;
+
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+
+  --radius-tile: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+
+
+    /* Figma: "Listings | Employers" (2:6888), 1440 × 2148 — plus the employer nav (2:6025) on top */
+    p, h1 { margin: 0; }
+    body {
+      font-family: "Inter", var(--font-sans);
+      background: var(--canvas);
+      color: #000;
+    }
+
+    /* ---------- Employer nav (2:6025) ---------- */
+    .enav { background: #000; height: 80px; }
+    .enav__inner {
+      position: relative;
+      max-width: 1440px;
+      height: 80px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+    }
+    .enav__logo { margin: 14px 0 0 23px; width: 50px; height: 52px; flex: none; }
+    .enav__logo img { width: 50px; height: 52px; object-fit: cover; }
+    .enav__group { display: flex; height: 80px; }
+    .enav__group--main { margin-left: auto; }
+    .enav__group--side { margin-right: 9px; }
+    .enav__item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 99px;
+      height: 80px;
+      padding-top: 16px;
+      font-family: "Plus Jakarta Sans", var(--font-sans);
+      font-weight: 700;
+      font-size: 10px;
+      line-height: 13px;
+      letter-spacing: 0.5px;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .enav__item img { width: 35px; height: 35px; }
+    .enav__item--settings { width: 73px; }
+    .enav__item--signout { width: 81px; }
+    .enav__item--profile { width: 57px; }
+    .enav__item.is-active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 61px;
+      height: 3px;
+      margin-left: -30px;
+      background: url("../assets/app/nav-underline.svg") no-repeat center / 61px 3px;
+    }
+    .enav__divider { flex: none; width: 2px; height: 59px; margin: 10px 11px 0 3px; position: relative; }
+    .enav__divider img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 61px;
+      height: 2px;
+      transform: translate(-50%, -50%) rotate(-90deg);
+    }
+
+    /* ---------- Page frame ---------- */
+    .frame { max-width: 1440px; margin: 0 auto; padding-bottom: 147px; }
+    .wrap { max-width: 1174px; margin: 0 29px 0 auto; }
+
+    .banner {
+      margin-top: 42px;
+      height: 47px;
+      padding: 16px 0 0 29px;
+      background: rgba(244, 210, 106, 0.75);
+      border: 0.7px solid #4d4a4a;
+      border-radius: 14px;
+      font-size: 15px;
+      line-height: 18px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .content { max-width: 1129px; padding-left: 11px; }
+    .title { margin-top: 48px; font-weight: 700; font-size: 40px; line-height: 48px; }
+    .post-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 159px;
+      height: 45px;
+      margin: 18px 0 0 auto;
+      padding: 0 0 0 13px;
+      background: var(--gold);
+      border: 0.5px solid var(--gold);
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 18px;
+      line-height: 22px;
+      white-space: nowrap;
+    }
+    .post-btn img { width: 24px; height: 24px; }
+
+    /* ---------- Form card ---------- */
+    .card {
+      margin-top: 14px;
+      padding: 70px 48px 50px 49px;
+      background: #fff;
+      border: 0.5px solid #000;
+      border-radius: 12px;
+    }
+    .field { display: block; }
+    .label {
+      display: block;
+      margin: 0 0 6px 2px;
+      font-size: 20px;
+      line-height: 24px;
+    }
+    .control {
+      display: block;
+      width: 100%;
+      max-width: 1020px;
+      height: 39px;
+      padding: 0 16px 0 24px;
+      background: #fffcf4;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      font-family: "Inter", var(--font-sans);
+      font-size: 20px;
+      line-height: 24px;
+      color: #000;
+      outline: none;
+    }
+    .control:focus, .control:focus-within { box-shadow: 0 0 0 2px rgba(245, 197, 49, 0.45); }
+    textarea.control {
+      height: 134px;
+      margin-left: -3px;
+      padding: 16px 20px 0 23px;
+      resize: none;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    .f-desc { margin-top: 18px; }
+    .f-desc .label { margin-left: 0; }
+    .row3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 326px));
+      gap: 0 19px;
+      margin-top: 30px;
+    }
+    .row3 .label { margin-left: -1px; }
+    .select-wrap { position: relative; }
+    .select-wrap select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+    .select-wrap img {
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      width: 24px;
+      height: 22.911px;
+      pointer-events: none;
+    }
+
+    .f-skills { margin-top: 27px; }
+    .f-skills .label { margin-bottom: -1px; margin-left: 0; }
+    .skills-box {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 39px;
+      height: auto;
+      margin-left: 1px;
+      padding: 6.5px 12px 6.5px 11px;
+      cursor: text;
+    }
+    .skill-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      min-width: 66px;
+      padding: 0 8px 0 12px;
+      border-radius: 8px;
+      background: var(--gold-soft);
+      font-size: 15px;
+      line-height: 18px;
+      white-space: nowrap;
+    }
+    .skill-chip button {
+      display: grid;
+      place-items: center;
+      width: 14px;
+      height: 14px;
+      margin-left: 3px;
+    }
+    .skill-chip button img { width: 8px; height: 8px; }
+    .skills-box input {
+      flex: 1 1 80px;
+      min-width: 80px;
+      height: 24px;
+      border: 0;
+      background: transparent;
+      font-size: 15px;
+      outline: none;
+    }
+    .skill-add {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 7px;
+      margin: 8px 0 0 3px;
+    }
+    .skill-add button {
+      width: 66px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--gold);
+      font-size: 15px;
+      line-height: 18px;
+      white-space: nowrap;
+    }
+    .skill-add button:first-child { margin-right: 3px; }
+
+    .f-address { margin-top: 26px; }
+    .f-address .label { margin-left: -1px; }
+    .f-address .control { margin-left: -4px; }
+
+    /* ---------- Shifts ---------- */
+    .shifts-label { margin: 54px 0 0 1px; font-size: 20px; line-height: 24px; }
+    .shifts { display: grid; gap: 8px; margin-top: 26px; }
+    .shift {
+      position: relative;
+      max-width: 980px;
+      margin-left: -3px;
+      margin-right: 39px;
+    }
+    .shift__box {
+      display: flex;
+      gap: 16px;
+      height: 60px;
+      padding: 9px 17px 0 13px;
+      border: 1px solid #d9d9d9;
+      border-radius: 3px;
+    }
+    .shift__day { flex: 0 1 264px; min-width: 0; }
+    .shift__day .control { padding: 0 34px 0 14px; }
+    .shift__day img { right: 11px; }
+    .shift__time { position: relative; flex: 0 1 326px; min-width: 0; }
+    .shift__time input { padding: 0 40px 0 14px; }
+    .shift__time input::-webkit-calendar-picker-indicator {
+      position: absolute;
+      right: 13px;
+      width: 22px;
+      height: 22px;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .shift__time input.is-empty:not(:focus)::-webkit-datetime-edit { color: transparent; }
+    .shift__time img {
+      position: absolute;
+      right: 13.65px;
+      top: 9.75px;
+      width: 20.7px;
+      height: 20.7px;
+      pointer-events: none;
+    }
+    .shift__time + .shift__time img { right: 12.65px; }
+    .shift__remove {
+      position: absolute;
+      left: calc(100% + 14px);
+      top: 16px;
+      width: 24px;
+      height: 24px;
+    }
+    .shift__remove img { width: 24px; height: 24px; }
+
+    .add-shift {
+      display: flex;
+      align-items: center;
+      width: 131px;
+      height: 38px;
+      margin: 22px 0 0 -3px;
+      padding: 0 0 1px 18px;
+      background: rgba(245, 197, 49, 0.54);
+      border: 0.5px solid var(--black);
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 19px;
+      white-space: nowrap;
+    }
+    .summary, .sched-label { margin: 23px 0 0 11px; font-size: 20px; line-height: 24px; }
+    .sched {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 490px));
+      gap: 16px 27px;
+      margin: 16px 0 0 11px;
+      padding: 0;
+      border: 0;
+    }
+    .sched__opt { position: relative; cursor: pointer; }
+    .sched__opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .sched__card {
+      display: block;
+      height: 112px;
+      padding: 32px 19px 0;
+      background: #fffcf4;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      font-size: 20px;
+      line-height: 24px;
+    }
+    .sched__card b { display: block; font-weight: 700; }
+    .sched__opt input:checked + .sched__card { background: var(--free); box-shadow: inset 0 0 0 1px var(--gold); }
+    .sched__opt input:focus-visible + .sched__card { box-shadow: 0 0 0 2px rgba(245, 197, 49, 0.6); }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 49px;
+      margin: 84px 1px 0 0;
+    }
+    .cancel { font-weight: 500; font-size: 18px; line-height: 22px; margin-top: -5px; }
+    .save {
+      width: 159px;
+      height: 45px;
+      background: var(--gold);
+      border: 0.5px solid var(--gold);
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 18px;
+      line-height: 22px;
+    }
+
+    
+    
+    
+    
+  
+/* SWorki addition: server-side error messages (no design for these) */
+.sq-alert { margin: 0 0 16px; padding: 10px 14px; border: 1px solid #b82936; border-radius: 8px; background: #fff6f6; color: #b82936; font-size: 15px; line-height: 20px; }
+.sq-alert:empty { display: none; }
+
+/* SWorki: Flexible jobs need Min_Shifts (FR-04); same size as one schedule card */
+.f-min { margin: 16px 0 0 11px; max-width: 490px; }
+.f-min[hidden] { display: none; }
+/* Let the schedule cards grow on narrow screens; on desktop the text fits and they stay 112px */
+.sched__card { height: auto; min-height: 112px; padding-bottom: 16px; }
+
+/* SWorki: phone layout (NFR-03, 360 px). The design is desktop-only; desktop is unchanged. */
+@media (max-width: 600px) {
+  .content { padding-left: 0; }
+  .title { margin-top: 24px; font-size: 32px; line-height: 40px; }
+  .card { padding: 24px 16px; }
+  .row3 { grid-template-columns: 1fr 1fr; gap: 12px; white-space: normal; }
+  .row3 .field:last-child { grid-column: 1 / -1; }
+  .shift { margin-left: 0; }
+  .shift__box { flex-wrap: wrap; height: auto; padding: 9px; gap: 8px; }
+  .shift__day { flex: 1 1 100%; }
+  .shift__time { flex: 1 1 0; }
+  .summary, .sched-label, .f-min { margin-left: 0; }
+  .sched { grid-template-columns: 1fr; margin-left: 0; }
+  .form-actions { gap: 24px; margin-top: 40px; }
+  .shift__time input { padding: 0 30px 0 8px; font-size: 17px; }
+  .shift__time img, .shift__time + .shift__time img { right: 8px; }
+}

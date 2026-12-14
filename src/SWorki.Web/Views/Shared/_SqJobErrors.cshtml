@@ -1,0 +1,14 @@
+@* Server errors on the job forms (FR-04): BE-S1-04's job validation plus any field or binding error,
+   so a failed save is never silent. Kept apart from _SqModelErrors, whose pages show field errors inline. *@
+@{
+    var errors = ViewData.ModelState.Values
+        .SelectMany(v => v.Errors)
+        .Select(e => e.ErrorMessage)
+        .Where(m => !string.IsNullOrWhiteSpace(m))
+        .Distinct()
+        .ToList();
+}
+@if (errors.Count > 0)
+{
+    <p class="sq-alert" role="alert">@string.Join(" ", errors)</p>
+}

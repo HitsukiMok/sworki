@@ -1,0 +1,47 @@
+/* SWorki: phone and tablet rules for the SideQuest design (NFR-03: every screen works at 360 px).
+   The design was drawn for 1440 px only. Loaded after each page's own stylesheet by _SqLayout,
+   which sets <body data-sq-page="<page>"> so rules here only touch the page they are meant for.
+   Rules sit in media queries below the desktop widths, so the 1440 px layout is unchanged. */
+
+/* ===================== Shared navs ===================== */
+
+/* Employer nav needs about 770px; below that it scrolls sideways instead of cutting items off */
+@media (max-width: 860px) {
+  .enav__inner { overflow-x: auto; scrollbar-width: none; }
+  .enav__inner::-webkit-scrollbar { display: none; }
+  .enav__group, .enav__divider { flex: none; }
+  .enav__group--main { margin-left: 8px; }
+}
+
+/* ===================== Employer pages ===================== */
+
+/* My listings: between the phone layout and desktop the meta line ran under the counts */
+@media (max-width: 1023px) {
+  [data-sq-page="employer"] .row__title,
+  [data-sq-page="employer"] .row__meta { white-space: normal; }
+  [data-sq-page="employer"] .row__meta { flex-wrap: wrap; }
+  [data-sq-page="employer"] .row__main { padding-right: 16px; }
+}
+@media (max-width: 600px) {
+  [data-sq-page="employer"] .act { min-height: 36px; }
+}
+
+/* Post a shift */
+@media (max-width: 600px) {
+  [data-sq-page="post-shift"] .f-desc textarea.input { width: 100%; margin-left: 0; }
+  [data-sq-page="post-shift"] .skill { min-height: 32px; height: auto; }
+}
+
+/* Edit listing: the design's right-anchored frame leaves uneven gutters below desktop */
+@media (max-width: 1199px) {
+  [data-sq-page="listing"] .wrap { width: calc(100% - 32px); margin: 0 auto; }
+}
+@media (max-width: 600px) {
+  [data-sq-page="listing"] .skill-add button { height: 32px; }
+  [data-sq-page="listing"] .shift__remove { width: 36px; height: 36px; }
+  [data-sq-page="listing"] .cancel { padding: 10px 4px; margin-top: 0; }
+}
+@media (max-width: 420px) {
+  [data-sq-page="listing"] .shift__time { flex-basis: 100%; }
+}
+

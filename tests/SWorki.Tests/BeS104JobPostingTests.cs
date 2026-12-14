@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -409,6 +410,96 @@ namespace SWorki.Tests
             var model = Assert.IsAssignableFrom<IReadOnlyList<EmployerJobSummaryItem>>(viewResult.Model);
             var item = Assert.Single(model, m => m.Title == "Campus Library Aide");
             Assert.Equal(2, item.ApplicantCount);
+        }
+
+        // FE-S1-03 web tests: the real pages over HTTP (synthetic data only).
+        private HttpClient NewWebClient() => _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+        });
+
+        private static async Task<HttpResponseMessage> PostJobFormAsync(HttpClient client, IEnumerable<KeyValuePair<string, string>> fields)
+        {
+            var html = await client.GetStringAsync("/Employer/Create");
+            var input = Regex.Match(html, "<input[^>]*name=\"__RequestVerificationToken\"[^>]*>", RegexOptions.IgnoreCase);
+            Assert.True(input.Success, "No antiforgery token on /Employer/Create");
+            var token = Regex.Match(input.Value, "value=\"([^\"]+)\"").Groups[1].Value;
+            return await client.PostAsync("/Employer/Create", new FormUrlEncodedContent(
+                fields.Append(new KeyValuePair<string, string>("__RequestVerificationToken", token))));
+        }
+
+        private static List<KeyValuePair<string, string>> JobForm(string title, string workMode, string address) =>
+        [
+            new("Title", title), new("Description", "Synthetic test job"), new("HourlyRate", "100"),
+            new("WorkMode", workMode), new("Address", address), new("Openings", "1"),
+            new("ScheduleType", "Fixed"), new("MinShifts", "1"),
+            new("Shifts[0].DayOfWeek", "Tuesday"), new("Shifts[0].StartTime", "08:00"), new("Shifts[0].EndTime", "11:00"),
+        ];
+
+        [Fact]
+        public async Task FR04_AC2_RemoteJob_SavesWithoutAddress_OnSiteJob_ShowsAddressError()
+        {
+            var (_, employerId) = await SeedEmployerAsync("emp-web-mode", "Web Mode Co");
+            _currentTestUserId = "emp-web-mode";
+            var client = NewWebClient();
+
+            var onsite = await PostJobFormAsync(client, JobForm("Web Cashier", "On-site", ""));
+            Assert.Equal(HttpStatusCode.OK, onsite.StatusCode);
+            Assert.Contains("Address is required for On-site jobs.", await onsite.Content.ReadAsStringAsync());
+
+            var remote = await PostJobFormAsync(client, JobForm("Web Tutor", "Remote", ""));
+            Assert.Equal(HttpStatusCode.Redirect, remote.StatusCode);
+
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            Assert.False(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Web Cashier"));
+            Assert.True(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Web Tutor"));
+        }
+
+        [Fact]
+        public async Task FR04_AC1_ClearedOpenings_ShowsErrorMessage_And_SavesNothing()
+        {
+            // A binding error (empty Openings) must be shown, not just reload the form silently.
+            var (_, employerId) = await SeedEmployerAsync("emp-web-openings", "Web Openings Co");
+            _currentTestUserId = "emp-web-openings";
+            var form = JobForm("Web Stocker", "Remote", "");
+            form[form.FindIndex(f => f.Key == "Openings")] = new("Openings", "");
+
+            var response = await PostJobFormAsync(NewWebClient(), form);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Matches(new Regex("<p class=\"sq-alert\" role=\"alert\">[^<]*\\S[^<]*</p>"), await response.Content.ReadAsStringAsync());
+
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            Assert.False(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Web Stocker"));
+        }
+
+        [Fact]
+        public async Task FR04_AC5_EmployerJobList_ShowsApplicantCount()
+        {
+            var (_, employerId) = await SeedEmployerAsync("emp-web-count", "Web Count Co");
+            var s1 = await SeedStudentAsync("stu-web-1", "2023-00011-MN-0");
+            var s2 = await SeedStudentAsync("stu-web-2", "2023-00012-MN-0");
+            using (var scope = _factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var job = new JobListing
+                {
+                    Employer_ID = employerId, Title = "Web Library Aide", Description = "Synthetic", Hourly_Rate = 105m,
+                    Work_Mode = "On-site", Address = "Sample Campus", Openings = 2, Schedule_Type = "Fixed", Min_Shifts = 1, Status = "Active"
+                };
+                db.JobListings.Add(job);
+                await db.SaveChangesAsync();
+                db.JobApplications.AddRange(
+                    new JobApplication { Job_ID = job.Job_ID, Student_ID = s1, Status = "Pending" },
+                    new JobApplication { Job_ID = job.Job_ID, Student_ID = s2, Status = "Pending" });
+                await db.SaveChangesAsync();
+            }
+
+            _currentTestUserId = "emp-web-count";
+            var html = await NewWebClient().GetStringAsync("/Employer");
+            Assert.Matches(new Regex("aria-label=\"Applicants for Web Library Aide\">\\s*<span class=\"count\"><b>2</b><span>applicants</span>"), html);
         }
 
         private async Task<(int JobId, int ShiftMon, int ShiftWed)> SeedJobWithPickedShiftAsync(
