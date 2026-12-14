@@ -17,15 +17,18 @@ namespace SWorki.Web.Controllers
         private static readonly string[] ValidLocationPreferences = { "On-site", "Remote", "Either" };
 
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ApplicationDbContext _db;
         private readonly MatchingService _matchingService;
 
         public StudentController(
             UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
             ApplicationDbContext db,
             MatchingService matchingService)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
             _db = db;
             _matchingService = matchingService;
         }
@@ -208,14 +211,12 @@ namespace SWorki.Web.Controllers
             profile.Student_ID_Number = model.StudentIdNumber;
             profile.College = model.College;
             profile.Year_Level = model.YearLevel;
-            await _db.SaveChangesAsync(); // assigns StudentId for a new profile
+            await _db.SaveChangesAsync();
 
-            // Replace the student's skill tags with the posted ones.
             _db.StudentSkills.RemoveRange(await _db.StudentSkills.Where(s => s.Student_ID == profile.StudentId).ToListAsync());
             _db.StudentSkills.AddRange(model.SkillIds.Select(id => new StudentSkill { Student_ID = profile.StudentId, Skill_ID = id }));
             await _db.SaveChangesAsync();
 
-            // FR-02-AC2: the student goes to the schedule screen first; that screen is built in BE-S1-03 (#5).
             return Redirect("/Schedule");
         }
 
@@ -418,6 +419,107 @@ namespace SWorki.Web.Controllers
             return RedirectToAction(nameof(Schedule));
         }
 
+        private const string AccountDeletionWarning =
+            "Deleting your account permanently removes your profile, schedule and all your job applications. Employers you applied to will no longer see your applications. This cannot be undone.";
+
+        // NFR-05 (RA 10173) & NFR-02: confirmed student account and data deletion
+        [HttpGet]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            ViewData["DeletionWarning"] = AccountDeletionWarning;
+            return View();
+        }
+
+        [HttpPost, ActionName("DeleteAccount")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAccountConfirmed()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            ViewData["DeletionWarning"] = AccountDeletionWarning;
+
+            var strategy = _db.Database.CreateExecutionStrategy();
+            IdentityResult? deleteResult = null;
+
+            await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await _db.Database.BeginTransactionAsync();
+
+                // Clear tracked entries so ExecuteDeleteAsync does not conflict with tracked entities.
+                _db.ChangeTracker.Clear();
+
+                var profile = await _db.StudentProfiles
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.UserId == user.Id);
+
+                if (profile != null)
+                {
+                    var applicationIds = await _db.JobApplications
+                        .Where(a => a.Student_ID == profile.StudentId)
+                        .Select(a => a.Application_ID)
+                        .ToListAsync();
+
+                    if (applicationIds.Count > 0)
+                    {
+                        await _db.ApplicationShifts
+                            .Where(s => applicationIds.Contains(s.Application_ID))
+                            .ExecuteDeleteAsync();
+
+                        await _db.JobApplications
+                            .Where(a => a.Student_ID == profile.StudentId)
+                            .ExecuteDeleteAsync();
+                    }
+
+                    await _db.StudentSkills
+                        .Where(s => s.Student_ID == profile.StudentId)
+                        .ExecuteDeleteAsync();
+
+                    await _db.ClassBlocks
+                        .Where(c => c.Student_ID == profile.StudentId)
+                        .ExecuteDeleteAsync();
+
+                    await _db.StudentProfiles
+                        .Where(p => p.StudentId == profile.StudentId)
+                        .ExecuteDeleteAsync();
+                }
+
+                // Delete the Identity user inside the same transaction before committing.
+                var trackedUser = await _userManager.FindByIdAsync(user.Id);
+                if (trackedUser != null)
+                {
+                    deleteResult = await _userManager.DeleteAsync(trackedUser);
+                    if (!deleteResult.Succeeded)
+                    {
+                        await transaction.RollbackAsync();
+                        return;
+                    }
+                }
+
+                await transaction.CommitAsync();
+            });
+
+            if (deleteResult != null && !deleteResult.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, "Unable to delete your account. Please try again.");
+                return View("DeleteAccount");
+            }
+
+            // Sign out only after the deletion transaction is committed.
+            await _signInManager.SignOutAsync();
+
+            return RedirectToAction("Login", "Account");
+        }
+
         internal async Task<List<MatchedJobItem>> GetMatchesForProfileAsync(StudentProfile profile)
         {
             var (student, jobs) = await LoadMatchingInputAsync(profile);
@@ -438,7 +540,6 @@ namespace SWorki.Web.Controllers
                 .Select(s => s.Skill_ID)
                 .ToListAsync();
 
-            // TODO(question): FSD does not specify whether a Withdrawn application still counts as already applied; confirm with group.
             var studentApplications = await _db.JobApplications
                 .AsNoTracking()
                 .Where(a => a.Student_ID == profile.StudentId)

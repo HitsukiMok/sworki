@@ -14,6 +14,7 @@ using SWorki.Web.Models;
 using SWorki.Web.Models.ViewModels;
 using SWorki.Web.Services;
 using Xunit;
+using System.Runtime.CompilerServices;
 
 namespace SWorki.Tests
 {
@@ -147,8 +148,10 @@ namespace SWorki.Tests
                 null!,
                 NullLogger<UserManager<ApplicationUser>>.Instance);
 
+            var signInManager = (SignInManager<ApplicationUser>)RuntimeHelpers.GetUninitializedObject(typeof(SignInManager<ApplicationUser>));
             var matchingService = new MatchingService(Options.Create(new MatchingOptions()));
-            var controller = new StudentController(userManager, db, matchingService)
+            var controller = new StudentController(userManager, signInManager, db, matchingService)
+
             {
                 ControllerContext = new ControllerContext
                 {

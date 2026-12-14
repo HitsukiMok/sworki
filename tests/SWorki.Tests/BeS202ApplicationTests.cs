@@ -14,6 +14,7 @@ using SWorki.Web.Data;
 using SWorki.Web.Models;
 using SWorki.Web.Models.ViewModels;
 using SWorki.Web.Services;
+using System.Runtime.CompilerServices;
 
 namespace SWorki.Tests
 {
@@ -138,7 +139,8 @@ namespace SWorki.Tests
                 new UserStore<ApplicationUser>(_db), Options.Create(new IdentityOptions()), new PasswordHasher<ApplicationUser>(),
                 [], [], new UpperInvariantLookupNormalizer(), new IdentityErrorDescriber(), null!,
                 NullLogger<UserManager<ApplicationUser>>.Instance);
-            return WithUser(new StudentController(userManager, _db, new MatchingService()), StuUserId, "Student");
+            var signInManager = (SignInManager<ApplicationUser>)RuntimeHelpers.GetUninitializedObject(typeof(SignInManager<ApplicationUser>));
+            return WithUser(new StudentController(userManager, signInManager, _db, new MatchingService()), StuUserId, "Student");
         }
 
         private EmployerController Employer(string userId = EmpUserId) =>
