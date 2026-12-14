@@ -1,7 +1,7 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
+﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Data.SqlClient;
@@ -12,7 +12,9 @@ using Microsoft.Extensions.Options;
 using SWorki.Web.Controllers;
 using SWorki.Web.Data;
 using SWorki.Web.Models;
+using SWorki.Web.Models.ViewModels;
 using SWorki.Web.Services;
+using System.Security.Claims;
 
 namespace SWorki.Tests
 {
@@ -22,6 +24,8 @@ namespace SWorki.Tests
         private const string StuUserId = "synthetic-stu-delete";
         private const string OtherStuUserId = "synthetic-stu-other";
         private const string EmpUserId = "synthetic-emp-delete";
+        private const string ExpectedDeletionWarning =
+            "Deleting your account permanently removes your profile, schedule and all your job applications. Employers you applied to will no longer see your applications. This cannot be undone.";
 
         private ApplicationDbContext _db = null!;
         private int _studentId;
@@ -37,7 +41,7 @@ namespace SWorki.Tests
                 : $"Server=(localdb)\\mssqllocaldb;Database={dbName};Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true";
 
             _db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
-                .UseSqlServer(connStr)
+                .UseSqlServer(connStr, sql => sql.EnableRetryOnFailure())
                 .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
                 .Options);
             await _db.Database.EnsureCreatedAsync();
@@ -129,8 +133,7 @@ namespace SWorki.Tests
             }
         }
 
-        private sealed class FakeSchemeProvider : IAuthenticationSchemeProvider 
-
+        private sealed class FakeSchemeProvider : IAuthenticationSchemeProvider
         {
             public Task<AuthenticationScheme?> GetDefaultAuthenticateSchemeAsync() => Task.FromResult<AuthenticationScheme?>(null);
             public Task<AuthenticationScheme?> GetDefaultChallengeSchemeAsync() => Task.FromResult<AuthenticationScheme?>(null);
@@ -149,9 +152,9 @@ namespace SWorki.Tests
             public void RemoveScheme(string name) { }
         }
 
-        private (StudentController Controller, FakeSignInManager SignInManager, UserManager<ApplicationUser> UserManager) CreateController(string actingUserId)
+        private (StudentController Controller, FakeSignInManager SignInManager, UserManager<ApplicationUser> UserManager) CreateStudentController(string actingUserId)
         {
-            var userStore = new Microsoft.AspNetCore.Identity.EntityFrameworkCore.UserStore<ApplicationUser>(_db);
+            var userStore = new UserStore<ApplicationUser>(_db);
             var userManager = new UserManager<ApplicationUser>(
                 userStore,
                 new OptionsWrapper<IdentityOptions>(new IdentityOptions()),
@@ -191,6 +194,38 @@ namespace SWorki.Tests
             return (controller, signInManager, userManager);
         }
 
+        private EmployerController CreateEmployerController(string actingUserId)
+        {
+            var userStore = new UserStore<ApplicationUser>(_db);
+            var userManager = new UserManager<ApplicationUser>(
+                userStore,
+                new OptionsWrapper<IdentityOptions>(new IdentityOptions()),
+                new PasswordHasher<ApplicationUser>(),
+                Array.Empty<IUserValidator<ApplicationUser>>(),
+                Array.Empty<IPasswordValidator<ApplicationUser>>(),
+                new UpperInvariantLookupNormalizer(),
+                new IdentityErrorDescriber(),
+                null!,
+                NullLogger<UserManager<ApplicationUser>>.Instance);
+
+            var httpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity(
+                    new[]
+                    {
+                        new Claim(ClaimTypes.NameIdentifier, actingUserId),
+                        new Claim(ClaimTypes.Role, "Employer")
+                    },
+                    "TestAuth"))
+            };
+
+            return new EmployerController(_db, userManager)
+            {
+                ControllerContext = new ControllerContext { HttpContext = httpContext },
+                TempData = new TempDataDictionary(httpContext, new FakeTempDataProvider())
+            };
+        }
+
         private sealed class FakeTempDataProvider : ITempDataProvider
         {
             public IDictionary<string, object?> LoadTempData(HttpContext context) => new Dictionary<string, object?>();
@@ -198,8 +233,16 @@ namespace SWorki.Tests
         }
 
         [Fact]
-        public async Task S2_DeleteAccount_RemovesClassesAndApplications_SignsOutAndPreventsLogin()
+        public async Task NFR05_DeleteAccount_RemovesAllStudentRowsAndRole_SignsOutAndPreventsLogin()
         {
+            var skill = new SkillTags { Name = "C#" };
+            _db.SkillTags.Add(skill);
+            _db.Roles.Add(new IdentityRole { Id = "role-student", Name = "Student", NormalizedName = "STUDENT" });
+            await _db.SaveChangesAsync();
+
+            _db.UserRoles.Add(new IdentityUserRole<string> { UserId = StuUserId, RoleId = "role-student" });
+            _db.StudentSkills.Add(new StudentSkill { Student_ID = _studentId, Skill_ID = skill.Skill_ID });
+
             var job1 = new JobListing { Employer_ID = _employerId, Title = "Job 1", Hourly_Rate = 120m, Work_Mode = "Remote", Openings = 2, Schedule_Type = "Flexible", Min_Shifts = 1, Status = "Active" };
             var job2 = new JobListing { Employer_ID = _employerId, Title = "Job 2", Hourly_Rate = 130m, Work_Mode = "Remote", Openings = 2, Schedule_Type = "Fixed", Min_Shifts = 1, Status = "Active" };
             _db.JobListings.AddRange(job1, job2);
@@ -218,7 +261,7 @@ namespace SWorki.Tests
             _db.ApplicationShifts.Add(new ApplicationShift { Application_ID = app1.Application_ID, Shift_ID = shift1.Shift_ID });
             await _db.SaveChangesAsync();
 
-            var (controller, signInManager, userManager) = CreateController(StuUserId);
+            var (controller, signInManager, userManager) = CreateStudentController(StuUserId);
             var result = await controller.DeleteAccountConfirmed();
 
             Assert.IsType<RedirectToActionResult>(result);
@@ -226,14 +269,16 @@ namespace SWorki.Tests
             Assert.Empty(await _db.ClassBlocks.Where(c => c.Student_ID == _studentId).ToListAsync());
             Assert.Empty(await _db.JobApplications.Where(a => a.Student_ID == _studentId).ToListAsync());
             Assert.Empty(await _db.ApplicationShifts.Where(s => s.Application_ID == app1.Application_ID || s.Application_ID == app2.Application_ID).ToListAsync());
+            Assert.Empty(await _db.StudentSkills.Where(s => s.Student_ID == _studentId).ToListAsync());
+            Assert.Empty(await _db.UserRoles.Where(r => r.UserId == StuUserId).ToListAsync());
             Assert.Null(await _db.StudentProfiles.FirstOrDefaultAsync(p => p.StudentId == _studentId));
             Assert.Null(await userManager.FindByIdAsync(StuUserId));
         }
 
         [Fact]
-        public async Task S2_DeleteAccount_IsScopedToLoggedInStudent_DoesNotDeleteOtherStudent()
+        public async Task NFR02_DeleteAccount_ScopedToLoggedInStudent_DoesNotDeleteOtherStudent()
         {
-            var (controller, _, userManager) = CreateController(StuUserId);
+            var (controller, _, userManager) = CreateStudentController(StuUserId);
             await controller.DeleteAccountConfirmed();
 
             Assert.NotNull(await _db.StudentProfiles.FirstOrDefaultAsync(p => p.StudentId == _otherStudentId));
@@ -241,17 +286,17 @@ namespace SWorki.Tests
         }
 
         [Fact]
-        public async Task S2_DeleteAccountGet_DisplaysWarningBeforeConfirming()
+        public async Task NFR05_DeleteAccountGet_DisplaysWarningBeforeConfirming()
         {
-            var (controller, _, _) = CreateController(StuUserId);
+            var (controller, _, _) = CreateStudentController(StuUserId);
             var result = await controller.DeleteAccount();
 
             var viewResult = Assert.IsType<ViewResult>(result);
-            Assert.NotNull(viewResult);
+            Assert.Equal(ExpectedDeletionWarning, viewResult.ViewData["DeletionWarning"]);
         }
 
         [Fact]
-        public async Task S2_DeleteAccount_RemovesStudentFromEmployerApplicantListAndCount()
+        public async Task NFR05_DeleteAccount_RemovesStudentFromEmployerApplicantListAndCount()
         {
             var job = new JobListing { Employer_ID = _employerId, Title = "Campus Assistant", Hourly_Rate = 110m, Work_Mode = "Remote", Openings = 3, Schedule_Type = "Fixed", Min_Shifts = 1, Status = "Active" };
             _db.JobListings.Add(job);
@@ -262,15 +307,19 @@ namespace SWorki.Tests
                 new JobApplication { Job_ID = job.Job_ID, Student_ID = _otherStudentId, Status = "Pending" });
             await _db.SaveChangesAsync();
 
-            var (controller, _, _) = CreateController(StuUserId);
-            await controller.DeleteAccountConfirmed();
+            var (studentController, _, _) = CreateStudentController(StuUserId);
+            await studentController.DeleteAccountConfirmed();
 
-            var remainingApps = await _db.JobApplications
-                .Where(a => a.Job_ID == job.Job_ID)
-                .ToListAsync();
+            var employerController = CreateEmployerController(EmpUserId);
+            var indexResult = Assert.IsType<ViewResult>(await employerController.Index());
+            var summaries = Assert.IsAssignableFrom<IReadOnlyList<EmployerJobSummaryItem>>(indexResult.Model);
+            var jobSummary = Assert.Single(summaries, s => s.JobId == job.Job_ID);
+            Assert.Equal(1, jobSummary.ApplicantCount);
 
-            Assert.Single(remainingApps);
-            Assert.Equal(_otherStudentId, remainingApps[0].Student_ID);
+            var applicantsResult = Assert.IsType<ViewResult>(await employerController.Applicants(job.Job_ID));
+            var applicantsVm = Assert.IsType<EmployerApplicantsViewModel>(applicantsResult.Model);
+            var applicant = Assert.Single(applicantsVm.Applicants);
+            Assert.Equal("Synthetic synthetic-stu-other", applicant.StudentName);
         }
     }
 }

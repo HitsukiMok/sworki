@@ -419,6 +419,9 @@ namespace SWorki.Web.Controllers
             return RedirectToAction(nameof(Schedule));
         }
 
+        private const string AccountDeletionWarning =
+            "Deleting your account permanently removes your profile, schedule and all your job applications. Employers you applied to will no longer see your applications. This cannot be undone.";
+
         // NFR-05 (RA 10173) & NFR-02: confirmed student account and data deletion
         [HttpGet]
         public async Task<IActionResult> DeleteAccount()
@@ -429,6 +432,7 @@ namespace SWorki.Web.Controllers
                 return Challenge();
             }
 
+            ViewData["DeletionWarning"] = AccountDeletionWarning;
             return View();
         }
 
@@ -442,69 +446,77 @@ namespace SWorki.Web.Controllers
                 return Challenge();
             }
 
-            await using var transaction = await _db.Database.BeginTransactionAsync();
+            ViewData["DeletionWarning"] = AccountDeletionWarning;
 
-            var profile = await _db.StudentProfiles
-                .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.UserId == user.Id);
+            var strategy = _db.Database.CreateExecutionStrategy();
+            IdentityResult? deleteResult = null;
 
-            if (profile != null)
+            await strategy.ExecuteAsync(async () =>
             {
-                var trackedProfile = _db.ChangeTracker.Entries<StudentProfile>()
-                    .FirstOrDefault(e => e.Entity.StudentId == profile.StudentId);
-                if (trackedProfile != null)
+                await using var transaction = await _db.Database.BeginTransactionAsync();
+
+                // Clear tracked entries so ExecuteDeleteAsync does not conflict with tracked entities.
+                _db.ChangeTracker.Clear();
+
+                var profile = await _db.StudentProfiles
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.UserId == user.Id);
+
+                if (profile != null)
                 {
-                    trackedProfile.State = EntityState.Detached;
-                }
-
-                foreach (var appEntry in _db.ChangeTracker.Entries<JobApplication>()
-                    .Where(e => e.Entity.Student_ID == profile.StudentId)
-                    .ToList())
-                {
-                    appEntry.State = EntityState.Detached;
-                }
-
-                var applicationIds = await _db.JobApplications
-                    .Where(a => a.Student_ID == profile.StudentId)
-                    .Select(a => a.Application_ID)
-                    .ToListAsync();
-
-                if (applicationIds.Count > 0)
-                {
-                    await _db.ApplicationShifts
-                        .Where(s => applicationIds.Contains(s.Application_ID))
-                        .ExecuteDeleteAsync();
-
-                    await _db.JobApplications
+                    var applicationIds = await _db.JobApplications
                         .Where(a => a.Student_ID == profile.StudentId)
+                        .Select(a => a.Application_ID)
+                        .ToListAsync();
+
+                    if (applicationIds.Count > 0)
+                    {
+                        await _db.ApplicationShifts
+                            .Where(s => applicationIds.Contains(s.Application_ID))
+                            .ExecuteDeleteAsync();
+
+                        await _db.JobApplications
+                            .Where(a => a.Student_ID == profile.StudentId)
+                            .ExecuteDeleteAsync();
+                    }
+
+                    await _db.StudentSkills
+                        .Where(s => s.Student_ID == profile.StudentId)
+                        .ExecuteDeleteAsync();
+
+                    await _db.ClassBlocks
+                        .Where(c => c.Student_ID == profile.StudentId)
+                        .ExecuteDeleteAsync();
+
+                    await _db.StudentProfiles
+                        .Where(p => p.StudentId == profile.StudentId)
                         .ExecuteDeleteAsync();
                 }
 
-                await _db.StudentSkills
-                    .Where(s => s.Student_ID == profile.StudentId)
-                    .ExecuteDeleteAsync();
+                // Delete the Identity user inside the same transaction before committing.
+                var trackedUser = await _userManager.FindByIdAsync(user.Id);
+                if (trackedUser != null)
+                {
+                    deleteResult = await _userManager.DeleteAsync(trackedUser);
+                    if (!deleteResult.Succeeded)
+                    {
+                        await transaction.RollbackAsync();
+                        return;
+                    }
+                }
 
-                await _db.ClassBlocks
-                    .Where(c => c.Student_ID == profile.StudentId)
-                    .ExecuteDeleteAsync();
+                await transaction.CommitAsync();
+            });
 
-                await _db.StudentProfiles
-                    .Where(p => p.StudentId == profile.StudentId)
-                    .ExecuteDeleteAsync();
-            }
-
-            await transaction.CommitAsync();
-
-            await _signInManager.SignOutAsync();
-
-            var deleteResult = await _userManager.DeleteAsync(user);
-            if (!deleteResult.Succeeded)
+            if (deleteResult != null && !deleteResult.Succeeded)
             {
                 ModelState.AddModelError(string.Empty, "Unable to delete your account. Please try again.");
                 return View("DeleteAccount");
             }
 
-            TempData["StatusMessage"] = "Your account and associated data have been permanently deleted.";
+            // Sign out only after the deletion transaction is committed.
+            await _signInManager.SignOutAsync();
+
             return RedirectToAction("Login", "Account");
         }
 
