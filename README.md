@@ -125,3 +125,14 @@ For each environment, under **Deployment branches and tags** choose **Selected b
 - `src/SWorki.Web`: the ASP.NET Core MVC app (Razor views, custom CSS, Identity, EF Core)
 - `tests/SWorki.Tests`: the xUnit tests
 - `docs/`: the FSD and the workplan
+
+## Styling
+
+The app uses custom CSS from the SideQuest design. There is no Bootstrap (dropped by the PM on 2026-12-14), so don't add Bootstrap classes or another CSS framework.
+
+- Every view uses `Views/Shared/_SqLayout.cshtml` (set in `_ViewStart.cshtml`).
+- A page sets `ViewData["SqPage"] = "<name>"`, which loads `wwwroot/sq/css/<name>.css`. Give a new page its own file there, or reuse an existing one.
+- Pages with a nav render `<partial name="_SqStudentNav" />` or `<partial name="_SqEmployerNav" />` and set `ViewData["SqNav"]` to the current item (see the comment at the top of each partial).
+- Phone and tablet rules go in `wwwroot/sq/css/responsive.css`, scoped with `[data-sq-page="<name>"]`. Every page must work at 360 px without `overflow-x: hidden` or `overflow: clip` (NFR-03).
+- Server errors: `_SqModelErrors` shows model-level errors, `_SqJobErrors` shows every error on the job forms.
+- Images and icons from the design live in `wwwroot/sq/assets`.
