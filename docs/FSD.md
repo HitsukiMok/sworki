@@ -304,7 +304,7 @@ These describe how well the app must work, not what it does. Keep each one measu
 | Item | Choice |
 | :---- | :---- |
 | Platform | Responsive web app (desktop and mobile browsers) |
-| Front end | ASP.NET Core MVC Razor views, Bootstrap 5 and vanilla JavaScript; FullCalendar (free edition) for the weekly schedule grid |
+| Front end | ASP.NET Core MVC Razor views, custom CSS and vanilla JavaScript; FullCalendar (free edition) for the weekly schedule grid |
 | Back end | C\# ASP.NET Core MVC on .NET 10, Entity Framework Core, ASP.NET Core Identity; xUnit for unit tests |
 | Database | Azure SQL Database free offer (serverless, auto-pauses when idle); SQL Server LocalDB during development |
 | Hosting | Azure App Service, F1 Free plan, on an Azure for Students subscription; two apps on the same plan, each with its own free Azure SQL database: a preview app that GitHub Actions deploys on every merge to dev, and a production app deployed on every merge to main (move to the B1 plan if F1 is too slow) |
@@ -346,7 +346,7 @@ The group can finish the MVP before December because the stack is the one the gr
 | Type | Description | How the group will handle it |
 | :---- | :---- | :---- |
 | Constraint | About 3.5 weeks remain before the December deadline. | Build only the six Must features (FR-01 to FR-06) first; FR-07 to FR-10 start only after the Must features pass testing. A short check-in every Monday compares progress with the sprint plan. |
-| Assumption | Students and employers have a phone or laptop with internet access and a modern browser. | Mobile-first Bootstrap layout, with every screen tested at 360 pixels wide. |
+| Assumption | Students and employers have a phone or laptop with internet access and a modern browser. | Responsive custom CSS layout, with every screen tested at 360 pixels wide. |
 | Risk | Free-tier limits: the Azure SQL free offer pauses when idle, and the F1 App Service plan has limited daily CPU time. | Open the app a few minutes before the demo to wake the database; move to the B1 plan using Azure for Students credit if F1 is too slow. |
 | Risk | Back-end work rests on one member (Sangil). | Lardizabal is the backup back-end owner and pairs with Sangil on authentication and the database in Sprint 1\. |
 | Risk | A bug in matching shows students jobs that conflict with class, which defeats the purpose of the app. | The matcher is a separate, tested class. The FR-05 test cases run in GitHub Actions on every merge, and a failing test blocks deployment. |

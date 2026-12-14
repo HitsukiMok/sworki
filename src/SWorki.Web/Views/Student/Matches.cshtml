@@ -1,40 +1,52 @@
 @model IReadOnlyList<SWorki.Web.Models.ViewModels.MatchedJobItem>
 @{
+    Layout = "_SqLayout";
     ViewData["Title"] = "Matched Jobs";
+    ViewData["SqPage"] = "matches";
+    ViewData["SqNav"] = "matches";
 }
+<partial name="_SqStudentNav" />
+<main class="page">
+  <div class="page-head">
+    <h1>Matched Jobs</h1>
+  </div>
 
-<h1>Matched Jobs</h1>
+  @* FR-06-AC1, FR-05-AC10: refusal from the Apply recheck *@
+  @if (TempData["ApplyError"] is string applyError)
+  {
+      <p class="sq-alert" role="alert">@applyError</p>
+  }
 
-@* FR-06-AC1, FR-05-AC10: refusal from the Apply recheck; styled views come in FE-S2-01 *@
-@if (TempData["ApplyError"] is string applyError)
-{
-    <div class="alert alert-danger" role="alert">@applyError</div>
-}
-
-@if (Model.Count == 0)
-{
-    <p>No matching jobs found right now.</p>
-}
-else
-{
-    <ul>
-        @foreach (var job in Model)
-        {
-            <li>
-                <strong>@job.Title</strong> — Score: @job.Score — @job.Reason
+  <section class="card">
+    @if (Model.Count == 0)
+    {
+        <p class="empty">No matching jobs found right now.</p>
+    }
+    else
+    {
+        <ul class="jobs">
+          @foreach (var job in Model)
+          {
+              <li class="job">
+                <div class="job-main">
+                  <strong class="job-title">@job.Title</strong>
+                  <span class="job-meta"><span class="pill">Score: @job.Score</span> @job.Reason</span>
+                </div>
                 <form asp-action="Apply" method="post">
-                    <input type="hidden" name="jobId" value="@job.JobId" />
-                    @if (job.ScheduleType == "Flexible")
-                    {
-                        @* FR-06-AC2: pick at least Min_Shifts of the shifts that fit *@
-                        @foreach (var shiftId in job.FittingShiftIds)
-                        {
-                            <label><input type="checkbox" name="shiftIds" value="@shiftId" /> Shift @shiftId</label>
-                        }
-                    }
-                    <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+                  <input type="hidden" name="jobId" value="@job.JobId" />
+                  @if (job.ScheduleType == "Flexible")
+                  {
+                      @* FR-06-AC2: pick at least Min_Shifts of the shifts that fit *@
+                      @foreach (var shiftId in job.FittingShiftIds)
+                      {
+                          <label class="shift"><input type="checkbox" name="shiftIds" value="@shiftId" /> Shift @shiftId</label>
+                      }
+                  }
+                  <button type="submit" class="btn btn-primary">Apply</button>
                 </form>
-            </li>
-        }
-    </ul>
-}
+              </li>
+          }
+        </ul>
+    }
+  </section>
+</main>

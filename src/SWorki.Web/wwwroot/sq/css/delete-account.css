@@ -1,0 +1,11 @@
+/* SWorki: Delete Account (BE-S2-03). Reuses the settings page (tokens, nav, card, .sq-alert, .danger__btn). */
+@import url(settings.css);
+
+.page-title.danger-title { color: var(--red); }
+.card.danger { min-height: 0; padding: 32px 43px; }
+.card.danger .sq-alert { margin-bottom: 20px; }
+.delete-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.danger__btn--solid { background: var(--red); color: #fff; }
+.danger__btn--solid:hover { background: #9c2230; }
+.danger__btn--cancel { border-color: var(--line); color: var(--ink); }
+.danger__btn--cancel:hover { background: var(--wash); }
