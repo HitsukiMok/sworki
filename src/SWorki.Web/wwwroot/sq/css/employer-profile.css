@@ -67,7 +67,7 @@
 
 /* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
 :root {
-  --ink: #1c1c1e;
+  --ink: #101a40;
   --subtle: #665f55;
   --muted: #71695e;
   --quiet-dark: #c4bbaf;
@@ -85,7 +85,7 @@
   --green-wash: #e5f2e9;
   --red: #b82936;
   --blue: #465bce;
-  --black: #050000;
+  --black: #101a40;
 
   --space-8: 8px;
   --space-16: 16px;
@@ -119,13 +119,12 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     body {
       font-family: "Inter", var(--font-sans);
       background: var(--canvas);
-      color: #000;
+      color: #101a40;
       min-height: 100vh;
-      overflow-x: hidden;
     }
 
     /* ---------- Employer nav (2:6025) ---------- */
-    .enav { background: #000; height: 80px; }
+    .enav { background: #101a40; height: 80px; }
     .enav__inner {
       position: relative;
       max-width: 1440px;
@@ -203,7 +202,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       border-radius: 14px;
       font-size: 15px;
       line-height: 18px;
-      color: #000;
+      color: #101a40;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -213,7 +212,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     .settings { width: min(932px, calc(100% - 32px)); margin: 0 auto; }
     .head { padding-left: 1px; margin-top: 13px; }
     .head__title { font-weight: 700; font-size: 40px; line-height: 48px; }
-    .head__sub { margin-top: 9px; font-size: 20px; line-height: 24px; color: #000; }
+    .head__sub { margin-top: 9px; font-size: 20px; line-height: 24px; color: #101a40; }
 
     /* ---------- Employer profile card (2:5997) ---------- */
     .card {
@@ -224,7 +223,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       border: 0.5px solid #4d4a4a;
       border-radius: 30px;
     }
-    .card__title { font-weight: 600; font-size: 24px; line-height: 29px; color: #000; }
+    .card__title { font-weight: 600; font-size: 24px; line-height: 29px; color: #101a40; }
     .form { margin-left: 15px; }
     .row { display: flex; flex-wrap: wrap; column-gap: 22px; margin-top: 16px; }
     .field { position: relative; width: 400px; max-width: 100%; }
@@ -235,7 +234,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       font-weight: 500;
       font-size: 20px;
       line-height: 24px;
-      color: #050000;
+      color: #101a40;
     }
     .input, .textarea {
       display: block;
@@ -247,7 +246,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       border-radius: 10px;
       outline: none;
       font-size: 16px;
-      color: #000;
+      color: #101a40;
     }
     .input:focus, .textarea:focus { box-shadow: 0 0 0 2px rgba(245, 197, 49, 0.35); }
     .input--wide { width: 822px; max-width: 100%; }
@@ -321,14 +320,13 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       font-weight: 700;
       font-size: 20px;
       line-height: 24px;
-      color: #000;
+      color: #101a40;
       white-space: nowrap;
     }
 
     
     
   
-html { overflow-x: hidden; }
 /* SWorki addition: server-side error messages (no design for these) */
 .sq-alert { margin: 0 0 16px; padding: 10px 14px; border: 1px solid #b82936; border-radius: 8px; background: #fff6f6; color: #b82936; font-size: 15px; line-height: 20px; }
 .sq-alert:empty { display: none; }

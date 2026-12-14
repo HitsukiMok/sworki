@@ -67,7 +67,7 @@
 
 /* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
 :root {
-  --ink: #1c1c1e;
+  --ink: #101a40;
   --subtle: #665f55;
   --muted: #71695e;
   --quiet-dark: #c4bbaf;
@@ -85,7 +85,7 @@
   --green-wash: #e5f2e9;
   --red: #b82936;
   --blue: #465bce;
-  --black: #050000;
+  --black: #101a40;
 
   --space-8: 8px;
   --space-16: 16px;
@@ -119,13 +119,12 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     body {
       font-family: "Inter", var(--font-sans);
       background: var(--canvas);
-      color: #000;
+      color: #101a40;
       min-height: 100vh;
-      overflow-x: hidden;
     }
 
     /* ---------- Employer nav (2:6025) — shared with applicants.html ---------- */
-    .enav { background: #000; height: 80px; }
+    .enav { background: #101a40; height: 80px; }
     .enav__inner {
       position: relative;
       max-width: 1440px;
@@ -205,7 +204,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       border-radius: 14px;
       font-size: 15px;
       line-height: 18px;
-      color: #000;
+      color: #101a40;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -240,7 +239,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       font-weight: 500;
       font-size: 18px;
       line-height: 22px;
-      color: #000;
+      color: #101a40;
       white-space: nowrap;
     }
     .post-btn img { width: 24px; height: 24px; margin: 0 9px 0 0; flex: none; }
@@ -256,7 +255,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       height: 89px;
       padding: 15px 0 0 27px;
       background: #fff;
-      border: 0.5px solid #000;
+      border: 0.5px solid #101a40;
       border-radius: 12px;
     }
     .stat__num { font-weight: 700; font-size: 35px; line-height: 39px; }
@@ -270,7 +269,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       align-items: flex-start;
       min-height: 89px;
       background: #fff;
-      border: 0.5px solid #000;
+      border: 0.5px solid #101a40;
       border-radius: 12px;
     }
     .row__main { flex: 1 1 auto; min-width: 0; padding: 21.5px 0 0 28.5px; }
@@ -279,7 +278,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       font-weight: 600;
       font-size: 15px;
       line-height: 18px;
-      color: #000;
+      color: #101a40;
       white-space: pre;
     }
     .row__title:hover { text-decoration: underline; }
@@ -324,7 +323,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       margin: 25.5px 45.5px 0 0;
     }
     .row--b .row__right { margin: 26.5px 42.5px 0 0; }
-    .counts { position: relative; display: block; width: 184px; height: 40px; color: #000; }
+    .counts { position: relative; display: block; width: 184px; height: 40px; color: #101a40; }
     .count {
       position: absolute;
       top: 0;
@@ -348,13 +347,13 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       height: 28px;
       margin-right: 8px;
       padding-bottom: 1px;
-      border: 1px solid #000;
+      border: 1px solid #101a40;
       border-radius: 5px;
       background: rgba(217, 217, 217, 0);
       font-weight: 500;
       font-size: 12px;
       line-height: 15px;
-      color: #000;
+      color: #101a40;
     }
     .act:hover { background: rgba(217, 217, 217, 0.35); }
     .act--del {
@@ -388,13 +387,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     .empty__icon .case { left: 26px; top: 27px; width: 47px; height: 46px; }
     .empty__title { margin-top: 16px; font-weight: 600; font-size: 20px; line-height: 24px; color: #4d4a4a; }
     .empty__sub { width: min(610px, calc(100% - 32px)); margin-top: 9px; font-size: 20px; line-height: 24px; color: #4d4a4a; }
-
-    /* ---------- Responsive fallback (mobile ref 2:9035) ---------- */
-    
-    
-    
-  
-html { overflow-x: hidden; }
 /* SWorki: phone layout (NFR-03, 360 px). The design is desktop-only; desktop is unchanged. */
 @media (max-width: 600px) {
   .head__title { font-size: 32px; line-height: 40px; }

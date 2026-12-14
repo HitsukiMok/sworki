@@ -51,7 +51,7 @@
 
 /* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
 :root {
-  --ink: #1c1c1e;
+  --ink: #101a40;
   --subtle: #665f55;
   --muted: #71695e;
   --quiet-dark: #c4bbaf;
@@ -69,7 +69,7 @@
   --green-wash: #e5f2e9;
   --red: #b82936;
   --blue: #465bce;
-  --black: #050000;
+  --black: #101a40;
 
   --space-8: 8px;
   --space-16: 16px;
@@ -177,7 +177,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       font-size: 24px;
       line-height: 1.24;
       letter-spacing: -0.48px;
-      color: #000; /* as in Figma (2:4489) */
+      color: #101a40; /* as in Figma (2:4489) */
     }
     .role {
       display: block;
@@ -213,7 +213,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       font-size: 32px;
       line-height: 1;
       letter-spacing: -0.64px;
-      color: #000;
+      color: #101a40;
       text-align: center;
       transition: background-color .15s ease, filter .15s ease;
     }
@@ -242,7 +242,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       letter-spacing: -0.48px;
       color: var(--gold);
     }
-    .field__label--confirm { color: #000; } /* Figma 2:4537 (student) */
+    .field__label--confirm { color: #101a40; } /* Figma 2:4537 (student) */
     .auth[data-role="employer"] .field__label--confirm,
     .auth[data-role="admin"] .field__label--confirm { color: var(--gold); } /* Figma 2:5423 */
     .field__input {
@@ -333,7 +333,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 
     
   
-html { overflow-x: hidden; }
 /* SWorki addition: server-side error messages (no design for these) */
 .sq-alert { margin: 0 0 16px; padding: 10px 14px; border: 1px solid #b82936; border-radius: 8px; background: #fff6f6; color: #b82936; font-size: 15px; line-height: 20px; }
 .sq-alert:empty { display: none; }

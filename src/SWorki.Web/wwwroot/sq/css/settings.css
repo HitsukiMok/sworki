@@ -67,7 +67,7 @@
 
 /* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
 :root {
-  --ink: #1c1c1e;
+  --ink: #101a40;
   --subtle: #665f55;
   --muted: #71695e;
   --quiet-dark: #c4bbaf;
@@ -85,7 +85,7 @@
   --green-wash: #e5f2e9;
   --red: #b82936;
   --blue: #465bce;
-  --black: #050000;
+  --black: #101a40;
 
   --space-8: 8px;
   --space-16: 16px;
@@ -118,13 +118,13 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-nav: "Plus Jakarta Sans", var(--font-sans);
   }
-  body { font-family: var(--font-sans); background: var(--canvas); color: var(--ink); overflow-x: hidden; }
+  body { font-family: var(--font-sans); background: var(--canvas); color: var(--ink); }
   p { margin: 0; }
 
   /* ---------- Top nav (shared with dashboard.html) ---------- */
   .topnav {
     height: 80px;
-    background: #000 url(../assets/app/nav-bg.svg) 0 0 / 100% 100% no-repeat;
+    background: #101a40 url(../assets/app/nav-bg.svg) 0 0 / 100% 100% no-repeat;
     position: relative;
     z-index: 2;
   }
@@ -167,7 +167,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .banner {
     display: flex; align-items: center; flex-wrap: wrap; min-height: 47px; padding: 0 16px 0 27.6px;
     background: rgba(244,210,106,.75); border: 1px solid rgba(77,74,74,.75); border-radius: 14px;
-    font: 400 15px/18px "Inter", sans-serif; color: #000;
+    font: 400 15px/18px "Inter", sans-serif; color: #101a40;
   }
   .banner .resend { font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
   .banner .resend:hover, .banner .resend:focus-visible { text-decoration: underline; }
@@ -175,21 +175,21 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .banner .sent[hidden] { display: none; }
 
   .col { width: 932px; max-width: 100%; margin: 0 auto; position: relative; left: -1px; }
-  .page-title { margin: 11px 0 0; font: 700 40px/48px "Inter", sans-serif; color: #000; }
-  .page-sub { margin: 9px 0 0; font: 400 20px/24px "Inter", sans-serif; color: #000; }
+  .page-title { margin: 11px 0 0; font: 700 40px/48px "Inter", sans-serif; color: #101a40; }
+  .page-sub { margin: 9px 0 0; font: 400 20px/24px "Inter", sans-serif; color: #101a40; }
 
   /* ---------- Profile card ---------- */
   .card {
     margin-top: 30px; min-height: 710px; padding: 40px 65px 27px 43px;
     background: #fff; border: 1px solid rgba(77,74,74,.5); border-radius: 5px;
   }
-  .card h2 { margin: 0 0 0 -3px; font: 600 24px/29px "Inter", sans-serif; color: #000; }
-  .label { display: block; font: 500 20px/24px "Inter", sans-serif; color: #000; }
+  .card h2 { margin: 0 0 0 -3px; font: 600 24px/29px "Inter", sans-serif; color: #101a40; }
+  .label { display: block; font: 500 20px/24px "Inter", sans-serif; color: #101a40; }
   .label .opt { font-weight: 300; }
   .field {
     display: block; width: 100%; height: 41px; padding: 0 18px;
     background: #fffcf4; border: 1px solid #f5c531; border-radius: 10px; outline: none;
-    font: 500 20px/24px "Inter", sans-serif; color: #000;
+    font: 500 20px/24px "Inter", sans-serif; color: #101a40;
     transition: border-color .15s ease, box-shadow .15s ease;
   }
   .field::placeholder { color: #a9a9a9; opacity: 1; }
@@ -208,22 +208,22 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 
   .label.skills { margin: 36px 0 0 -4px; }
   .skills-field { margin-top: 11px; height: auto; min-height: 41px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 18px; cursor: text; }
-  .skills-field input { flex: 1 1 120px; min-width: 0; height: 27px; padding: 0; border: 0; outline: none; background: transparent; font: inherit; color: #000; }
+  .skills-field input { flex: 1 1 120px; min-width: 0; height: 27px; padding: 0; border: 0; outline: none; background: transparent; font: inherit; color: #101a40; }
   .skill {
     display: inline-flex; align-items: center; gap: 4px; height: 27px; padding: 0 6px 0 12px;
-    background: #f5c531; border-radius: 8px; font: 400 15px/18px "Inter", sans-serif; color: #000; white-space: nowrap;
+    background: #f5c531; border-radius: 8px; font: 400 15px/18px "Inter", sans-serif; color: #101a40; white-space: nowrap;
   }
-  .skill button { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; color: #050000; }
+  .skill button { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; color: #101a40; }
   .skill button:hover { background: rgba(0,0,0,.12); }
 
   .suggest { display: flex; flex-wrap: wrap; gap: 7px 7.33px; margin-top: 7px; }
   .add-skill {
     width: 66px; height: 25px; padding: 0 0 0 12px; text-align: left;
-    background: #f5c531; border-radius: 8px; font: 400 15px/18px "Inter", sans-serif; color: #000;
+    background: #f5c531; border-radius: 8px; font: 400 15px/18px "Inter", sans-serif; color: #101a40;
     transition: background-color .15s ease;
   }
   .add-skill:hover { background: #e9b820; }
-  .help { margin: 39px 0 0 2px; font: 300 14px/17px "Inter", sans-serif; color: rgba(0,0,0,.5); }
+  .help { margin: 39px 0 0 2px; font: 300 14px/17px "Inter", sans-serif; color: rgba(16, 26, 64,.5); }
 
   .label.bio { margin-top: 16px; }
   textarea.field { margin-top: 8px; width: calc(100% - 4px); height: 103px; padding: 12px 20px; resize: vertical; font-weight: 300; }
@@ -232,7 +232,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .save {
     width: 160px; height: 42px; padding: 0 0 0 21px; text-align: left;
     background: #f5c531; border: 1px solid #f7e3a5; border-radius: 12px;
-    font: 700 20px/24px "Inter", sans-serif; color: #050000;
+    font: 700 20px/24px "Inter", sans-serif; color: #101a40;
     transition: background-color .15s ease;
   }
   .save:hover { background: #e9b820; }
@@ -241,12 +241,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 
   :focus-visible { outline: 2px solid #d0a024; outline-offset: 2px; }
   .field:focus-visible, .skills-field input:focus-visible { outline: none; }
-
-  /* ---------- Responsive fallback ---------- */
-  
-  
-
-html { overflow-x: hidden; }
 /* SWorki addition: server-side error messages (no design for these) */
 .sq-alert { margin: 0 0 16px; padding: 10px 14px; border: 1px solid #b82936; border-radius: 8px; background: #fff6f6; color: #b82936; font-size: 15px; line-height: 20px; }
 .sq-alert:empty { display: none; }

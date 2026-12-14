@@ -67,7 +67,7 @@
 
 /* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
 :root {
-  --ink: #1c1c1e;
+  --ink: #101a40;
   --subtle: #665f55;
   --muted: #71695e;
   --quiet-dark: #c4bbaf;
@@ -85,7 +85,7 @@
   --green-wash: #e5f2e9;
   --red: #b82936;
   --blue: #465bce;
-  --black: #050000;
+  --black: #101a40;
 
   --space-8: 8px;
   --space-16: 16px;
@@ -124,7 +124,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   /* ---------- Top nav ---------- */
   .topnav {
     height: 80px;
-    background: #000 url(../assets/app/nav-bg.svg) 0 0 / 100% 100% no-repeat;
+    background: #101a40 url(../assets/app/nav-bg.svg) 0 0 / 100% 100% no-repeat;
     position: relative;
     z-index: 2;
   }
@@ -339,12 +339,5 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .legend span { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--subtle); }
   .legend i { width: 12px; height: 12px; border-radius: 3px; background: var(--ink); }
   .legend i.free { background: var(--free); border: 1px solid var(--free-edge); }
-
-  /* ---------- Responsive fallback ---------- */
-  
-  
-  
-
-html { overflow-x: hidden; }
 /* SWorki addition: unticked checklist items (the design only shows a complete profile) */
 .checklist .tick.off { background: var(--line); }
