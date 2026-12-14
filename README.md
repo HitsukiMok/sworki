@@ -39,6 +39,7 @@ Steps (run from the repository root):
    dotnet test SWorki.slnx
    ```
    The database tests create and drop their own throwaway LocalDB databases (`SWorkiTests_<guid>`). Set `SWORKI_TEST_CONNECTION` to point them at another SQL Server.
+   The FSD §4.1 FR-05 cases are named after their IDs: T-01 to T-10 are unit tests in `tests/SWorki.Tests/BeS201MatchingTests.cs`, and T-11 is an integration test through the Apply recheck in `tests/SWorki.Tests/BeS202ApplicationTests.cs`. Run only them with `dotnet test SWorki.slnx --filter "FullyQualifiedName~.T0|FullyQualifiedName~.T1"`.
 
 ## Branches
 

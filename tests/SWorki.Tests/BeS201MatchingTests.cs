@@ -272,6 +272,8 @@ namespace SWorki.Tests
             Assert.Single(matches);
             Assert.Equal(1, matches[0].FittingShiftsCount);
             Assert.Equal(2, matches[0].TotalShiftsCount);
+            // FSD T-07: shown with shift fit 0.5
+            Assert.Equal(0.5, (double)matches[0].FittingShiftsCount / matches[0].TotalShiftsCount);
             Assert.Equal(88, matches[0].Score);
         }
 
