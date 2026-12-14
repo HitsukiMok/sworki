@@ -1,52 +1,67 @@
 @model EmployerProfileViewModel
 @{
-    ViewData["Title"] = "Employer profile";
+    // FR-02: employer profile. SideQuest design "employer-profile".
+    // Left out because the backend has no field for them: the email-verification banner,
+    // "About the business" and the permit upload.
+    Layout = "_SqLayout";
+    ViewData["Title"] = "Account settings";
+    ViewData["SqPage"] = "employer-profile";
+    ViewData["SqNav"] = "profile";
+    string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
+    var otherErrors = new[] { Err("BusinessType"), Err("ContactNumber"), Err("BusinessAddress") }.Where(e => e is not null).ToList();
 }
-
-<section class="sworki-shell">
-    <div class="mb-3">
-        <h1 class="sworki-title mb-1">Account Settings</h1>
-        <p class="sworki-subtitle mb-0">Set up your company profile before posting your first shift.</p>
+<partial name="_SqEmployerNav" />
+<main class="frame">
+    <div class="settings">
+      <div class="head">
+        <h1 class="head__title">Account settings</h1>
+        <p class="head__sub">Set up your company profile before posting your first shift.</p>
+      </div>
+      <section class="card" aria-labelledby="profile-title">
+        <h2 class="card__title" id="profile-title">Employer profile</h2>
+        <form class="form" id="profile-form" asp-action="Profile" method="post" novalidate>
+          <partial name="_SqModelErrors" />
+          @if (otherErrors.Count > 0)
+          {
+              <p class="sq-alert" role="alert">@string.Join(" ", otherErrors)</p>
+          }
+          <div class="row">
+            <div class="field field--company@(Err("CompanyName") is null ? "" : " is-invalid")">
+              <label class="label" for="CompanyName">Company name</label>
+              <input class="input" asp-for="CompanyName" type="text" autocomplete="organization" required aria-describedby="company-error">
+              <p class="error" id="company-error" hidden="@(Err("CompanyName") is null)">@(Err("CompanyName") ?? "Please enter your company name.")</p>
+            </div>
+            <div class="field field--type">
+              <label class="label" for="BusinessType">Business type</label>
+              <input class="input" asp-for="BusinessType" type="text">
+            </div>
+          </div>
+          <input class="input input--wide input--contact" asp-for="ContactNumber" type="tel" autocomplete="tel" aria-label="Contact number" placeholder="Contact number">
+          <input class="input input--wide input--address" asp-for="BusinessAddress" type="text" autocomplete="street-address" aria-label="Business address" placeholder="Business address">
+          <button class="cta" type="submit">Continue to post a shift</button>
+        </form>
+      </section>
     </div>
-
-    <div class="sworki-card">
-        <div class="sworki-card-banner"></div>
-        <div class="sworki-card-body">
-            <h2 class="h6 fw-bold mb-3">Employer profile</h2>
-
-            <form asp-action="Profile" method="post" novalidate>
-                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
-
-                <div class="mb-3">
-                    <label asp-for="CompanyName" class="form-label fw-medium"></label>
-                    <input asp-for="CompanyName" class="form-control sworki-input" />
-                    <span asp-validation-for="CompanyName" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="BusinessType" class="form-label fw-medium"></label>
-                    <input asp-for="BusinessType" class="form-control sworki-input" />
-                    <span asp-validation-for="BusinessType" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="ContactNumber" class="form-label fw-medium"></label>
-                    <input asp-for="ContactNumber" class="form-control sworki-input" type="tel" />
-                    <span asp-validation-for="ContactNumber" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="BusinessAddress" class="form-label fw-medium"></label>
-                    <input asp-for="BusinessAddress" class="form-control sworki-input" />
-                    <span asp-validation-for="BusinessAddress" class="text-danger small"></span>
-                </div>
-
-                <button type="submit" class="btn sworki-btn-primary sworki-btn w-100">Save profile</button>
-            </form>
-        </div>
-    </div>
-</section>
+</main>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+<script>
+  (function () {
+    var form = document.getElementById('profile-form');
+    var company = document.getElementById('CompanyName');
+    var field = company.closest('.field');
+    var error = document.getElementById('company-error');
+    function check() {
+      var ok = company.value.trim() !== '';
+      field.classList.toggle('is-invalid', !ok);
+      company.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      error.hidden = ok;
+      return ok;
+    }
+    company.addEventListener('input', function () { if (!error.hidden) check(); });
+    form.addEventListener('submit', function (e) {
+      if (!check()) { e.preventDefault(); company.focus(); }
+    });
+  })();
+</script>
 }

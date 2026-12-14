@@ -5,17 +5,17 @@
 }
 
 a {
-  color: #181818;
+  color: #101a40;
 }
 
 .btn-primary {
-  color: #181818;
+  color: #101a40;
   background-color: #f4c418;
   border-color: #dfb007;
 }
 
 .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
-  color: #181818;
+  color: #101a40;
   background-color: #f4c418;
   border-color: #dfb007;
 }

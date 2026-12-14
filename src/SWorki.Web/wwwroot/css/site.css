@@ -15,7 +15,7 @@ html {
 body.sworki-body {
   margin-bottom: 0;
   background-color: #ffffff;
-  color: #181818;
+  color: #101a40;
 }
 
 .sworki-footer {
@@ -41,7 +41,7 @@ body.sworki-body {
 
 .sworki-card-banner {
   height: 22px;
-  background-color: #181818;
+  background-color: #101a40;
   border-bottom: 3px solid #f4c418;
 }
 
@@ -53,7 +53,7 @@ body.sworki-body {
   font-size: clamp(1.25rem, 4.8vw, 1.75rem);
   font-weight: 700;
   line-height: 1.2;
-  color: #181818;
+  color: #101a40;
   overflow-wrap: anywhere;
 }
 
@@ -71,11 +71,11 @@ body.sworki-body {
   border: 1px solid #cfc8bc;
   border-radius: 10px;
   padding: 0.58rem 0.75rem;
-  color: #181818;
+  color: #101a40;
 }
 
 .sworki-input:focus {
-  border-color: #181818;
+  border-color: #101a40;
   box-shadow: 0 0 0 0.2rem rgba(244, 196, 24, 0.35);
 }
 
@@ -90,14 +90,14 @@ body.sworki-body {
 .sworki-btn-primary {
   background-color: #f4c418;
   border: 1px solid #dfb007;
-  color: #181818;
+  color: #101a40;
 }
 
 .sworki-btn-primary:hover,
 .sworki-btn-primary:focus {
   background-color: #e2b308;
   border-color: #c99e04;
-  color: #181818;
+  color: #101a40;
 }
 
 .role-grid {
@@ -112,7 +112,7 @@ body.sworki-body {
   border-radius: 10px;
   padding: 0.55rem 0.65rem 0.55rem 2.1rem;
   margin: 0;
-  color: #181818;
+  color: #101a40;
   min-width: 0;
 }
 
@@ -129,7 +129,7 @@ body.sworki-body {
 .skill-pill .btn {
   background-color: #ffffff;
   border-color: #cfc8bc;
-  color: #181818;
+  color: #101a40;
   max-width: 100%;
   white-space: normal;
   text-align: left;
@@ -138,7 +138,7 @@ body.sworki-body {
 
 .skill-pill .btn-check:checked + .btn {
   background-color: #f4c418;
-  border-color: #181818;
-  color: #181818;
+  border-color: #101a40;
+  color: #101a40;
   font-weight: 600;
 }
