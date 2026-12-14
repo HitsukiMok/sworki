@@ -1,38 +1,51 @@
 @model IReadOnlyList<SWorki.Web.Models.ViewModels.StudentApplicationItem>
 @{
+    Layout = "_SqLayout";
     ViewData["Title"] = "My Applications";
+    ViewData["SqPage"] = "applications";
+    ViewData["SqNav"] = "applications";
 }
+@* FR-06-AC6: student tracker *@
+<partial name="_SqStudentNav" />
+<main class="page">
+  <div class="page-head">
+    <h1>My Applications</h1>
+  </div>
 
-@* FR-06-AC6: student tracker; styled view comes in FE-S2-02 *@
-<h1>My Applications</h1>
+  @if (TempData["ApplySuccess"] is string applySuccess)
+  {
+      <p class="sq-alert ok" role="status">@applySuccess</p>
+  }
+  @if (TempData["ApplicationError"] is string applicationError)
+  {
+      <p class="sq-alert" role="alert">@applicationError</p>
+  }
 
-@if (TempData["ApplySuccess"] is string applySuccess)
-{
-    <div class="alert alert-success" role="status">@applySuccess</div>
-}
-@if (TempData["ApplicationError"] is string applicationError)
-{
-    <div class="alert alert-danger" role="alert">@applicationError</div>
-}
-
-@if (Model.Count == 0)
-{
-    <p>You have not applied to any job yet.</p>
-}
-else
-{
-    <ul>
-        @foreach (var app in Model)
-        {
-            <li>
-                <strong>@app.JobTitle</strong> (@app.CompanyName) — @app.Status — updated @app.UpdatedAt.ToString("yyyy-MM-dd HH:mm") UTC
+  <section class="card">
+    @if (Model.Count == 0)
+    {
+        <p class="empty">You have not applied to any job yet.</p>
+    }
+    else
+    {
+        <ul class="jobs">
+          @foreach (var app in Model)
+          {
+              <li class="job">
+                <div class="job-main">
+                  <strong class="job-title">@app.JobTitle</strong>
+                  <span class="job-meta">@app.CompanyName · updated @app.UpdatedAt.ToString("yyyy-MM-dd HH:mm") UTC</span>
+                </div>
+                <span class="pill">@app.Status</span>
                 @if (app.Status == "Pending")
                 {
-                    <form asp-action="Withdraw" asp-route-id="@app.ApplicationId" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
+                    <form asp-action="Withdraw" asp-route-id="@app.ApplicationId" method="post">
+                      <button type="submit" class="btn btn-danger">Withdraw</button>
                     </form>
                 }
-            </li>
-        }
-    </ul>
-}
+              </li>
+          }
+        </ul>
+    }
+  </section>
+</main>

@@ -1,6 +1,11 @@
 @model SWorki.Web.Models.ViewModels.EmployerApplicantsViewModel
 @{
+    // FR-06-AC6, NFR-05: applicant list for one job, in the SideQuest employer look.
+    // The nav has no live Applicants item, so My Listings (where this page is opened from) stays active.
+    Layout = "_SqLayout";
     ViewData["Title"] = "Applicants";
+    ViewData["SqPage"] = "applicants";
+    ViewData["SqNav"] = "listings";
     // FR-06-AC3: the buttons offered for each status
     var actions = new Dictionary<string, string[]>
     {
@@ -8,42 +13,61 @@
         ["Shortlisted"] = new[] { "Hired", "Declined" }
     };
 }
+<partial name="_SqEmployerNav" />
+<main class="frame">
+    <div class="wrap">
+      <div class="col">
+        <div class="head">
+          <div class="head__text">
+            <h1 class="head__title">Applicants for @Model.JobTitle</h1>
+            <p class="head__sub">@Model.Applicants.Count @(Model.Applicants.Count == 1 ? "applicant" : "applicants")</p>
+          </div>
+          <a class="ap-back" asp-controller="Employer" asp-action="Index">Back to My Listings</a>
+        </div>
 
-@* FR-06-AC6, NFR-05: applicant list; styled view comes in FE-S2-02 *@
-<h1>Applicants for @Model.JobTitle</h1>
-
-@if (TempData["ApplicationError"] is string applicationError)
-{
-    <div class="alert alert-danger" role="alert">@applicationError</div>
-}
-
-@if (Model.Applicants.Count == 0)
-{
-    <p>No one has applied yet.</p>
-}
-else
-{
-    <ul>
-        @foreach (var a in Model.Applicants)
+        @if (TempData["ApplicationError"] is string applicationError)
         {
-            <li>
-                <strong>@a.StudentName</strong> — @a.College, year @a.YearLevel — Skills: @string.Join(", ", a.Skills)
-                @if (a.ChosenShifts.Count > 0)
-                {
-                    <span>— Shifts: @string.Join(", ", a.ChosenShifts)</span>
-                }
-                — <strong>@a.Status</strong>
-                @if (actions.TryGetValue(a.Status, out var next))
-                {
-                    @foreach (var status in next)
-                    {
-                        <form asp-action="UpdateApplicationStatus" asp-route-id="@a.ApplicationId" method="post" class="d-inline">
-                            <input type="hidden" name="status" value="@status" />
-                            <button type="submit" class="btn btn-sm btn-outline-primary">@status</button>
-                        </form>
-                    }
-                }
-            </li>
+            <div class="ap-error" role="alert">@applicationError</div>
         }
-    </ul>
-}
+
+        @if (Model.Applicants.Count == 0)
+        {
+            <p class="ap-empty">No one has applied yet.</p>
+        }
+        else
+        {
+            <ul class="ap-list" aria-label="Applicants">
+                @foreach (var a in Model.Applicants)
+                {
+                    <li class="ap">
+                      <div class="ap__main">
+                        <div class="ap__top">
+                          <h2 class="ap__name">@a.StudentName</h2>
+                          <span class="ap__status ap__status--@a.Status.ToLowerInvariant()">@a.Status</span>
+                        </div>
+                        <p class="ap__meta">@a.College, year @a.YearLevel</p>
+                        <p class="ap__meta">Skills: @string.Join(", ", a.Skills)</p>
+                        @if (a.ChosenShifts.Count > 0)
+                        {
+                            <p class="ap__meta">Shifts: @string.Join(", ", a.ChosenShifts)</p>
+                        }
+                      </div>
+                      @if (actions.TryGetValue(a.Status, out var next))
+                      {
+                          <div class="ap__acts">
+                            @foreach (var status in next)
+                            {
+                                <form asp-action="UpdateApplicationStatus" asp-route-id="@a.ApplicationId" method="post">
+                                    <input type="hidden" name="status" value="@status" />
+                                    <button type="submit" class="act@(status == "Declined" ? " act--decline" : "")" aria-label="@status @a.StudentName">@status</button>
+                                </form>
+                            }
+                          </div>
+                      }
+                    </li>
+                }
+            </ul>
+        }
+      </div>
+    </div>
+</main>

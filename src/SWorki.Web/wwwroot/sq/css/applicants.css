@@ -1,0 +1,79 @@
+/* Employer "Applicants" page (FR-06-AC6). Reuses the My Listings design (nav, frame, head, cards,
+   .act buttons) from employer.css and adds only the applicant card. */
+@import url("employer.css");
+
+.head__title { overflow-wrap: anywhere; }
+
+.ap-back {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 45px;
+  margin-top: 66px;
+  padding: 0 16px;
+  border: 1px solid #101a40;
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 20px;
+}
+.ap-back:hover { background: var(--wash); }
+
+.ap-error {
+  margin-top: 23px;
+  padding: 14px 20px;
+  background: #fbe9eb;
+  border: 0.7px solid var(--red);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--red);
+}
+
+.ap-empty {
+  margin-top: 23px;
+  padding: 60px 24px;
+  background: #fff;
+  border: 0.5px solid #4d4a4a;
+  border-radius: 24px;
+  text-align: center;
+  font-size: 20px;
+  line-height: 24px;
+  color: #4d4a4a;
+}
+
+.ap-list { list-style: none; margin: 23px 0 0; padding: 0; display: flex; flex-direction: column; gap: 23px; }
+.ap {
+  display: flex;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 20px 28px;
+  background: #fff;
+  border: 0.5px solid #101a40;
+  border-radius: 12px;
+}
+.ap__main { flex: 1 1 auto; min-width: 0; }
+.ap__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; }
+.ap__name { margin: 0; font-weight: 600; font-size: 15px; line-height: 18px; overflow-wrap: anywhere; }
+.ap__status {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 10px 1px;
+  border: 1px solid #a9a9a9;
+  border-radius: 12px;
+  background: #e4e4e4;
+  font-size: 12px;
+  line-height: 15px;
+  color: #4d4a4a;
+}
+.ap__status--pending { background: var(--free); border-color: var(--free-edge); color: #6b4f00; }
+.ap__status--shortlisted { background: #e3e7fa; border-color: var(--blue); color: #2f3f99; }
+.ap__status--hired { background: #b1ccb1; border-color: #508049; color: #1f5d1e; }
+.ap__meta { margin-top: 6px; font-size: 15px; line-height: 18px; color: #71695e; overflow-wrap: anywhere; }
+
+.ap__acts { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.ap__acts form { margin: 0; }
+.ap .act { width: auto; margin: 0; padding: 0 12px 1px; }
+.ap .act--decline { border-color: #e11d48; color: #e11d48; }

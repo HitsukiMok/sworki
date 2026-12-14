@@ -756,3 +756,42 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
 [data-sq-page="index"] .employers .pill-btn--post { background: var(--gold); color: #0c1533; }
 [data-sq-page="index"] .employers .pill-btn--post img { filter: invert(1); }
 [data-sq-page="index"] .employers .applicant { box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+
+/* ===================== Simple pages (AccessDenied, Privacy, Error: simple.css) ===================== */
+@media (max-width: 600px) {
+  [data-sq-page="simple"] .simple { padding: 24px 0 40px; }
+  [data-sq-page="simple"] .simple__logo img { width: 48px; height: 48px; }
+  [data-sq-page="simple"] .simple__card { margin-top: 20px; padding: 24px 20px; border-radius: 16px; font-size: 17px; }
+  [data-sq-page="simple"] .simple__card h1 { font-size: 34px; letter-spacing: -0.68px; overflow-wrap: anywhere; }
+  [data-sq-page="simple"] .simple__card h2 { font-size: 21px; }
+  [data-sq-page="simple"] .simple__card h3 { font-size: 19px; }
+  [data-sq-page="simple"] .simple__back { display: block; text-align: center; font-size: 19px; }
+}
+@media (max-width: 600px) {
+  [data-sq-page="simple"] .simple__back--alt { margin-left: 0; }
+}
+
+/* ===================== Employer: Applicants ===================== */
+/* Applicant cards stack (details over buttons) and tap targets grow on phones (NFR-03) */
+@media (max-width: 600px) {
+  [data-sq-page="applicants"] .ap-back { margin-top: 0; }
+  [data-sq-page="applicants"] .ap { flex-direction: column; align-items: stretch; padding: 16px; }
+  [data-sq-page="applicants"] .ap .act { min-height: 36px; }
+  [data-sq-page="applicants"] .ap-empty { padding: 40px 16px; font-size: 17px; }
+}
+
+/* Student Matched Jobs, My Applications (dashboard-based) and Delete Account (settings-based) */
+@media (max-width: 1247px) {
+  [data-sq-page="matches"] .page, [data-sq-page="applications"] .page { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 980px) {
+  [data-sq-page="delete-account"] .col { width: auto; left: 0; padding: 0 16px; }
+}
+@media (max-width: 600px) {
+  [data-sq-page="matches"] .page-head h1, [data-sq-page="applications"] .page-head h1 { font-size: 28px; line-height: 34px; }
+  [data-sq-page="matches"] .job, [data-sq-page="applications"] .job { padding: 16px; }
+  [data-sq-page="delete-account"] .page-title { font-size: 32px; line-height: 40px; }
+  [data-sq-page="delete-account"] .page-sub { font-size: 16px; }
+  [data-sq-page="delete-account"] .card.danger { padding: 24px 16px; }
+  [data-sq-page="delete-account"] .danger__btn { height: auto; min-height: 40px; white-space: normal; }
+}

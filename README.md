@@ -122,6 +122,6 @@ For each environment, under **Deployment branches and tags** choose **Selected b
 
 ## Layout
 
-- `src/SWorki.Web`: the ASP.NET Core MVC app (Razor views, Bootstrap 5, Identity, EF Core)
+- `src/SWorki.Web`: the ASP.NET Core MVC app (Razor views, custom CSS, Identity, EF Core)
 - `tests/SWorki.Tests`: the xUnit tests
 - `docs/`: the FSD and the workplan
