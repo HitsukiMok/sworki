@@ -107,6 +107,22 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task FR01_Login_EmptySubmit_ShowsFieldErrors()
+    {
+        // BE-S1-02's field errors (Required) must show on the login view, not reload it silently.
+        var res = await PostFormAsync(NewClient(), "/Account/Login", new Dictionary<string, string>
+        {
+            ["Email"] = "",
+            ["Password"] = "",
+        });
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var html = await res.Content.ReadAsStringAsync();
+        Assert.Contains("The Email field is required.", html);
+        Assert.Contains("The Password field is required.", html);
+    }
+
+    [Fact]
     public async Task FR02_AC1_RegisterForm_OffersOnlyStudentAndEmployerRoles()
     {
         var html = await NewClient().GetStringAsync("/Account/Register");

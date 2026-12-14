@@ -29,7 +29,7 @@
             <div class="field field--company@(Err("CompanyName") is null ? "" : " is-invalid")">
               <label class="label" for="CompanyName">Company name</label>
               <input class="input" asp-for="CompanyName" type="text" autocomplete="organization" required aria-describedby="company-error">
-              <p class="error" id="company-error" hidden="@(Err("CompanyName") is null)">Please enter your company name.</p>
+              <p class="error" id="company-error" hidden="@(Err("CompanyName") is null)">@(Err("CompanyName") ?? "Please enter your company name.")</p>
             </div>
             <div class="field field--type">
               <label class="label" for="BusinessType">Business type</label>

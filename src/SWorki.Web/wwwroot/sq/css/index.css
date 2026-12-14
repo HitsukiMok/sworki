@@ -139,16 +139,17 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     p, h1, h2, h3 { margin: 0; font-weight: inherit; font-size: inherit; }
     body { background: var(--canvas); color: #101a40; }
 
-    .site { position: relative; overflow: hidden; min-width: 0; }
+    .site { position: relative; min-width: 0; }
     .wrap { position: relative; width: 1440px; margin: 0 auto; }
 
     /* ---------- Page-level decoration (blurred glows + dark diagonal) ---------- */
     .deco {
-      position: absolute; top: 0; bottom: 0; left: 50%;
-      width: 1440px; margin-left: -720px;
+      position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+      overflow: hidden;
       pointer-events: none;
     }
-    .deco img { position: absolute; max-width: none; }
+    /* image positions are on the 1440px design frame, centred inside the clipped layer */
+    .deco img { position: absolute; max-width: none; margin-left: calc(50% - 720px); }
     .deco__glow-top { left: -238px; top: -900px; }          /* Ellipse 3 */
     .deco__night    { left: -2px;   top: 1026.66px; }       /* Rectangle 21 */
     .deco__glow-mid { left: 261px;  top: 1175px; }          /* Group 58 */
@@ -436,7 +437,7 @@ html { scroll-behavior: smooth; }
 }
 /* System font in the nav and hero only; the sections below keep the design's own fonts */
 .site .header, .site .header *:not(.brand__name), .site .hero, .site .hero * { font-family: var(--li-font); }
-.site { overflow: clip; } /* clip (not hidden) so the header can stick */
+/* NFR-03: only the decoration layer is clipped; real content is never hidden past the screen edge. */
 
 /* Nav (Peridona layout): white bar, 1160px content column, small uppercase links */
 .header {

@@ -18,11 +18,11 @@
         <div class="ico"><img src="~/sq/assets/app/nav-schedule.svg" width="35" height="32" alt=""></div>
         <span>My Schedule</span>
       </a>
-      <a class="nav-item" href="#" aria-disabled="true" title="Coming soon">
+      <a class="nav-item@(current == "matches" ? " active" : "")" asp-controller="Student" asp-action="Matches" aria-current="@Cur("matches")">
         <div class="ico"><img src="~/sq/assets/app/nav-jobboard.svg" width="35" height="35" alt=""></div>
         <span>Job Board</span>
       </a>
-      <a class="nav-item" href="#" aria-disabled="true" title="Coming soon">
+      <a class="nav-item@(current == "applications" ? " active" : "")" asp-controller="Student" asp-action="Applications" aria-current="@Cur("applications")">
         <div class="ico"><img src="~/sq/assets/app/nav-applications.svg" width="35" height="35" alt=""></div>
         <span>Applications</span>
       </a>
