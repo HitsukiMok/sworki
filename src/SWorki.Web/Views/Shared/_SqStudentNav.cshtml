@@ -1,7 +1,6 @@
 @{
     // Student nav from the SideQuest design. ViewData["SqNav"]: "dashboard" or "settings".
-    // Schedule (FE-S1-02), Job Board (FE-S2-01), Applications (FE-S2-02), Messages and
-    // Verification have no pages yet, so they stay inert.
+    // Schedule (FE-S1-02), Messages and Verification have no pages yet, so they stay inert.
     var current = ViewData["SqNav"] as string;
     string? Cur(string key) => current == key ? "page" : null;
 }
