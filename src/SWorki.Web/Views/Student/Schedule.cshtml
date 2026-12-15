@@ -143,6 +143,8 @@
             <h1 class="sworki-title mb-1">My class schedule</h1>
             <p class="sworki-subtitle mb-0">We turn your timetable into free time blocks and only match you with shifts that fit inside them.</p>
         </div>
+        <!-- TODO(question): verify /Student/MatchedJobs route once FE-S2-01 is implemented -->
+        <!-- TODO(question): verify /Student/MatchedJobs route once FE-S2-01 is implemented -->
         <a href="/Student/MatchedJobs" class="btn sworki-btn-primary sworki-btn">
             Matched Jobs
         </a>
@@ -314,7 +316,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                 <div class="min-w-0">
                     <h2 class="h6 fw-bold mb-1">Free blocks</h2>
-                    <p class="small text-muted mb-0">Generated from your classes. Fine-tune them if your real availability differs.</p>
+                    <p class="small text-muted mb-0">Generated from your classes (using default 08:00�18:00 window until preferences are saved). Fine-tune them if your real availability differs.</p>
                 </div>
                 <button type="button" id="toggle-adjust-pref-btn" class="btn btn-sm btn-outline-dark">+ Adjust</button>
             </div>
@@ -398,7 +400,7 @@
 </section>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+    <script src="~/lib/fullcalendar/index.global.min.js"></script>
     <script>
         (function () {
             const eventsData = @Html.Raw(calendarEventsJson);

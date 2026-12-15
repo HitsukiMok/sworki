@@ -144,25 +144,6 @@ body.sworki-body {
 }
 
 /* FE-S1-02: Schedule & Free Blocks responsiveness */
-.schedule-shell { width: 100%; max-width: 1160px; margin: 0 auto; padding-block: clamp(0.5rem, 2vw, 1.25rem); min-width: 0; }
-.schedule-top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
-.schedule-alert { overflow-wrap: anywhere; }
-.schedule-main-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
-@media (min-width: 992px) { .schedule-main-grid { grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); align-items: start; } }
-.schedule-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.schedule-time-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 0.5rem; }
-.schedule-setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 0.45rem; }
-.schedule-legend-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
-.schedule-calendar-box { background-color: #ffffff; border: 1px solid #dfd8cc; border-radius: 12px; padding: 0.5rem; min-width: 0; max-width: 100%; }
-.schedule-calendar-box .fc { font-size: clamp(0.75rem, 2vw, 0.85rem); max-width: 100%; }
-.schedule-calendar-box .fc-event-title, .schedule-calendar-box .fc-list-event-title { white-space: normal; overflow-wrap: anywhere; }
-.schedule-class-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.45rem; background-color: #faf7f2; border: 1px solid #e6dfd3; border-radius: 8px; padding: 0.5rem 0.65rem; overflow-wrap: anywhere; }
-.schedule-free-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.65rem; }
-.schedule-free-day-box { background-color: #faf7f2; border: 1px solid #dfd8cc; border-radius: 10px; padding: 0.6rem; min-width: 0; }
-.schedule-pill-class { background-color: #181818; color: #ffffff; border: 1px solid #f4c418; white-space: normal; text-align: left; }
-.schedule-pill-free { background-color: #dff3e4; color: #164a24; border: 1px solid #7bc48d; white-space: normal; text-align: left; overflow-wrap: anywhere; }
-
-/* FE-S1-02: Schedule & Free Blocks responsiveness */
 .schedule-shell {
   width: 100%;
   max-width: 1040px;

@@ -14,7 +14,7 @@ using SWorki.Web.Models;
 
 namespace SWorki.Tests;
 
-// FE-S1-02: Student schedule & work preferences view, FullCalendar setup, overlap message, free time, and 360px readiness.
+// FE-S1-02: Student schedule & work preferences view, FullCalendar setup, overlap message, free time, and responsive viewport meta.
 public sealed class FeS102ScheduleViewTests : IAsyncLifetime
 {
     private const string SyntheticAdminPassword = "Synthetic-Test-Pw-1!";
@@ -184,7 +184,7 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task S1_NFR03_NewStudentEntersSixClassWeekOn360pxViewport()
+    public async Task NFR03_SixClassWeekPostsClassesAndRendersViewportMetaTag()
     {
         var stopwatch = Stopwatch.StartNew();
         var client = await RegisterAndCompleteStudentProfileAsync("synthetic.fe102.six@iskolarngbayan.pup.edu.ph");
