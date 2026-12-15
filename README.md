@@ -39,6 +39,7 @@ Steps (run from the repository root):
    dotnet test SWorki.slnx
    ```
    The database tests create and drop their own throwaway LocalDB databases (`SWorkiTests_<guid>`). Set `SWORKI_TEST_CONNECTION` to point them at another SQL Server.
+   The FSD §4.1 FR-05 cases are named after their IDs: T-01 to T-10 are unit tests in `tests/SWorki.Tests/BeS201MatchingTests.cs`, and T-11 is an integration test through the Apply recheck in `tests/SWorki.Tests/BeS202ApplicationTests.cs`. Run only them with `dotnet test SWorki.slnx --filter "FullyQualifiedName~.T0|FullyQualifiedName~.T1"`.
 
 ## Branches
 
@@ -121,6 +122,17 @@ For each environment, under **Deployment branches and tags** choose **Selected b
 
 ## Layout
 
-- `src/SWorki.Web`: the ASP.NET Core MVC app (Razor views, Bootstrap 5, Identity, EF Core)
+- `src/SWorki.Web`: the ASP.NET Core MVC app (Razor views, custom CSS, Identity, EF Core)
 - `tests/SWorki.Tests`: the xUnit tests
 - `docs/`: the FSD and the workplan
+
+## Styling
+
+The app uses custom CSS from the SideQuest design. There is no Bootstrap (dropped by the PM on 2026-12-14), so don't add Bootstrap classes or another CSS framework.
+
+- Every view uses `Views/Shared/_SqLayout.cshtml` (set in `_ViewStart.cshtml`).
+- A page sets `ViewData["SqPage"] = "<name>"`, which loads `wwwroot/sq/css/<name>.css`. Give a new page its own file there, or reuse an existing one.
+- Pages with a nav render `<partial name="_SqStudentNav" />` or `<partial name="_SqEmployerNav" />` and set `ViewData["SqNav"]` to the current item (see the comment at the top of each partial).
+- Phone and tablet rules go in `wwwroot/sq/css/responsive.css`, scoped with `[data-sq-page="<name>"]`. Every page must work at 360 px without `overflow-x: hidden` or `overflow: clip` (NFR-03).
+- Server errors: `_SqModelErrors` shows model-level errors, `_SqJobErrors` shows every error on the job forms.
+- Images and icons from the design live in `wwwroot/sq/assets`.

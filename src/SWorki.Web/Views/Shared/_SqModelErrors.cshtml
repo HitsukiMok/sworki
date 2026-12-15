@@ -1,0 +1,8 @@
+@* Model-level (non-field) errors from the server, e.g. BE-S1-04's job validation or "Invalid email or password." *@
+@{
+    var errors = ViewData.ModelState.TryGetValue(string.Empty, out var entry) ? entry.Errors : null;
+}
+@if (errors is { Count: > 0 })
+{
+    <p class="sq-alert" role="alert">@string.Join(" ", errors.Select(e => e.ErrorMessage))</p>
+}

@@ -1,38 +1,40 @@
 @model LoginViewModel
 @{
+    // FR-01: log in. SideQuest design "login".
+    Layout = "_SqLayout";
     ViewData["Title"] = "Log in";
+    ViewData["SqPage"] = "login";
 }
+<main class="auth">
+    <img class="auth__shape" src="~/sq/assets/login-wave.svg" alt="" aria-hidden="true">
+    <div class="auth__body">
+      <h1 class="auth__title">Welcome back</h1>
+      <p class="auth__sub">New to SWorki? <a asp-action="Register">Create an account</a></p>
 
-<section class="sworki-shell">
-    <div class="sworki-card">
-        <div class="sworki-card-banner"></div>
-        <div class="sworki-card-body">
-            <h1 class="sworki-title text-center mb-1">Welcome back</h1>
-            <p class="sworki-subtitle text-center mb-4">
-                New to SWorki? <a asp-action="Register" class="fw-semibold text-dark text-decoration-none">Create an account</a>
-            </p>
+      <nav class="toggle" aria-label="Account">
+        <a asp-action="Register">Sign up</a>
+        <a asp-action="Login" aria-current="page">Log In</a>
+      </nav>
 
-            <form asp-action="Login" method="post" novalidate>
-                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
-
-                <div class="mb-3">
-                    <label asp-for="Email" class="form-label fw-medium">Email Address</label>
-                    <input asp-for="Email" class="form-control sworki-input" placeholder="you@school.edu.ph" autocomplete="username" />
-                    <span asp-validation-for="Email" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Password" class="form-label fw-medium"></label>
-                    <input asp-for="Password" class="form-control sworki-input" autocomplete="current-password" />
-                    <span asp-validation-for="Password" class="text-danger small"></span>
-                </div>
-
-                <button type="submit" class="btn sworki-btn-primary sworki-btn w-100">Log in</button>
-            </form>
-        </div>
+      <form id="login-form" asp-action="Login" method="post" novalidate>
+        <partial name="_SqModelErrors" />
+        @* BE-S1-02 field errors (Required, EmailAddress), so an empty submit is never silent. *@
+        @foreach (var key in new[] { "Email", "Password" })
+        {
+            if (ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0)
+            {
+                <p class="sq-alert" role="alert">@e.Errors[0].ErrorMessage</p>
+            }
+        }
+        <label class="field">
+          <span class="field__label">Email Address</span>
+          <input class="field__input" type="email" asp-for="Email" autocomplete="email">
+        </label>
+        <label class="field">
+          <span class="field__label">Password</span>
+          <input class="field__input" type="password" asp-for="Password" autocomplete="current-password">
+        </label>
+        <button class="submit sworki-btn-primary" type="submit">Log in</button>
+      </form>
     </div>
-</section>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}
+</main>

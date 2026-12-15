@@ -1,68 +1,136 @@
 @model StudentProfileViewModel
+@inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> UserManager
 @{
-    ViewData["Title"] = "Student profile";
+    // FR-02: student profile. SideQuest design "settings" (Account settings → Student profile).
+    // Left out because the backend has no field for them: the email-verification banner and "Short bio".
+    // Skills: the design's free-text chips pick from the seeded skill tags (SkillIds).
+    Layout = "_SqLayout";
+    ViewData["Title"] = "Account settings";
+    ViewData["SqPage"] = "settings";
+    ViewData["SqNav"] = "settings";
+    var user = await UserManager.GetUserAsync(User);
+    var years = new[] { "1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year" };
+    string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
+    var fieldErrors = new[] { Err("StudentIdNumber"), Err("YearLevel"), Err("College"), Err("SkillIds") }.Where(e => e is not null).ToList();
 }
-
-<section class="sworki-shell">
-    <div class="mb-3">
-        <h1 class="sworki-title mb-1">Account Settings</h1>
-        <p class="sworki-subtitle mb-0">Complete your student profile to set up your class schedule.</p>
-    </div>
-
-    <div class="sworki-card">
-        <div class="sworki-card-banner"></div>
-        <div class="sworki-card-body">
-            <h2 class="h6 fw-bold mb-3">Student profile</h2>
-
-            <form asp-action="Profile" method="post" novalidate>
-                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
-
-                <div class="mb-3">
-                    <label asp-for="StudentIdNumber" class="form-label fw-medium"></label>
-                    <input asp-for="StudentIdNumber" class="form-control sworki-input" />
-                    <span asp-validation-for="StudentIdNumber" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="YearLevel" class="form-label fw-medium"></label>
-                    <input asp-for="YearLevel" class="form-control sworki-input" />
-                    <span asp-validation-for="YearLevel" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="College" class="form-label fw-medium"></label>
-                    <input asp-for="College" class="form-control sworki-input" />
-                    <span asp-validation-for="College" class="text-danger small"></span>
-                </div>
-
-                <fieldset class="mb-4">
-                    <legend class="form-label fw-medium fs-6 mb-2">Skills</legend>
-                    @if (Model.AvailableSkills.Count == 0)
-                    {
-                        <p class="sworki-subtitle small mb-1">No skill tags are available yet.</p>
-                    }
-                    <div class="skill-pill-group">
-                        @foreach (var skill in Model.AvailableSkills)
-                        {
-                            var isChecked = Model.SkillIds.Contains(skill.Skill_ID);
-                            <div class="skill-pill">
-                                <input class="btn-check" type="checkbox" name="SkillIds" value="@skill.Skill_ID"
-                                       id="skill-@skill.Skill_ID" checked="@isChecked" autocomplete="off" />
-                                <label class="btn btn-sm rounded-pill" for="skill-@skill.Skill_ID">
-                                    @skill.Name
-                                </label>
-                            </div>
-                        }
-                    </div>
-                    <span asp-validation-for="SkillIds" class="text-danger small d-block mt-1"></span>
-                </fieldset>
-
-                <button type="submit" class="btn sworki-btn-primary sworki-btn w-100">Save profile</button>
-            </form>
+<partial name="_SqStudentNav" />
+<main class="page">
+  <div class="col">
+    <h1 class="page-title">Account settings</h1>
+    <p class="page-sub">@user?.Full_Name · @user?.Email · Student</p>
+    <form class="card" id="profile-form" asp-action="Profile" method="post" novalidate>
+      <h2>Student profile</h2>
+      <partial name="_SqModelErrors" />
+      @if (fieldErrors.Count > 0)
+      {
+          <p class="sq-alert" role="alert">@string.Join(" ", fieldErrors)</p>
+      }
+      <div class="row">
+        <div>
+          <label class="label id" for="StudentIdNumber">Student ID number</label>
+          <input class="field" asp-for="StudentIdNumber" type="text" inputmode="numeric" placeholder="2024-12345" autocomplete="off">
         </div>
-    </div>
-</section>
+        <div>
+          <label class="label year" for="YearLevel">Year Level</label>
+          <select class="field" asp-for="YearLevel">
+            <option value="">Select </option>
+            @if (!string.IsNullOrEmpty(Model.YearLevel) && !years.Contains(Model.YearLevel))
+            {
+                <option selected>@Model.YearLevel</option>
+            }
+            @foreach (var y in years)
+            {
+                <option selected="@(Model.YearLevel == y)">@y</option>
+            }
+          </select>
+        </div>
+      </div>
+      <label class="label college" for="College">College / department &amp; program</label>
+      <input class="field college-input" asp-for="College" type="text" placeholder="College of Engineering - BS Computer Engineering" autocomplete="off">
+
+      <label class="label skills" for="skill-input">Skills</label>
+      <div class="field skills-field" id="skills-field">
+        @foreach (var s in Model.AvailableSkills.Where(s => Model.SkillIds.Contains(s.Skill_ID)))
+        {
+            <span class="skill" data-skill="@s.Name" data-id="@s.Skill_ID"><span>@s.Name</span><button type="button" aria-label="Remove @s.Name">×</button><input type="hidden" name="SkillIds" value="@s.Skill_ID"></span>
+        }
+        <input id="skill-input" type="text" autocomplete="off" list="skill-options" aria-describedby="skills-help">
+      </div>
+      <datalist id="skill-options">
+        @foreach (var s in Model.AvailableSkills)
+        {
+            <option value="@s.Name"></option>
+        }
+      </datalist>
+      <div class="suggest" aria-label="Add skill">
+        @foreach (var s in Model.AvailableSkills)
+        {
+            <button class="add-skill" type="button" data-skill="@s.Name" data-id="@s.Skill_ID" hidden="@Model.SkillIds.Contains(s.Skill_ID)">+ @s.Name</button>
+        }
+      </div>
+      <p class="help" id="skills-help">Jobs are ranked by how many of their required skills you have.</p>
+
+      <div class="save-row">
+        <button class="save" type="submit">Save profile</button>
+        <span class="saved" role="status" hidden>Profile saved.</span>
+      </div>
+    </form>
+    @* BE-S2-03 (from dev): link to the delete-account confirmation page. *@
+    <section class="card danger">
+      <h2>Delete account</h2>
+      <p class="danger__text">Permanently delete your account, schedule, and applications.</p>
+      <a class="danger__btn" asp-action="DeleteAccount">Delete account</a>
+    </section>
+  </div>
+</main>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+<script>
+  (function () {
+    // Skills: chips for the seeded skill tags. Each chip carries a hidden SkillIds input.
+    var field = document.getElementById('skills-field');
+    var input = document.getElementById('skill-input');
+    var suggest = document.querySelectorAll('.add-skill');
+    function button(id) { return document.querySelector('.add-skill[data-id="' + id + '"]'); }
+    function add(id, name) {
+      if (field.querySelector('.skill[data-id="' + id + '"]')) return;
+      var chip = document.createElement('span');
+      chip.className = 'skill';
+      chip.dataset.skill = name;
+      chip.dataset.id = id;
+      var label = document.createElement('span');
+      label.textContent = name;
+      var rm = document.createElement('button');
+      rm.type = 'button';
+      rm.textContent = '×';
+      rm.setAttribute('aria-label', 'Remove ' + name);
+      var hidden = document.createElement('input');
+      hidden.type = 'hidden'; hidden.name = 'SkillIds'; hidden.value = id;
+      chip.appendChild(label); chip.appendChild(rm); chip.appendChild(hidden);
+      field.insertBefore(chip, input);
+      var b = button(id); if (b) b.hidden = true;
+    }
+    function addTyped() {
+      var name = input.value.trim().toLowerCase();
+      var match = Array.prototype.find.call(suggest, function (b) { return b.dataset.skill.toLowerCase() === name; });
+      if (match) add(match.dataset.id, match.dataset.skill);
+      input.value = '';
+      input.focus();
+    }
+    suggest.forEach(function (b) { b.addEventListener('click', function () { add(b.dataset.id, b.dataset.skill); }); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); addTyped(); }
+      else if (e.key === 'Backspace' && !input.value) {
+        var chips = field.querySelectorAll('.skill');
+        if (chips.length) { var last = chips[chips.length - 1]; var b = button(last.dataset.id); if (b) b.hidden = false; last.remove(); }
+      }
+    });
+    input.addEventListener('change', addTyped);
+    field.addEventListener('click', function (e) {
+      var rm = e.target.closest('.skill button');
+      if (rm) { var chip = rm.parentNode; var b = button(chip.dataset.id); if (b) b.hidden = false; chip.remove(); input.focus(); return; }
+      if (e.target === field) input.focus();
+    });
+  })();
+</script>
 }

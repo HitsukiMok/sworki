@@ -1,0 +1,213 @@
+@model SWorki.Web.Controllers.JobPostingInputModel
+@inject SWorki.Web.Data.ApplicationDbContext Db
+@using Microsoft.EntityFrameworkCore
+@{
+    // FR-04 post a job (FE-S1-03). SideQuest design "post-shift".
+    // FR-04: shift rows (day + start/end) that can be added and removed, Fixed/Flexible and
+    // Min_Shifts, the same as Edit listing. Days are Monday to Saturday (BE-S1-04 rejects Sunday).
+    Layout = "_SqLayout";
+    ViewData["Title"] = "Post a shift";
+    ViewData["SqPage"] = "post-shift";
+    ViewData["SqNav"] = "post";
+    var skills = await Db.SkillTags.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+    var chosen = skills.Where(s => Model.SkillTagIds.Contains(s.Skill_ID)).ToList();
+    var days = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    var isFlexible = string.Equals(Model.ScheduleType, "Flexible", StringComparison.OrdinalIgnoreCase);
+    // A new form carries one blank shift (00:00 to 00:00): show its times empty.
+    string Hm(SWorki.Web.Controllers.JobShiftInputModel sh, TimeSpan t) => sh.StartTime == TimeSpan.Zero && sh.EndTime == TimeSpan.Zero ? "" : t.ToString(@"hh\:mm");
+    var isRemote = string.Equals(Model.WorkMode, "Remote", StringComparison.OrdinalIgnoreCase);
+    var titleErr = ViewData.ModelState.TryGetValue("Title", out var te) && te.Errors.Count > 0;
+}
+<partial name="_SqEmployerNav" />
+<main class="frame">
+    <div class="wrap">
+      <h1 class="title">Post a flexible shift</h1>
+      <p class="sub">Short, predictable shifts get matched with more students whose classes leave that time free.</p>
+
+      <form class="card" id="shift-form" asp-action="Create" method="post" novalidate>
+        <partial name="_SqJobErrors" />
+        <input type="hidden" name="WorkMode" value="@(isRemote ? "Remote" : "On-site")" id="work-mode">
+
+        <div class="f-title@(titleErr ? " is-invalid" : "")">
+          <label class="label" for="job-title">Job Title <span class="err" id="job-title-err" role="alert" hidden="@(!titleErr)">Job title is required.</span></label>
+          <input class="input" id="job-title" name="Title" type="text" value="@Model.Title" placeholder="Evening Barista (Micro-shift)" aria-describedby="job-title-err">
+        </div>
+
+        <div class="f-shifts">
+          <p class="label">Shifts</p>
+          <div class="shifts" id="shifts">
+            @for (var i = 0; i < Model.Shifts.Count; i++)
+            {
+                var sh = Model.Shifts[i];
+                <div class="shift">
+                  <select class="input" aria-label="Day" data-field="DayOfWeek" name="Shifts[@i].DayOfWeek">
+                    <option value=""></option>
+                    @foreach (var d in days)
+                    {
+                        <option selected="@string.Equals(d, sh.DayOfWeek, StringComparison.OrdinalIgnoreCase)">@d</option>
+                    }
+                  </select>
+                  <input class="input" type="time" aria-label="Start time" data-field="StartTime" name="Shifts[@i].StartTime" value="@Hm(sh, sh.StartTime)">
+                  <input class="input" type="time" aria-label="End time" data-field="EndTime" name="Shifts[@i].EndTime" value="@Hm(sh, sh.EndTime)">
+                  <button class="shift__remove" type="button" aria-label="Remove shift">×</button>
+                </div>
+            }
+          </div>
+          <button class="add-shift" type="button" id="add-shift">+ Add shift</button>
+        </div>
+
+        <div class="f-sched">
+          <p class="label" id="sched-label">Schedule type</p>
+          <div class="sched" role="radiogroup" aria-labelledby="sched-label">
+            <label class="sched__opt"><input type="radio" name="ScheduleType" value="Fixed" checked="@(!isFlexible)"><span><b>Fixed</b> The student works every shift</span></label>
+            <label class="sched__opt"><input type="radio" name="ScheduleType" value="Flexible" checked="@isFlexible"><span><b>Flexible</b> The student picks which shifts to work</span></label>
+          </div>
+          <div class="f-min" id="min-field" hidden="@(!isFlexible)">
+            <label class="label" for="min-shifts">Minimum shifts to take</label>
+            <input class="input" type="number" name="MinShifts" id="min-shifts" min="1" step="1" inputmode="numeric" value="@(isFlexible ? Model.MinShifts : 1)">
+          </div>
+        </div>
+
+        <div class="f-row3">
+          <div class="f-pay">
+            <label class="label" for="pay">Hourly pay (₱)</label>
+            <input class="input" id="pay" name="HourlyRate" type="number" min="0" step="1" inputmode="numeric" value="@(Model.HourlyRate > 0 ? Model.HourlyRate.ToString("0.##") : "")">
+          </div>
+        </div>
+
+        <div class="f-skills">
+          <label class="label" for="skill-input">Required skills</label>
+          <input class="input" id="skill-input" type="text" placeholder="Type a skill or press Enter" autocomplete="off" list="skill-options">
+          <datalist id="skill-options">
+            @foreach (var s in skills)
+            {
+                <option value="@s.Name" data-id="@s.Skill_ID"></option>
+            }
+          </datalist>
+          <div class="skills" id="skills">
+            @foreach (var s in chosen)
+            {
+                <span class="skill">@s.Name<button type="button" class="skill__x" aria-label="Remove @s.Name">×</button><input type="hidden" name="SkillTagIds" value="@s.Skill_ID"></span>
+            }
+            <button class="skill skill--add" type="button">+ Skill</button>
+          </div>
+        </div>
+
+        <div class="f-row2">
+          <div class="f-loc">
+            <label class="label" for="location" id="location-label">Location</label>
+            <input class="input" id="location" name="Address" type="text" value="@Model.Address" placeholder="Street, location">
+            <label class="remote"><input type="checkbox" id="remote" checked="@isRemote"><span>This is a remote job</span></label>
+          </div>
+          <div class="f-open">
+            <label class="label" for="openings">Openings</label>
+            <input class="input" id="openings" name="Openings" type="number" min="1" step="1" inputmode="numeric" value="@Model.Openings">
+          </div>
+        </div>
+
+        <div class="f-desc">
+          <label class="label" for="desc">Description</label>
+          <textarea class="input" id="desc" name="Description">@Model.Description</textarea>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn--ghost" asp-action="Index">Cancel</a>
+          <button class="btn btn--primary" type="submit">Publish Shift</button>
+        </div>
+      </form>
+    </div>
+</main>
+
+<template id="shift-tpl">
+  <div class="shift">
+    <select class="input" aria-label="Day" data-field="DayOfWeek">
+      <option value=""></option>
+      @foreach (var d in days)
+      {
+          <option>@d</option>
+      }
+    </select>
+    <input class="input" type="time" aria-label="Start time" data-field="StartTime">
+    <input class="input" type="time" aria-label="End time" data-field="EndTime">
+    <button class="shift__remove" type="button" aria-label="Remove shift">×</button>
+  </div>
+</template>
+
+@section Scripts {
+<script src="~/js/sq-job-form.js" asp-append-version="true"></script>
+<script>
+  (function () {
+    var form = document.getElementById('shift-form');
+
+    // Shift rows: keep Shifts[i].* names sequential so MVC binds every row (FR-04)
+    var shifts = document.getElementById('shifts');
+    function reindex() {
+      shifts.querySelectorAll('.shift').forEach(function (row, i) {
+        row.querySelectorAll('[data-field]').forEach(function (el) { el.name = 'Shifts[' + i + '].' + el.dataset.field; });
+      });
+      document.getElementById('min-shifts').max = Math.max(1, shifts.querySelectorAll('.shift').length);
+    }
+    document.getElementById('add-shift').addEventListener('click', function () {
+      shifts.appendChild(document.getElementById('shift-tpl').content.cloneNode(true)); reindex();
+    });
+    shifts.addEventListener('click', function (e) {
+      var btn = e.target.closest('.shift__remove');
+      if (btn) { btn.closest('.shift').remove(); reindex(); }
+    });
+    reindex();
+
+    // Minimum shifts shows only for Flexible jobs (FR-04, FR-04-AC3)
+    form.querySelectorAll('[name="ScheduleType"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        document.getElementById('min-field').hidden = form.querySelector('[name="ScheduleType"]:checked').value !== 'Flexible';
+      });
+    });
+
+    // Skills: "+ Skill" (or Enter) turns the typed skill into a chip, if it is one of the skill tags
+    SqJobForm.skills({
+      input: document.getElementById('skill-input'),
+      list: document.getElementById('skill-options'),
+      box: document.getElementById('skills'),
+      before: function () { return document.querySelector('#skills .skill--add'); },
+      chip: function (name, id) {
+        var chip = document.createElement('span');
+        chip.className = 'skill';
+        chip.textContent = name;
+        var x = document.createElement('button');
+        x.type = 'button'; x.className = 'skill__x'; x.textContent = '×';
+        x.setAttribute('aria-label', 'Remove ' + name);
+        chip.appendChild(x);
+        return chip;
+      },
+      addButtons: '.skill--add',
+      removeButtons: '.skill__x'
+    });
+
+    // On-site / Remote (FR-04-AC2): the address is required for On-site and hidden for Remote
+    var remote = document.getElementById('remote');
+    var loc = document.getElementById("location");
+    function syncMode() {
+      document.getElementById('work-mode').value = remote.checked ? 'Remote' : 'On-site';
+      loc.required = !remote.checked;
+      loc.style.display = remote.checked ? 'none' : '';
+      document.getElementById('location-label').style.display = remote.checked ? 'none' : '';
+    }
+    remote.addEventListener('change', syncMode);
+    syncMode();
+
+    // Publish: Job Title is required
+    var title = document.getElementById('job-title');
+    var titleField = title.closest('.f-title');
+    var err = document.getElementById('job-title-err');
+    function setInvalid(on) {
+      titleField.classList.toggle('is-invalid', on);
+      err.hidden = !on;
+      title.setAttribute('aria-invalid', on ? 'true' : 'false');
+    }
+    title.addEventListener('input', function () { if (title.value.trim()) setInvalid(false); });
+    form.addEventListener('submit', function (e) {
+      if (!title.value.trim()) { e.preventDefault(); setInvalid(true); title.focus(); return; }
+    });
+  })();
+</script>
+}

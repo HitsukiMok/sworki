@@ -1,14 +1,156 @@
+@inject SWorki.Web.Data.ApplicationDbContext Db
+@inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> UserManager
+@using Microsoft.EntityFrameworkCore
 @{
+    // FR-01-AC2 student dashboard. SideQuest design "dashboard": layout only, plus the profile checklist.
+    // Free blocks and the weekly calendar come in through FE-S1-02 (#13), the application tracker
+    // through FE-S2-02 (#17); until then those panels, recommended jobs, ratings and messages show
+    // their empty state.
+    Layout = "_SqLayout";
     ViewData["Title"] = "Student dashboard";
-}
+    ViewData["SqPage"] = "dashboard";
+    ViewData["SqNav"] = "dashboard";
 
-@* FR-01-AC1: placeholder; dashboard content comes in later tasks *@
-<section class="sworki-shell">
-    <div class="sworki-card">
-        <div class="sworki-card-banner"></div>
-        <div class="sworki-card-body">
-            <h1 class="sworki-title mb-1">Student dashboard</h1>
-            <p class="sworki-subtitle mb-0">Your weekly schedule and conflict-free job matches will appear here.</p>
-        </div>
+    var user = await UserManager.GetUserAsync(User);
+    var profile = user is null ? null : await Db.StudentProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == user.Id);
+    var hasClasses = profile is not null && await Db.ClassBlocks.AnyAsync(b => b.Student_ID == profile.StudentId);
+    var skillCount = profile is null ? 0 : await Db.StudentSkills.CountAsync(s => s.Student_ID == profile.StudentId);
+
+    var now = DateTime.Now;
+    var greeting = now.Hour < 12 ? "Good morning" : now.Hour < 18 ? "Good afternoon" : "Good evening";
+    var firstName = (user?.Full_Name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+    var monday = now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
+    string Initials(string s) => string.Concat(s.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+
+    var checks = new[] {
+        ("School details", profile is not null && !string.IsNullOrWhiteSpace(profile.College) && !string.IsNullOrWhiteSpace(profile.Year_Level)),
+        ("At least 3 skills", skillCount >= 3),
+        ("Class schedule", hasClasses),
+        ("Enrollment verified", profile?.Verification_Status == "Verified")
+    };
+    var done = checks.Count(c => c.Item2);
+}
+<partial name="_SqStudentNav" />
+<main class="page">
+  <section class="welcome">
+    <div class="greeting">
+      <h1>@greeting, @firstName</h1>
+      <p>@now.ToString("dddd, MMMM d, yyyy")@(string.IsNullOrEmpty(profile?.Year_Level) ? "" : " - " + profile.Year_Level)</p>
     </div>
-</section>
+    <div class="actions">
+      <a class="btn btn-outline" href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/dashboard/icon-pencil.svg" alt="">Edit schedule</a>
+      <a class="btn btn-primary" href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/dashboard/icon-search.svg" alt="">Find jobs</a>
+    </div>
+  </section>
+
+  <section class="metrics" aria-label="Weekly metrics">
+    <div class="card metric">
+      <div class="metric-top"><span class="metric-label">FREE HOURS / WEEK</span><span class="metric-icon"><img src="~/sq/assets/dashboard/icon-clock.svg" alt=""></span></div>
+      <div><p class="metric-value">—</p><p class="metric-detail">Shown once your schedule is set up</p></div>
+    </div>
+    <div class="card metric">
+      <div class="metric-top"><span class="metric-label">MATCHING JOBS</span><span class="metric-icon"><img src="~/sq/assets/dashboard/icon-jobs.svg" alt=""></span></div>
+      <div><p class="metric-value">—</p><p class="metric-detail">Matching opens in Sprint 2</p></div>
+    </div>
+    <div class="card metric">
+      <div class="metric-top"><span class="metric-label">OPEN APPLICATIONS</span><span class="metric-icon"><img src="~/sq/assets/dashboard/icon-clipboard.svg" alt=""></span></div>
+      <div><p class="metric-value">—</p><p class="metric-detail">Shown once you apply to jobs</p></div>
+    </div>
+    <div class="card metric">
+      <div class="metric-top"><span class="metric-label">RATING</span><span class="metric-icon free"><img src="~/sq/assets/dashboard/icon-star.svg" alt=""></span></div>
+      <div><p class="metric-value">—</p><p class="metric-detail">No reviews yet</p></div>
+    </div>
+  </section>
+
+  <div class="columns">
+    <div class="stack">
+      <!-- Recommended jobs (FR-05, not built yet) -->
+      <section class="card">
+        <div class="panel-head">
+          <div class="panel-title"><h2>Recommended jobs</h2><p>Ranked by fit with your class schedule</p></div>
+          <a class="panel-link" href="#" aria-disabled="true">View all<img src="~/sq/assets/dashboard/icon-chevron-right.svg" alt=""></a>
+        </div>
+        <div class="divider"></div>
+        <p class="empty">No recommendations yet. Jobs that fit your free blocks will appear here.</p>
+      </section>
+
+      <!-- Applications -->
+      <section class="card">
+        <div class="panel-head">
+          <div class="panel-title"><h2>Applications</h2><p>Track every job you apply to</p></div>
+          <a class="panel-link" asp-action="Applications">Manage<img src="~/sq/assets/dashboard/icon-chevron-right.svg" alt=""></a>
+        </div>
+        <div class="divider"></div>
+        <p class="empty">No applications yet.</p>
+      </section>
+    </div>
+
+    <aside class="stack">
+      <!-- This week -->
+      <section class="card">
+        <div class="panel-head sm">
+          <div class="panel-title"><h2>This week</h2><p>Your work shifts</p></div>
+          <a class="panel-link sm" href="#" aria-disabled="true">Schedule<img src="~/sq/assets/dashboard/icon-chevron.svg" alt=""></a>
+        </div>
+        <div class="divider"></div>
+        <div class="days">
+          @for (var i = 0; i < 7; i++)
+          {
+              var date = monday.AddDays(i);
+              <div class="day@(date == now.Date ? " today" : "")"><b>@date.ToString("ddd").ToUpperInvariant()</b><strong>@date.Day</strong></div>
+          }
+        </div>
+        <div class="divider"></div>
+        <p class="empty">No work shifts booked. Shifts from jobs you’re hired for appear here.</p>
+      </section>
+
+      <!-- Profile -->
+      <section class="card">
+        <a class="identity" asp-action="Profile">
+          <span class="avatar-dark">@Initials(user?.Full_Name ?? "")</span>
+          <div class="identity-text">
+            <span class="name">@user?.Full_Name</span>
+            <span class="dept">@profile?.College</span>
+            @if (profile?.Verification_Status == "Verified")
+            {
+                <span class="badge"><img src="~/sq/assets/dashboard/icon-verified.svg" alt="">Verified Iskolar</span>
+            }
+          </div>
+        </a>
+        <div class="divider"></div>
+        <div class="progress">
+          <div class="progress-head"><span>PROFILE COMPLETENESS</span><span>@done/4</span></div>
+          <div class="progress-bar" role="progressbar" aria-valuenow="@(done * 25)" aria-valuemin="0" aria-valuemax="100"
+               style="background: linear-gradient(to right, var(--ink) @(done * 25)%, var(--line) @(done * 25)%)"></div>
+          <ul class="checklist">
+            @foreach (var (label, ok) in checks)
+            {
+                <li><span class="tick@(ok ? "" : " off")">@if (ok) {<img src="~/sq/assets/dashboard/icon-check.svg" alt="">}</span>@label</li>
+            }
+          </ul>
+          <a class="edit-profile" asp-action="Profile">Edit profile<img src="~/sq/assets/dashboard/icon-arrow.svg" alt=""></a>
+        </div>
+      </section>
+
+      <!-- Messages (no backend yet) -->
+      <section class="card">
+        <div class="panel-head sm">
+          <div class="panel-title"><h2>Messages</h2><p>0 unread</p></div>
+          <a class="panel-link sm" href="#" aria-disabled="true">Inbox<img src="~/sq/assets/dashboard/icon-chevron.svg" alt=""></a>
+        </div>
+        <div class="divider"></div>
+        <p class="empty">No messages yet.</p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Weekly schedule (FR-03) -->
+  <section class="card">
+    <div class="panel-head">
+      <div class="panel-title"><h2>Weekly schedule</h2><p>Classes and the free blocks jobs are matched against</p></div>
+      <a class="panel-link" href="#" aria-disabled="true">Edit schedule<img src="~/sq/assets/dashboard/icon-chevron-right.svg" alt=""></a>
+    </div>
+    <div class="divider"></div>
+    <p class="empty">Your classes and free time will show here once you add your class schedule.</p>
+  </section>
+</main>
