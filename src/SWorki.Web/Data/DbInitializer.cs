@@ -8,7 +8,7 @@ namespace SWorki.Web.Data
 {
     public static class DbInitializer
     {
-        private const string DemoPassword = "DemoSeedPass!234";
+        private const string DemoApprovedDomain = "demo.iskolarngbayan.edu.ph";
 
         public static async Task InitializeAsync(
             ApplicationDbContext context,
@@ -100,37 +100,60 @@ namespace SWorki.Web.Data
                 return;
             }
 
-            await SeedSyntheticDemoDataAsync(context, userManager, logger);
+            var demoPassword = configuration["DemoSeed:Password"];
+            if (string.IsNullOrEmpty(demoPassword))
+            {
+                throw new InvalidOperationException("DemoSeed:Password is not configured when DemoSeed:Enabled is true.");
+            }
+
+            await SeedSyntheticDemoDataAsync(context, userManager, demoPassword, logger);
         }
 
         private static async Task SeedSyntheticDemoDataAsync(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
+            string demoPassword,
             ILogger logger)
         {
+            // Demo-only synthetic approved domain so demo student emails stay synthetic and satisfy domain lookup
+            if (!await context.ApprovedSchoolDomains.AnyAsync(d => d.Domain == DemoApprovedDomain))
+            {
+                context.ApprovedSchoolDomains.Add(new ApprovedSchoolDomain
+                {
+                    Domain = DemoApprovedDomain,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                });
+                await context.SaveChangesAsync();
+            }
+
             var demoStudent1 = await EnsureDemoUserAsync(
                 userManager,
-                "demo.student1@demo.sworki.local",
+                $"demo.student1@{DemoApprovedDomain}",
                 "Demo Student One",
-                "Student");
+                "Student",
+                demoPassword);
 
             var demoStudent2 = await EnsureDemoUserAsync(
                 userManager,
-                "demo.student2@demo.sworki.local",
+                $"demo.student2@{DemoApprovedDomain}",
                 "Demo Student Two",
-                "Student");
+                "Student",
+                demoPassword);
 
             var demoEmployer1 = await EnsureDemoUserAsync(
                 userManager,
                 "demo.employer1@demo.sworki.local",
                 "Demo Employer One",
-                "Employer");
+                "Employer",
+                demoPassword);
 
             var demoEmployer2 = await EnsureDemoUserAsync(
                 userManager,
                 "demo.employer2@demo.sworki.local",
                 "Demo Employer Two",
-                "Employer");
+                "Employer",
+                demoPassword);
 
             var studentProfile1 = await EnsureStudentProfileAsync(
                 context,
@@ -154,12 +177,16 @@ namespace SWorki.Web.Data
                 context,
                 demoEmployer1.Id,
                 "Fake Remote Desk Co.",
+                "Demo Services",
+                "000-0000",
                 "123 Synthetic Ave., Demo City");
 
             var employerProfile2 = await EnsureEmployerProfileAsync(
                 context,
                 demoEmployer2.Id,
                 "Fake Campus Hub Ltd.",
+                "Demo Services",
+                "000-0000",
                 "456 Mock St., Sample Town");
 
             // Class block on Monday 09:00-11:00 so matching has both fitting and conflicting shifts
@@ -199,7 +226,7 @@ namespace SWorki.Web.Data
                 await context.SaveChangesAsync();
             }
 
-            // Job A: Shown / fitting (Remote, Flexible, Mon 14:00-16:00 - no conflict with Mon 09:00-11:00 class)
+            // Job A: Remote, Flexible, Mon 14:00-16:00 (no conflict with Mon 09:00-11:00 class; student 2 holds Pending app here)
             var fittingJob = await EnsureJobListingAsync(
                 context,
                 employerProfile1.Employer_ID,
@@ -214,7 +241,7 @@ namespace SWorki.Web.Data
                 "Active");
 
             // Job B: Hidden / conflicting (On-site, Fixed, Mon 09:30-11:30 - overlaps Mon 09:00-11:00 class)
-            var conflictingJob = await EnsureJobListingAsync(
+            await EnsureJobListingAsync(
                 context,
                 employerProfile2.Employer_ID,
                 "Demo Onsite Desk Conflict",
@@ -241,7 +268,7 @@ namespace SWorki.Web.Data
                 1,
                 "Active");
 
-            // Job D: Remote, Fixed, Thu 15:00-17:00
+            // Job D: Shown / fitting (Remote, Fixed, Thu 15:00-17:00 - student 1 has no application on this job)
             var remoteFixedJob = await EnsureJobListingAsync(
                 context,
                 employerProfile1.Employer_ID,
@@ -255,13 +282,17 @@ namespace SWorki.Web.Data
                 1,
                 "Active");
 
+            var conflictingJob = await context.JobListings.FirstAsync(j =>
+                j.Employer_ID == employerProfile2.Employer_ID &&
+                j.Title == "Demo Onsite Desk Conflict");
+
             var fittingShift = await EnsureJobShiftAsync(context, fittingJob.Job_ID, "Monday", new TimeSpan(14, 0, 0), new TimeSpan(16, 0, 0));
             await EnsureJobShiftAsync(context, conflictingJob.Job_ID, "Monday", new TimeSpan(9, 30, 0), new TimeSpan(11, 30, 0));
             var flexShift = await EnsureJobShiftAsync(context, onsiteFlexJob.Job_ID, "Wednesday", new TimeSpan(13, 0, 0), new TimeSpan(15, 0, 0));
             var fixedShift = await EnsureJobShiftAsync(context, remoteFixedJob.Job_ID, "Thursday", new TimeSpan(15, 0, 0), new TimeSpan(17, 0, 0));
 
             // Applications across all statuses: Pending, Shortlisted, Hired, Declined, Withdrawn
-            var pendingApp = await EnsureJobApplicationAsync(context, fittingJob.Job_ID, studentProfile1.StudentId, "Pending");
+            var pendingApp = await EnsureJobApplicationAsync(context, fittingJob.Job_ID, studentProfile2.StudentId, "Pending");
             await EnsureApplicationShiftAsync(context, pendingApp.Application_ID, fittingShift.Shift_ID);
 
             var shortlistedApp = await EnsureJobApplicationAsync(context, onsiteFlexJob.Job_ID, studentProfile1.StudentId, "Shortlisted");
@@ -271,7 +302,7 @@ namespace SWorki.Web.Data
             await EnsureApplicationShiftAsync(context, hiredApp.Application_ID, fixedShift.Shift_ID);
 
             await EnsureJobApplicationAsync(context, onsiteFlexJob.Job_ID, studentProfile2.StudentId, "Declined");
-            await EnsureJobApplicationAsync(context, fittingJob.Job_ID, studentProfile2.StudentId, "Withdrawn");
+            await EnsureJobApplicationAsync(context, fittingJob.Job_ID, studentProfile1.StudentId, "Withdrawn");
 
             if (logger.IsEnabled(LogLevel.Information))
             {
@@ -283,7 +314,8 @@ namespace SWorki.Web.Data
             UserManager<ApplicationUser> userManager,
             string email,
             string fullName,
-            string role)
+            string role,
+            string password)
         {
             var existing = await userManager.FindByEmailAsync(email);
             if (existing != null)
@@ -306,7 +338,7 @@ namespace SWorki.Web.Data
                 Created_At = DateTime.UtcNow
             };
 
-            var result = await userManager.CreateAsync(user, DemoPassword);
+            var result = await userManager.CreateAsync(user, password);
             if (!result.Succeeded)
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
@@ -355,6 +387,8 @@ namespace SWorki.Web.Data
             ApplicationDbContext context,
             string userId,
             string companyName,
+            string businessType,
+            string contactNumber,
             string address)
         {
             var profile = await context.EmployerProfiles.FirstOrDefaultAsync(p => p.UserId == userId);
@@ -367,6 +401,8 @@ namespace SWorki.Web.Data
             {
                 UserId = userId,
                 Company_Name = companyName,
+                Business_Type = businessType,
+                Contact_Number = contactNumber,
                 Business_Address = address
             };
 
@@ -401,7 +437,7 @@ namespace SWorki.Web.Data
                 Description = description,
                 Hourly_Rate = hourlyRate,
                 Work_Mode = workMode,
-                Address = address,
+                Address = address ?? string.Empty,
                 Openings = openings,
                 Schedule_Type = scheduleType,
                 Min_Shifts = minShifts,
