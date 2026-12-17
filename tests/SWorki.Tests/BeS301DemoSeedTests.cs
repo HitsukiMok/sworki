@@ -102,9 +102,10 @@ public sealed class BeS301DemoSeedTests : IAsyncLifetime
             .ToList();
         Assert.Equal(4, demoUsers.Count);
 
-        var demoJobs = await db.JobListings
+        var allJobs = await db.JobListings.ToListAsync();
+        var demoJobs = allJobs
             .Where(j => j.Title.StartsWith("Demo ", StringComparison.Ordinal))
-            .ToListAsync();
+            .ToList();
         Assert.Equal(4, demoJobs.Count);
 
         var student1User = await userManager.FindByEmailAsync("demo.student1@demo.iskolarngbayan.edu.ph");
@@ -154,9 +155,11 @@ public sealed class BeS301DemoSeedTests : IAsyncLifetime
         var demoUsers = allUsers
             .Where(u => u.Email != null && u.Email.Contains("@demo.", StringComparison.OrdinalIgnoreCase))
             .ToList();
-        var demoJobs = await db.JobListings
+
+        var allJobs = await db.JobListings.ToListAsync();
+        var demoJobs = allJobs
             .Where(j => j.Title.StartsWith("Demo ", StringComparison.Ordinal))
-            .ToListAsync();
+            .ToList();
 
         Assert.Empty(demoUsers);
         Assert.Empty(demoJobs);
