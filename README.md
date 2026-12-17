@@ -25,6 +25,12 @@ Steps (run from the repository root):
    ```sh
    dotnet user-secrets set "AdminSettings:Password" "<your-dev-admin-password>" --project src/SWorki.Web
    ```
+   Optional: turn on the synthetic demo accounts and jobs (BE-S3-01). They are off by default. When enabled, the demo password is required or the app will not start:
+   ```sh
+   dotnet user-secrets set "DemoSeed:Enabled" "true" --project src/SWorki.Web
+   dotnet user-secrets set "DemoSeed:Password" "<your-demo-password>" --project src/SWorki.Web
+   ```
+   On App Service the same settings are `DemoSeed__Enabled` and `DemoSeed__Password`. Set both or neither.
    If you created the database before this change, drop it once first: `dotnet ef database drop --project src/SWorki.Web`.
 3. Create the database:
    ```sh
