@@ -3,6 +3,8 @@
 @using SWorki.Web.Services
 @{
     ViewData["Title"] = "My class schedule";
+    ViewData["SqPage"] = "schedule";
+    ViewData["SqNav"] = "schedule";
 
     var classBlocks = ViewBag.ClassBlocks as List<ClassBlock> ?? new List<ClassBlock>();
     var earliestWork = ViewBag.EarliestWorkTime is TimeSpan ew && ew > TimeSpan.Zero ? ew : new TimeSpan(8, 0, 0);
@@ -96,7 +98,7 @@
             calendarEvents.Add(new
             {
                 id = $"free-{day}-{slot.Start:hhmm}",
-                title = $"Free {slot.Start:hh\\:mm}–{slot.End:hh\\:mm}",
+                title = $"Free {slot.Start:hh\\:mm}-{slot.End:hh\\:mm}",
                 start = $"{isoDate}T{slot.Start:hh\\:mm\\:ss}",
                 end = $"{isoDate}T{slot.End:hh\\:mm\\:ss}",
                 display = "background",
@@ -114,7 +116,7 @@
             calendarEvents.Add(new
             {
                 id = $"class-{block.Block_ID}",
-                title = $"{block.Course_Code} ({block.Start_Time:hh\\:mm}–{block.End_Time:hh\\:mm})",
+                title = $"{block.Course_Code} ({block.Start_Time:hh\\:mm}-{block.End_Time:hh\\:mm})",
                 start = $"{isoDate}T{block.Start_Time:hh\\:mm\\:ss}",
                 end = $"{isoDate}T{block.End_Time:hh\\:mm\\:ss}",
                 backgroundColor = "#181818",
@@ -136,43 +138,41 @@
     var calendarEventsJson = JsonSerializer.Serialize(calendarEvents);
 }
 
+<partial name="_SqStudentNav" />
+
 <section class="schedule-shell">
-    <!-- Header matching Figma "My class schedule" -->
-    <div class="schedule-top-row mb-3">
-        <div class="min-w-0">
-            <h1 class="sworki-title mb-1">My class schedule</h1>
-            <p class="sworki-subtitle mb-0">We turn your timetable into free time blocks and only match you with shifts that fit inside them.</p>
+    <div class="schedule-top-row">
+        <div>
+            <h1 class="schedule-title">My class schedule</h1>
+            <p class="schedule-subtitle">We turn your timetable into free time blocks and only match you with shifts that fit inside them.</p>
         </div>
-        <!-- TODO(question): verify /Student/MatchedJobs route once FE-S2-01 is implemented -->
-        <!-- TODO(question): verify /Student/MatchedJobs route once FE-S2-01 is implemented -->
-        <a href="/Student/MatchedJobs" class="btn sworki-btn-primary sworki-btn">
+        <a asp-controller="Student" asp-action="Matches" class="schedule-btn-primary">
             Matched Jobs
         </a>
     </div>
 
     @if (!string.IsNullOrWhiteSpace(scheduleError))
     {
-        <div class="alert alert-danger py-2 px-3 mb-3 schedule-alert" role="alert" data-testid="schedule-error">
+        <div class="schedule-alert schedule-alert--error" role="alert" data-testid="schedule-error">
             @scheduleError
         </div>
     }
 
     @if (!string.IsNullOrWhiteSpace(scheduleSuccess))
     {
-        <div class="alert alert-success py-2 px-3 mb-3 schedule-alert" role="status" data-testid="schedule-success">
+        <div class="schedule-alert schedule-alert--success" role="status" data-testid="schedule-success">
             @scheduleSuccess
         </div>
     }
 
-    <!-- Weekly Timetable Grid -->
-    <div class="sworki-card mb-3">
-        <div class="sworki-card-banner"></div>
-        <div class="sworki-card-body">
-            <div class="schedule-legend-row mb-2">
-                <span class="fw-bold small">Timetable (Mon–Sat)</span>
-                <div class="d-flex flex-wrap gap-2">
-                    <span class="badge schedule-pill-class">Class</span>
-                    <span class="badge schedule-pill-free">Free time</span>
+    <div class="schedule-card">
+        <div class="schedule-card-banner"></div>
+        <div class="schedule-card-body">
+            <div class="schedule-legend-row">
+                <strong>Timetable (Mon-Sat)</strong>
+                <div class="schedule-pill-group">
+                    <span class="schedule-pill-class">Class</span>
+                    <span class="schedule-pill-free">Free time</span>
                 </div>
             </div>
             <div class="schedule-calendar-scroll">
@@ -181,93 +181,87 @@
         </div>
     </div>
 
-    <!-- Classes Card matching Figma "Classes" + "+ Add class" -->
-    <div class="sworki-card mb-3">
-        <div class="sworki-card-banner"></div>
-        <div class="sworki-card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h2 class="h6 fw-bold mb-0">Classes</h2>
-                <button type="button" id="toggle-add-class-btn" class="btn btn-sm sworki-btn-primary sworki-btn">+ Add class</button>
+    <div class="schedule-card">
+        <div class="schedule-card-banner"></div>
+        <div class="schedule-card-body">
+            <div class="schedule-card-header">
+                <h2 class="schedule-card-title">Classes</h2>
+                <button type="button" id="toggle-add-class-btn" class="schedule-btn-primary">+ Add class</button>
             </div>
 
-            <div id="add-class-panel" class="p-3 mb-3 rounded-3 border bg-light">
+            <div id="add-class-panel" class="schedule-subpanel">
                 <form action="/Schedule/AddClassBlock" method="post">
                     @Html.AntiForgeryToken()
 
-                    <div class="row g-2 align-items-end mb-2">
-                        <div class="col-12 col-md-5">
-                            <label for="AddCourseCode" class="form-label fw-medium small mb-1">Course code</label>
+                    <div class="schedule-form-grid">
+                        <div class="schedule-field">
+                            <label for="AddCourseCode" class="schedule-label">Course code</label>
                             <input id="AddCourseCode" name="CourseCode" type="text" maxlength="30" required
-                                   class="form-control sworki-input" placeholder="Course code (e. g. CS 101)" />
+                                   class="schedule-input" placeholder="Course code (e. g. CS 101)" />
                         </div>
-                        <div class="col-12 col-md-7">
-                            <label for="AddDayOfWeek" class="form-label fw-medium small mb-1">Day</label>
-                            <select id="AddDayOfWeek" name="DayOfWeek" class="form-select sworki-input" required>
+                        <div class="schedule-field">
+                            <label for="AddDayOfWeek" class="schedule-label">Day</label>
+                            <select id="AddDayOfWeek" name="DayOfWeek" class="schedule-select" required>
                                 @foreach (var day in days)
                                 {
-                                    <option value="@day">@dayShortLabels[day] — @day</option>
+                                    <option value="@day">@dayShortLabels[day] &mdash; @day</option>
                                 }
                             </select>
                         </div>
-                    </div>
-
-                    <div class="row g-2 align-items-center">
-                        <div class="col-5 col-sm-4 col-md-3">
-                            <label for="AddStartTime" class="form-label fw-medium small mb-1">Start</label>
+                        <div class="schedule-field">
+                            <label for="AddStartTime" class="schedule-label">Start</label>
                             <input id="AddStartTime" name="StartTime" type="time" required
-                                   class="form-control sworki-input" value="08:00" />
+                                   class="schedule-input" value="08:00" />
                         </div>
-                        <div class="col-2 col-sm-1 text-center pt-4 small text-muted">to</div>
-                        <div class="col-5 col-sm-4 col-md-3">
-                            <label for="AddEndTime" class="form-label fw-medium small mb-1">End</label>
+                        <div class="schedule-field">
+                            <label for="AddEndTime" class="schedule-label">End</label>
                             <input id="AddEndTime" name="EndTime" type="time" required
-                                   class="form-control sworki-input" value="09:30" />
+                                   class="schedule-input" value="09:30" />
                         </div>
-                        <div class="col-12 col-sm-3 col-md-4 pt-md-4 d-grid">
-                            <button type="submit" class="btn sworki-btn-primary sworki-btn">+ Add class</button>
+                        <div class="schedule-field">
+                            <button type="submit" class="schedule-btn-primary">+ Add class</button>
                         </div>
                     </div>
                 </form>
             </div>
 
-            <!-- Inline Edit Class Form (shown when Edit is clicked) -->
-            <div id="edit-class-card" class="p-3 mb-3 rounded-3 border bg-light d-none">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <span class="fw-bold small">Edit class</span>
-                    <button type="button" id="cancel-edit-btn" class="btn btn-sm btn-outline-dark">Cancel</button>
+            <div id="edit-class-card" class="schedule-subpanel" hidden>
+                <div class="schedule-subpanel-header">
+                    <strong>Edit class</strong>
+                    <button type="button" id="cancel-edit-btn" class="schedule-btn-secondary">Cancel</button>
                 </div>
 
                 <form action="/Schedule/EditClassBlock" method="post">
                     @Html.AntiForgeryToken()
                     <input id="EditBlockId" name="BlockId" type="hidden" />
 
-                    <div class="row g-2 align-items-end">
-                        <div class="col-12 col-md-4">
-                            <label for="EditCourseCode" class="form-label fw-medium small mb-1">Course code</label>
+                    <div class="schedule-form-grid">
+                        <div class="schedule-field">
+                            <label for="EditCourseCode" class="schedule-label">Course code</label>
                             <input id="EditCourseCode" name="CourseCode" type="text" maxlength="30" required
-                                   class="form-control sworki-input" />
+                                   class="schedule-input" />
                         </div>
-                        <div class="col-12 col-sm-4 col-md-3">
-                            <label for="EditDayOfWeek" class="form-label fw-medium small mb-1">Day</label>
-                            <select id="EditDayOfWeek" name="DayOfWeek" class="form-select sworki-input" required>
+                        <div class="schedule-field">
+                            <label for="EditDayOfWeek" class="schedule-label">Day</label>
+                            <select id="EditDayOfWeek" name="DayOfWeek" class="schedule-select" required>
                                 @foreach (var day in days)
                                 {
                                     <option value="@day">@day</option>
                                 }
                             </select>
                         </div>
-                        <div class="col-6 col-sm-4 col-md-2">
-                            <label for="EditStartTime" class="form-label fw-medium small mb-1">Start</label>
+                        <div class="schedule-field">
+                            <label for="EditStartTime" class="schedule-label">Start</label>
                             <input id="EditStartTime" name="StartTime" type="time" required
-                                   class="form-control sworki-input" />
+                                   class="schedule-input" />
                         </div>
-                        <div class="col-6 col-sm-4 col-md-2">
-                            <label for="EditEndTime" class="form-label fw-medium small mb-1">End</label>
+                        <div class="schedule-field">
+                            <label for="EditEndTime" class="schedule-label">End</label>
                             <input id="EditEndTime" name="EndTime" type="time" required
-                                   class="form-control sworki-input" />
+                                   class="schedule-input" />
                         </div>
-                        <div class="col-12 col-md-1 d-grid">
-                            <button type="submit" class="btn sworki-btn-primary sworki-btn text-nowrap">Save</button>
+                        <div class="schedule-field">
+                            <button type="submit" class="schedule-btn-primary">Save</button>
                         </div>
                     </div>
                 </form>
@@ -275,21 +269,21 @@
 
             @if (classBlocks.Count == 0)
             {
-                <p class="small text-muted mb-0">No classes yet. Add them manually above.</p>
+                <p class="schedule-muted">No classes yet. Add them manually above.</p>
             }
             else
             {
-                <div class="d-flex flex-column gap-2">
+                <div class="schedule-class-list">
                     @foreach (var block in classBlocks)
                     {
                         <div class="schedule-class-item" data-class-block-id="@block.Block_ID">
-                            <div class="min-w-0">
-                                <span class="fw-semibold small text-dark">@block.Course_Code</span>
-                                <span class="small text-muted ms-2">@block.Day_Of_Week &middot; @block.Start_Time.ToString(@"hh\:mm")–@block.End_Time.ToString(@"hh\:mm")</span>
+                            <div>
+                                <strong>@block.Course_Code</strong>
+                                <span class="schedule-muted">@block.Day_Of_Week &middot; @block.Start_Time.ToString(@"hh\:mm")-@block.End_Time.ToString(@"hh\:mm")</span>
                             </div>
-                            <div class="d-flex flex-wrap gap-1">
+                            <div class="schedule-class-actions">
                                 <button type="button"
-                                        class="btn btn-sm btn-outline-dark py-0 px-2 edit-class-btn"
+                                        class="schedule-btn-secondary edit-class-btn"
                                         data-block-id="@block.Block_ID"
                                         data-course-code="@block.Course_Code"
                                         data-day="@block.Day_Of_Week"
@@ -297,9 +291,9 @@
                                         data-end="@block.End_Time.ToString(@"hh\:mm")">
                                     Edit
                                 </button>
-                                <form action="/Schedule/DeleteClassBlock/@block.Block_ID" method="post" class="d-inline">
+                                <form action="/Schedule/DeleteClassBlock/@block.Block_ID" method="post" class="schedule-inline-form">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                                    <button type="submit" class="schedule-btn-danger">Delete</button>
                                 </form>
                             </div>
                         </div>
@@ -309,35 +303,34 @@
         </div>
     </div>
 
-    <!-- Free Blocks Card matching Figma "Free blocks" + "+ Adjust" + "Save & find my free blocks" -->
-    <div class="sworki-card">
-        <div class="sworki-card-banner"></div>
-        <div class="sworki-card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                <div class="min-w-0">
-                    <h2 class="h6 fw-bold mb-1">Free blocks</h2>
-                    <p class="small text-muted mb-0">Generated from your classes (using default 08:00�18:00 window until preferences are saved). Fine-tune them if your real availability differs.</p>
+    <div class="schedule-card">
+        <div class="schedule-card-banner"></div>
+        <div class="schedule-card-body">
+            <div class="schedule-card-header">
+                <div>
+                    <h2 class="schedule-card-title">Free blocks</h2>
+                    <p class="schedule-muted">Generated from your classes (using default 08:00-18:00 window until preferences are saved). Fine-tune them if your real availability differs.</p>
                 </div>
-                <button type="button" id="toggle-adjust-pref-btn" class="btn btn-sm btn-outline-dark">+ Adjust</button>
+                <button type="button" id="toggle-adjust-pref-btn" class="schedule-btn-secondary">+ Adjust</button>
             </div>
 
-            <div class="schedule-free-grid mb-3">
+            <div class="schedule-free-grid">
                 @foreach (var day in days)
                 {
                     var slots = freeSlotsByDay[day];
                     <div class="schedule-free-day-box">
-                        <div class="fw-semibold small mb-1">@day</div>
+                        <div class="schedule-free-day-title">@day</div>
                         @if (slots.Count == 0)
                         {
-                            <div class="small text-muted">No free blocks yet. Save your schedule to generate them.</div>
+                            <div class="schedule-muted">No free blocks yet. Save your schedule to generate them.</div>
                         }
                         else
                         {
-                            <div class="d-flex flex-wrap gap-1">
+                            <div class="schedule-pill-group">
                                 @foreach (var slot in slots)
                                 {
-                                    <span class="badge schedule-pill-free">
-                                        @slot.Start.ToString(@"hh\:mm")–@slot.End.ToString(@"hh\:mm")
+                                    <span class="schedule-pill-free">
+                                        @slot.Start.ToString(@"hh\:mm")-@slot.End.ToString(@"hh\:mm")
                                     </span>
                                 }
                             </div>
@@ -346,53 +339,53 @@
                 }
             </div>
 
-            <form id="schedule-preferences-form" action="/Schedule/SavePreferences" method="post" class="pt-3 border-top">
+            <form id="schedule-preferences-form" action="/Schedule/SavePreferences" method="post" class="schedule-pref-form">
                 @Html.AntiForgeryToken()
 
-                <div class="row g-2 mb-3">
-                    <div class="col-6 col-md-3">
-                        <label for="EarliestWorkTime" class="form-label fw-medium small mb-1">Earliest work time</label>
+                <div class="schedule-form-grid">
+                    <div class="schedule-field">
+                        <label for="EarliestWorkTime" class="schedule-label">Earliest work time</label>
                         <input id="EarliestWorkTime" name="earliestWorkTime" type="time" required
-                               class="form-control sworki-input" value="@earliestWork.ToString(@"hh\:mm")" />
+                               class="schedule-input" value="@earliestWork.ToString(@"hh\:mm")" />
                     </div>
-                    <div class="col-6 col-md-3">
-                        <label for="LatestWorkTime" class="form-label fw-medium small mb-1">Latest work time</label>
+                    <div class="schedule-field">
+                        <label for="LatestWorkTime" class="schedule-label">Latest work time</label>
                         <input id="LatestWorkTime" name="latestWorkTime" type="time" required
-                               class="form-control sworki-input" value="@latestWork.ToString(@"hh\:mm")" />
+                               class="schedule-input" value="@latestWork.ToString(@"hh\:mm")" />
                     </div>
-                    <div class="col-6 col-md-3">
-                        <label for="TravelBufferMinutes" class="form-label fw-medium small mb-1">Travel buffer</label>
-                        <select id="TravelBufferMinutes" name="travelBufferMinutes" class="form-select sworki-input">
+                    <div class="schedule-field">
+                        <label for="TravelBufferMinutes" class="schedule-label">Travel buffer</label>
+                        <select id="TravelBufferMinutes" name="travelBufferMinutes" class="schedule-select">
                             <option value="0" selected="@(travelBuffer == 0)">No buffer</option>
                             <option value="30" selected="@(travelBuffer == 30)">30 minutes</option>
                             <option value="60" selected="@(travelBuffer == 60)">60 minutes</option>
                             <option value="90" selected="@(travelBuffer == 90)">90 minutes</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-3">
-                        <label for="MaxHoursPerWeek" class="form-label fw-medium small mb-1">Max hours / week</label>
+                    <div class="schedule-field">
+                        <label for="MaxHoursPerWeek" class="schedule-label">Max hours / week</label>
                         <input id="MaxHoursPerWeek" name="maxHoursPerWeek" type="number" min="1" max="168" required
-                               class="form-control sworki-input" value="@maxHours" />
+                               class="schedule-input" value="@maxHours" />
                     </div>
                 </div>
 
-                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
-                    <fieldset class="mb-0">
-                        <legend class="form-label fw-medium small mb-1">Work setup</legend>
-                        <div class="d-flex flex-wrap gap-2">
+                <div class="schedule-pref-footer">
+                    <fieldset class="schedule-fieldset">
+                        <legend class="schedule-label">Work setup</legend>
+                        <div class="schedule-radio-group">
                             @foreach (var mode in new[] { "On-site", "Remote", "Either" })
                             {
                                 var id = $"pref-mode-{mode.ToLowerInvariant().Replace("-", "")}";
-                                <div class="form-check role-pill">
-                                    <input class="form-check-input" type="radio" name="locationPreference"
+                                <label class="schedule-radio-pill" for="@id">
+                                    <input type="radio" name="locationPreference"
                                            id="@id" value="@mode" checked="@(string.Equals(locationPref, mode, StringComparison.OrdinalIgnoreCase))" />
-                                    <label class="form-check-label small" for="@id">@mode</label>
-                                </div>
+                                    <span>@mode</span>
+                                </label>
                             }
                         </div>
                     </fieldset>
 
-                    <button type="submit" class="btn sworki-btn-primary sworki-btn">Save &amp; find my free blocks</button>
+                    <button type="submit" class="schedule-btn-primary">Save &amp; find my free blocks</button>
                 </div>
             </form>
         </div>
@@ -423,13 +416,13 @@
                 editDayOfWeek.value = day;
                 editStartTime.value = start;
                 editEndTime.value = end;
-                editCard.classList.remove("d-none");
+                editCard.hidden = false;
                 editCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
 
             if (toggleAddClassBtn && addClassPanel) {
                 toggleAddClassBtn.addEventListener("click", function () {
-                    addClassPanel.classList.toggle("d-none");
+                    addClassPanel.hidden = !addClassPanel.hidden;
                 });
             }
 
@@ -453,9 +446,9 @@
                 });
             });
 
-            if (cancelEditBtn) {
+            if (cancelEditBtn && editCard) {
                 cancelEditBtn.addEventListener("click", function () {
-                    editCard.classList.add("d-none");
+                    editCard.hidden = true;
                 });
             }
 

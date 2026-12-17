@@ -177,9 +177,9 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
         Assert.Contains("hiddenDays: [0]", html);
         Assert.Contains("INTE 301", html);
         Assert.Contains("Free time", html);
-        Assert.Contains("08:00–09:30", html);
-        Assert.Contains("12:30–17:00", html);
-        Assert.Contains("/Student/MatchedJobs", html);
+        Assert.Contains("08:00-09:30", html);
+        Assert.Contains("12:30-17:00", html);
+        Assert.Contains("/Student/Matches", html);
         Assert.Contains("Matched Jobs", html);
     }
 

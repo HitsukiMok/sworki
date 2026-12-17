@@ -1,6 +1,6 @@
 @{
-    // Student nav from the SideQuest design. ViewData["SqNav"]: "dashboard" or "settings".
-    // Schedule (FE-S1-02), Messages and Verification have no pages yet, so they stay inert.
+    // Student nav from the SideQuest design. ViewData["SqNav"]: "dashboard", "schedule", "matches", "applications", or "settings".
+    // Messages and Verification have no pages yet, so they stay inert.
     var current = ViewData["SqNav"] as string;
     string? Cur(string key) => current == key ? "page" : null;
 }
@@ -13,9 +13,10 @@
         <span>Dashboard</span>
         @if (current == "dashboard") { <img class="underline" src="~/sq/assets/app/nav-underline-gold.svg" alt=""> }
       </a>
-      <a class="nav-item" href="#" aria-disabled="true" title="Coming soon">
+      <a class="nav-item@(current == "schedule" ? " active" : "")" href="/Schedule" aria-current="@Cur("schedule")">
         <div class="ico"><img src="~/sq/assets/app/nav-schedule.svg" width="35" height="32" alt=""></div>
         <span>My Schedule</span>
+        @if (current == "schedule") { <img class="underline" src="~/sq/assets/app/nav-underline-gold.svg" alt=""> }
       </a>
       <a class="nav-item@(current == "matches" ? " active" : "")" asp-controller="Student" asp-action="Matches" aria-current="@Cur("matches")">
         <div class="ico"><img src="~/sq/assets/app/nav-jobboard.svg" width="35" height="35" alt=""></div>
