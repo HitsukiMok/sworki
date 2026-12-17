@@ -458,6 +458,22 @@ namespace SWorki.Tests
         }
 
         [Fact]
+        public async Task FR04_AC2_PostForm_AddressShownAndRequiredForOnsite_HiddenForRemote()
+        {
+            // FE-S1-03: the form posts On-site by default with the address field, and the Remote toggle
+            // hides the address and drops its required flag (vanilla JavaScript on the page).
+            await SeedEmployerAsync("emp-web-form", "Web Form Co");
+            _currentTestUserId = "emp-web-form";
+            var html = await NewWebClient().GetStringAsync("/Employer/Create");
+
+            Assert.Contains("name=\"WorkMode\" value=\"On-site\"", html);
+            Assert.Matches(new Regex("<input[^>]*id=\"location\"[^>]*name=\"Address\""), html);
+            Assert.Matches(new Regex("<input type=\"checkbox\" id=\"remote\""), html);
+            Assert.Contains("loc.required = !remote.checked;", html);
+            Assert.Contains("loc.style.display = remote.checked ? 'none' : '';", html);
+        }
+
+        [Fact]
         public async Task FR04_AC1_ClearedOpenings_ShowsErrorMessage_And_SavesNothing()
         {
             // A binding error (empty Openings) must be shown, not just reload the form silently.

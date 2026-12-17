@@ -67,7 +67,7 @@
 
 /* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
 :root {
-  --ink: #1c1c1e;
+  --ink: #0b1233;
   --subtle: #665f55;
   --muted: #71695e;
   --quiet-dark: #c4bbaf;
@@ -85,7 +85,7 @@
   --green-wash: #e5f2e9;
   --red: #b82936;
   --blue: #465bce;
-  --black: #050000;
+  --black: #0b1233;
 
   --space-8: 8px;
   --space-16: 16px;
@@ -119,12 +119,12 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     body {
       font-family: "Inter", var(--font-sans);
       background: var(--canvas);
-      color: #000;
+      color: #0b1233;
       min-height: 100vh;
     }
 
     /* ---------- Employer nav (2:6025) — shared with applicants.html ---------- */
-    .enav { background: #000; height: 80px; }
+    .enav { background: #0b1233; height: 80px; }
     .enav__inner {
       position: relative;
       max-width: 1440px;
@@ -203,7 +203,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       border-radius: 14px;
       font-size: 15px;
       line-height: 18px;
-      color: #000;
+      color: #0b1233;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -225,7 +225,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       border: 0.5px solid #4d4a4a;
       border-radius: 24px;
     }
-    .label { display: block; font-size: 20px; line-height: 24px; color: #000; white-space: nowrap; }
+    .label { display: block; font-size: 20px; line-height: 24px; color: #0b1233; white-space: nowrap; }
     .input {
       display: block;
       width: 100%;
@@ -239,7 +239,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       font-weight: 500;
       font-size: 20px;
       line-height: 25px;
-      color: #000;
+      color: #0b1233;
     }
     .input::placeholder { color: #a9a9a9; opacity: 1; }
     .input:focus { box-shadow: 0 0 0 2px rgba(245, 197, 49, 0.35); }
@@ -262,10 +262,45 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     .err[hidden] { display: none; }
     .f-title.is-invalid .input { border-color: var(--red); background: #fff6f6; }
 
-    /* Pay */
+    /* Shift days */
+    .f-days { margin-top: 15px; }
+    .f-days .label { margin-left: 2px; }
+    .days { display: flex; flex-wrap: wrap; margin: 6px 0 0 4px; }
+    .day {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      margin-right: 6.5px;
+      background: rgba(247, 227, 165, 0.43);
+      border: 0.5px solid #fff;
+      border-radius: 5px;
+      font-family: "Plus Jakarta Sans", var(--font-sans);
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 20px;
+      color: #0b1233;
+    }
+    .day:nth-child(2) { margin-right: 7px; }
+    .day:nth-child(4) { margin-right: 7px; }
+    .day:nth-child(5),
+    .day:nth-child(6) { margin-right: 8px; }
+    .day[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); }
+
+    /* Times + pay */
     .f-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 21px; }
     .f-row3 .label { height: 40px; }
+    .f-start .label { padding: 11px 0 0 3px; }
+    .f-end .label { padding: 13px 0 0 4px; }
     .f-pay .label { padding: 8px 0 0; margin-left: -1px; }
+    .time { position: relative; }
+    .time img { position: absolute; top: 10.65px; width: 20.7px; height: 20.7px; pointer-events: none; }
+    .f-start .time img { right: 16.65px; }
+    .f-end .time img { right: 18.65px; }
+    .f-start .input { padding-left: 33px; }
+    .f-end .input { padding-left: 31px; }
 
     /* Skills */
     .f-skills { margin-top: 15px; }
@@ -283,7 +318,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       border-radius: 8px;
       font-size: 15px;
       line-height: 18px;
-      color: #000;
+      color: #0b1233;
       white-space: nowrap;
     }
     .skill--add { width: 66px; }
@@ -349,7 +384,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       font-weight: 600;
       font-size: 16px;
       line-height: 19px;
-      color: #000;
+      color: #0b1233;
     }
     .btn--ghost { background: rgba(202, 202, 202, 0); }
     .btn--ghost:hover { background: rgba(202, 202, 202, 0.25); }
@@ -370,16 +405,17 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .f-row2 { grid-template-columns: 1fr; gap: 16px 0; margin: 32px 0 0; }
   .actions { margin-right: 0; }
 }
+
 /* FR-04 shift rows, schedule type and Min_Shifts on Post a shift (same parts as Edit listing) */
 .f-shifts, .f-sched { margin-top: 18px; }
 .shifts { display: grid; gap: 10px; margin-top: 6px; }
 .shift { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 41px; gap: 10px; align-items: center; }
 .shift .input { padding: 0 12px; font-size: 18px; min-width: 0; }
-.shift__remove { width: 41px; height: 41px; border-radius: 10px; border: 1px solid var(--gold); background: #fffcf4; font-size: 22px; line-height: 1; color: #000; }
-.add-shift { margin-top: 10px; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--gold); font-weight: 600; font-size: 16px; color: #000; }
+.shift__remove { width: 41px; height: 41px; border-radius: 10px; border: 1px solid var(--gold); background: #fffcf4; font-size: 22px; line-height: 1; color: #0b1233; }
+.add-shift { margin-top: 10px; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--gold); font-weight: 600; font-size: 16px; color: #0b1233; }
 .sched { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
 .sched__opt { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--gold); border-radius: 10px; background: #fffcf4; cursor: pointer; font-size: 15px; line-height: 20px; }
-.sched__opt input { margin-top: 3px; accent-color: #000; }
+.sched__opt input { margin-top: 3px; accent-color: #0b1233; }
 .sched__opt:has(input:checked) { background: #fdf1c8; }
 .f-min { margin-top: 12px; max-width: 260px; }
 .f-min .input { margin-top: 6px; }

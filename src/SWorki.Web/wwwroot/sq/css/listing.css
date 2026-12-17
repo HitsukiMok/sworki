@@ -67,7 +67,7 @@
 
 /* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
 :root {
-  --ink: #101a40;
+  --ink: #0b1233;
   --subtle: #665f55;
   --muted: #71695e;
   --quiet-dark: #c4bbaf;
@@ -85,7 +85,7 @@
   --green-wash: #e5f2e9;
   --red: #b82936;
   --blue: #465bce;
-  --black: #101a40;
+  --black: #0b1233;
 
   --space-8: 8px;
   --space-16: 16px;
@@ -119,11 +119,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
     body {
       font-family: "Inter", var(--font-sans);
       background: var(--canvas);
-      color: #101a40;
+      color: #0b1233;
     }
 
     /* ---------- Employer nav (2:6025) ---------- */
-    .enav { background: #101a40; height: 80px; }
+    .enav { background: #0b1233; height: 80px; }
     .enav__inner {
       position: relative;
       max-width: 1440px;
@@ -220,7 +220,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       margin-top: 14px;
       padding: 70px 48px 50px 49px;
       background: #fff;
-      border: 0.5px solid #101a40;
+      border: 0.5px solid #0b1233;
       border-radius: 12px;
     }
     .field { display: block; }
@@ -242,7 +242,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
       font-family: "Inter", var(--font-sans);
       font-size: 20px;
       line-height: 24px;
-      color: #101a40;
+      color: #0b1233;
       outline: none;
     }
     .control:focus, .control:focus-within { box-shadow: 0 0 0 2px rgba(245, 197, 49, 0.45); }

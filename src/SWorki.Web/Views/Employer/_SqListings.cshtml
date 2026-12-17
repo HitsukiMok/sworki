@@ -19,7 +19,7 @@
             Hired = Db.JobApplications.Count(a => a.Job_ID == j.Job_ID && a.Status == "Hired")
         })
         .ToListAsync();
-    var order = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    var order = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
     string Time(TimeSpan t) => DateTime.Today.Add(t).ToString("h:mm tt");
     string Posted(DateTime utc)
     {
@@ -27,16 +27,10 @@
         return days <= 0 ? "today" : days < 7 ? $"{days}d ago" : utc.ToLocalTime().ToString("MMM d, yyyy");
     }
 }
-<main class="frame">
+<main class="frame page">
+    <div class="phead"><div><h1>@(employer?.Company_Name ?? "Company name")</h1><p>Your listings, applicants and hires at a glance.</p></div><a class="btn btn--gold" asp-controller="Employer" asp-action="Create" aria-label="Post a shift">@SWorki.Web.Services.Icons.Mi("plus")<span class="btn__t">Post a shift</span></a></div>
     <div class="wrap">
       <div class="col@(jobs.Count == 0 ? " is-empty" : "")" id="listings">
-        <div class="head">
-          <div class="head__text">
-            <h1 class="head__title">@(employer?.Company_Name ?? "Company name")</h1>
-            <p class="head__sub">No reviews yet</p>
-          </div>
-          <a class="post-btn" asp-controller="Employer" asp-action="Create"><img src="~/sq/assets/employer/plus-circle.svg" alt="">Post a shift</a>
-        </div>
 
         <section class="stats" aria-label="Summary">
           <div class="stat"><p class="stat__num" data-active-count>@jobs.Count(j => j.Status == "Active")</p><p class="stat__label">Active listings</p></div>
@@ -59,7 +53,7 @@
                     <a class="row__title" asp-controller="Employer" asp-action="Edit" asp-route-id="@j.Job_ID">@j.Title </a>
                     <span class="pill">@j.Status</span>
                   </div>
-                  <p class="row__meta"><img src="~/sq/assets/employer/calendar.svg" alt=""><span class="t1">@days · @when</span><span class="t2"> @sched ₱@j.Hourly_Rate.ToString("0.##")/hr Posted @Posted(j.Created_At)</span></p>
+                  <p class="row__meta"><img src="~/sq/assets/employer/calendar.svg" alt=""><span class="t1">@days · @when</span><span class="t2">@sched</span><span class="t2">₱@j.Hourly_Rate.ToString("0.##")/hr</span><span class="t2">Posted @Posted(j.Created_At)</span></p>
                 </div>
                 <div class="row__right">
                   <span class="counts" aria-label="Applicants for @j.Title">
@@ -68,6 +62,7 @@
                     <span class="count"><b>@j.Hired/@j.Openings</b><span>hired</span></span>
                   </span>
                   <div class="acts">
+                    <a class="act" asp-controller="Employer" asp-action="Applicants" asp-route-jobId="@j.Job_ID">Applicants</a>
                     <a class="act" asp-controller="Employer" asp-action="Edit" asp-route-id="@j.Job_ID">Edit</a>
                     @if (!closed)
                     {
@@ -83,9 +78,9 @@
         </section>
 
         <section class="empty" aria-live="polite">
-          <div class="empty__icon"><img class="circle" src="~/sq/assets/employer/empty-circle.svg" alt=""><img class="case" src="~/sq/assets/employer/briefcase.svg" alt=""></div>
           <p class="empty__title">No listings yet</p>
           <p class="empty__sub">Post your first flexible shift and we'll match it with students who are free at that time.</p>
+          <a class="empty__cta" href="/Employer/Create">Post a shift</a>
         </section>
       </div>
     </div>

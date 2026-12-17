@@ -19,15 +19,18 @@
     var titleErr = ViewData.ModelState.TryGetValue("Title", out var te) && te.Errors.Count > 0;
 }
 <partial name="_SqEmployerNav" />
-<main class="frame">
+<main class="frame page">
+    <div class="phead"><div><h1>Post a flexible shift</h1><p>Short, predictable shifts get matched with more students whose classes leave that time free.</p></div></div>
     <div class="wrap">
-      <h1 class="title">Post a flexible shift</h1>
-      <p class="sub">Short, predictable shifts get matched with more students whose classes leave that time free.</p>
 
       <form class="card" id="shift-form" asp-action="Create" method="post" novalidate>
+        <div class="pf__head"><h2>Shift details</h2><p>Short, predictable shifts get matched with more students. All fields are needed to publish.</p></div>
         <partial name="_SqJobErrors" />
         <input type="hidden" name="WorkMode" value="@(isRemote ? "Remote" : "On-site")" id="work-mode">
 
+        <div class="fpane fpane--a">
+        <p class="fpane__step">Step 1 of 2 · The job</p>
+        <h3 class="pf__legend">The job</h3>
         <div class="f-title@(titleErr ? " is-invalid" : "")">
           <label class="label" for="job-title">Job Title <span class="err" id="job-title-err" role="alert" hidden="@(!titleErr)">Job title is required.</span></label>
           <input class="input" id="job-title" name="Title" type="text" value="@Model.Title" placeholder="Evening Barista (Micro-shift)" aria-describedby="job-title-err">
@@ -68,13 +71,6 @@
           </div>
         </div>
 
-        <div class="f-row3">
-          <div class="f-pay">
-            <label class="label" for="pay">Hourly pay (₱)</label>
-            <input class="input" id="pay" name="HourlyRate" type="number" min="0" step="1" inputmode="numeric" value="@(Model.HourlyRate > 0 ? Model.HourlyRate.ToString("0.##") : "")">
-          </div>
-        </div>
-
         <div class="f-skills">
           <label class="label" for="skill-input">Required skills</label>
           <input class="input" id="skill-input" type="text" placeholder="Type a skill or press Enter" autocomplete="off" list="skill-options">
@@ -90,6 +86,17 @@
                 <span class="skill">@s.Name<button type="button" class="skill__x" aria-label="Remove @s.Name">×</button><input type="hidden" name="SkillTagIds" value="@s.Skill_ID"></span>
             }
             <button class="skill skill--add" type="button">+ Skill</button>
+          </div>
+        </div>
+        </div>
+
+        <div class="fpane fpane--b">
+        <p class="fpane__step">Step 2 of 2 · Pay and place</p>
+        <h3 class="pf__legend">Pay and place</h3>
+        <div class="f-row3">
+          <div class="f-pay">
+            <label class="label" for="pay">Hourly pay (₱)</label>
+            <input class="input" id="pay" name="HourlyRate" type="number" min="0" step="1" inputmode="numeric" value="@(Model.HourlyRate > 0 ? Model.HourlyRate.ToString("0.##") : "")">
           </div>
         </div>
 
@@ -110,10 +117,28 @@
           <textarea class="input" id="desc" name="Description">@Model.Description</textarea>
         </div>
 
+        </div>
+
+        <aside class="psum" aria-label="Shift summary">
+          <div class="psum__box">
+            <h3>Shift summary</h3>
+            <dl class="psum__dl">
+              <div><dt>Job title</dt><dd data-sum="title">Not set</dd></div>
+              <div><dt>Shifts</dt><dd data-sum="shifts">0</dd></div>
+              <div><dt>Schedule</dt><dd data-sum="sched">Fixed</dd></div>
+              <div><dt>Hourly pay</dt><dd data-sum="pay">Not set</dd></div>
+              <div><dt>Openings</dt><dd data-sum="open">1</dd></div>
+              <div><dt>Status</dt><dd><span class="psum__tag">Active on publish</span></dd></div>
+            </dl>
+          </div>
+          <div class="psum__tip"><b>Tip: keep shifts short</b><span>Shifts of 2–4 hours fit between classes and get matched with more students.</span></div>
         <div class="actions">
           <a class="btn btn--ghost" asp-action="Index">Cancel</a>
-          <button class="btn btn--primary" type="submit">Publish Shift</button>
+          <button class="step-btn step-btn--back" type="button" data-step-go="back">Back</button>
+          <button class="btn btn--primary step-btn--next" type="button" data-step-go="next">Next</button>
+          <button class="btn btn--primary step-submit" type="submit">Publish Shift</button>
         </div>
+        </aside>
       </form>
     </div>
 </main>
@@ -135,6 +160,7 @@
 
 @section Scripts {
 <script src="~/js/sq-job-form.js" asp-append-version="true"></script>
+<script src="~/js/sq-form-steps.js" asp-append-version="true"></script>
 <script>
   (function () {
     var form = document.getElementById('shift-form');
@@ -211,3 +237,18 @@
   })();
 </script>
 }
+<script>
+  (function () {
+    var f = document.getElementById('shift-form'); if (!f) return;
+    function v(id) { var e = document.getElementById(id); return e && e.value.trim(); }
+    function set(k, t) { var e = f.querySelector('[data-sum="' + k + '"]'); if (e) e.textContent = t; }
+    function upd() {
+      set('title', v('job-title') || 'Not set');
+      set('shifts', String(f.querySelectorAll('#shifts .shift').length));
+      var r = f.querySelector('[name="ScheduleType"]:checked'); set('sched', r ? r.value : 'Fixed');
+      set('pay', v('pay') ? '\u20B1' + v('pay') + '/hr' : 'Not set');
+      set('open', v('openings') || '1');
+    }
+    f.addEventListener('input', upd); f.addEventListener('change', upd); f.addEventListener('click', function () { setTimeout(upd, 0); }); upd();
+  })();
+</script>

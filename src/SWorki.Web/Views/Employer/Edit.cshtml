@@ -17,15 +17,18 @@
     string Hm(TimeSpan t) => t.ToString(@"hh\:mm");
 }
 <partial name="_SqEmployerNav" />
-<main class="frame">
+<main class="frame page">
+    <div class="phead"><div><a class="phead__back" asp-action="Index">← My listings</a><h1>Edit listing</h1></div><a class="btn btn--gold" asp-action="Create" aria-label="Post a shift">@SWorki.Web.Services.Icons.Mi("plus")<span class="btn__t">Post a shift</span></a></div>
     <div class="wrap">
       <div class="content">
-        <h1 class="title">Edit listing</h1>
-        <a class="post-btn" asp-action="Create"><img src="~/sq/assets/listing/plus-circle.svg" alt="">Post a shift</a>
 
         <form class="card" id="listing-form" asp-action="Edit" asp-route-id="@Model.JobId" method="post" novalidate>
+          <div class="pf__head"><h2>Listing details</h2><p>Students see these details on the job board. Changes apply as soon as you save.</p></div>
           <partial name="_SqJobErrors" />
 
+          <div class="fpane fpane--a">
+          <p class="fpane__step">Step 1 of 2 · The job</p>
+          <h3 class="pf__legend">The job</h3>
           <label class="field">
             <span class="label" style="margin-left:3px">Job Title</span>
             <input class="control" type="text" name="Title" value="@Model.Title">
@@ -77,12 +80,17 @@
             </div>
           </div>
 
+
           <label class="field f-address">
             <span class="label">Address</span>
             <input class="control" type="text" name="Address" value="@Model.Address" id="address">
           </label>
+          </div>
 
-          <p class="shifts-label">Shifts</p>
+          <div class="fpane fpane--b">
+          <p class="fpane__step">Step 2 of 2 · Shifts</p>
+          <h3 class="pf__legend">Shifts and schedule</h3>
+          <p class="label shifts-label">Shifts</p>
           <div class="shifts" id="shifts">
             @for (var i = 0; i < Model.Shifts.Count; i++)
             {
@@ -116,7 +124,7 @@
           <button class="add-shift" type="button" id="add-shift">+ Add Shift</button>
           <p class="summary" id="summary"></p>
 
-          <p class="sched-label" id="sched-label">Schedule type</p>
+          <p class="label sched-label" id="sched-label">Schedule type</p>
           <div class="sched" role="radiogroup" aria-labelledby="sched-label">
             <label class="sched__opt">
               <input type="radio" name="ScheduleType" value="Fixed" checked="@(!isFlexible)">
@@ -136,9 +144,13 @@
             <input class="control" type="number" name="MinShifts" id="min-shifts" min="1" step="1" inputmode="numeric" value="@(isFlexible ? Model.MinShifts : 1)">
           </label>
 
+          </div>
+
           <div class="form-actions">
             <a class="cancel" asp-action="Index">Cancel</a>
-            <button class="save" type="submit">Save a shift</button>
+            <button class="step-btn step-btn--back" type="button" data-step-go="back">Back</button>
+            <button class="save step-btn--next" type="button" data-step-go="next">Next</button>
+            <button class="save step-submit" type="submit">Save changes</button>
           </div>
         </form>
       </div>
@@ -174,6 +186,7 @@
 
 @section Scripts {
 <script src="~/js/sq-job-form.js" asp-append-version="true"></script>
+<script src="~/js/sq-form-steps.js" asp-append-version="true"></script>
 <script>
   (function () {
     var form = document.getElementById('listing-form');
