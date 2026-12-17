@@ -8,7 +8,7 @@ namespace SWorki.Web.Data
 {
     public static class DbInitializer
     {
-        private const string DemoApprovedDomain = "demo.iskolarngbayan.edu.ph";
+        private const string DemoApprovedDomain = "demo.sworki.test";
 
         public static async Task InitializeAsync(
             ApplicationDbContext context,
@@ -241,7 +241,7 @@ namespace SWorki.Web.Data
                 "Active");
 
             // Job B: Hidden / conflicting (On-site, Fixed, Mon 09:30-11:30 - overlaps Mon 09:00-11:00 class)
-            await EnsureJobListingAsync(
+            var conflictingJob = await EnsureJobListingAsync(
                 context,
                 employerProfile2.Employer_ID,
                 "Demo Onsite Desk Conflict",
@@ -282,10 +282,6 @@ namespace SWorki.Web.Data
                 1,
                 "Active");
 
-            var conflictingJob = await context.JobListings.FirstAsync(j =>
-                j.Employer_ID == employerProfile2.Employer_ID &&
-                j.Title == "Demo Onsite Desk Conflict");
-
             var fittingShift = await EnsureJobShiftAsync(context, fittingJob.Job_ID, "Monday", new TimeSpan(14, 0, 0), new TimeSpan(16, 0, 0));
             await EnsureJobShiftAsync(context, conflictingJob.Job_ID, "Monday", new TimeSpan(9, 30, 0), new TimeSpan(11, 30, 0));
             var flexShift = await EnsureJobShiftAsync(context, onsiteFlexJob.Job_ID, "Wednesday", new TimeSpan(13, 0, 0), new TimeSpan(15, 0, 0));
@@ -302,7 +298,8 @@ namespace SWorki.Web.Data
             await EnsureApplicationShiftAsync(context, hiredApp.Application_ID, fixedShift.Shift_ID);
 
             await EnsureJobApplicationAsync(context, onsiteFlexJob.Job_ID, studentProfile2.StudentId, "Declined");
-            await EnsureJobApplicationAsync(context, fittingJob.Job_ID, studentProfile1.StudentId, "Withdrawn");
+            // Withdrawn sits on student 2 so student 1 still sees Jobs A and D in Matched Jobs during the demo.
+            await EnsureJobApplicationAsync(context, conflictingJob.Job_ID, studentProfile2.StudentId, "Withdrawn");
 
             if (logger.IsEnabled(LogLevel.Information))
             {

@@ -108,7 +108,7 @@ public sealed class BeS301DemoSeedTests : IAsyncLifetime
             .ToList();
         Assert.Equal(4, demoJobs.Count);
 
-        var student1User = await userManager.FindByEmailAsync("demo.student1@demo.iskolarngbayan.edu.ph");
+        var student1User = await userManager.FindByEmailAsync("demo.student1@demo.sworki.test");
         Assert.NotNull(student1User);
 
         var controller = ActivatorUtilities.CreateInstance<StudentController>(sp);
@@ -140,6 +140,7 @@ public sealed class BeS301DemoSeedTests : IAsyncLifetime
         }
 
         Assert.Contains("Demo Remote Support Shift", titles);
+        Assert.Contains("Demo Remote Data Assistant", titles);
         Assert.DoesNotContain("Demo Onsite Desk Conflict", titles);
     }
 
