@@ -6,7 +6,8 @@
     ViewData["Title"] = "Applicants";
     ViewData["SqPage"] = "applicants";
     ViewData["SqNav"] = "listings";
-    // FR-06-AC3: the buttons offered for each status
+    // FR-06-AC3: the buttons offered for each status (label shown, status posted); FR-06-AC5: none for final statuses
+    var labels = new Dictionary<string, string> { ["Shortlisted"] = "Shortlist", ["Hired"] = "Hire", ["Declined"] = "Decline" };
     var actions = new Dictionary<string, string[]>
     {
         ["Pending"] = new[] { "Shortlisted", "Declined" },
@@ -45,7 +46,7 @@
                           <h2 class="ap__name">@a.StudentName</h2>
                           <span class="ap__status ap__status--@a.Status.ToLowerInvariant()">@a.Status</span>
                         </div>
-                        <p class="ap__meta">@a.College, year @a.YearLevel</p>
+                        <p class="ap__meta">@a.College · @a.YearLevel</p>
                         <p class="ap__meta">Skills: @string.Join(", ", a.Skills)</p>
                         @if (a.ChosenShifts.Count > 0)
                         {
@@ -59,7 +60,7 @@
                             {
                                 <form asp-action="UpdateApplicationStatus" asp-route-id="@a.ApplicationId" method="post">
                                     <input type="hidden" name="status" value="@status" />
-                                    <button type="submit" class="act@(status == "Declined" ? " act--decline" : "")" aria-label="@status @a.StudentName">@status</button>
+                                    <button type="submit" class="act@(status == "Declined" ? " act--decline" : " act--go")" aria-label="@labels[status] @a.StudentName">@labels[status]</button>
                                 </form>
                             }
                           </div>

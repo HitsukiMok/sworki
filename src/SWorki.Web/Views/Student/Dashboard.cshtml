@@ -2,10 +2,9 @@
 @inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> UserManager
 @using Microsoft.EntityFrameworkCore
 @{
-    // FR-01-AC2 student dashboard. SideQuest design "dashboard": layout only, plus the profile checklist.
-    // Free blocks and the weekly calendar come in through FE-S1-02 (#13), the application tracker
-    // through FE-S2-02 (#17); until then those panels, recommended jobs, ratings and messages show
-    // their empty state.
+    // FR-01-AC2 student dashboard. SideQuest design "dashboard": layout, the profile checklist and the
+    // FR-06 application tracker (FE-S2-02, #17). Free blocks and the weekly calendar come in through
+    // FE-S1-02 (#13); until then those panels, recommended jobs, ratings and messages show their empty state.
     Layout = "_SqLayout";
     ViewData["Title"] = "Student dashboard";
     ViewData["SqPage"] = "dashboard";
@@ -15,6 +14,25 @@
     var profile = user is null ? null : await Db.StudentProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == user.Id);
     var hasClasses = profile is not null && await Db.ClassBlocks.AnyAsync(b => b.Student_ID == profile.StudentId);
     var skillCount = profile is null ? 0 : await Db.StudentSkills.CountAsync(s => s.Student_ID == profile.StudentId);
+
+    // FR-06-AC6: the tracker is read fresh on every open or refresh
+    var applications = profile is null
+        ? new List<SWorki.Web.Models.ViewModels.StudentApplicationItem>()
+        : await Db.JobApplications.AsNoTracking()
+            .Where(a => a.Student_ID == profile.StudentId)
+            .OrderByDescending(a => a.Updated_At)
+            .Select(a => new SWorki.Web.Models.ViewModels.StudentApplicationItem
+            {
+                ApplicationId = a.Application_ID,
+                JobId = a.Job_ID,
+                JobTitle = a.JobListing.Title,
+                CompanyName = a.JobListing.EmployerProfile.Company_Name,
+                Status = a.Status,
+                AppliedAt = a.Applied_At,
+                UpdatedAt = a.Updated_At
+            })
+            .ToListAsync();
+    var openApplications = applications.Count(a => a.Status is "Pending" or "Shortlisted");
 
     var now = DateTime.Now;
     var greeting = now.Hour < 12 ? "Good morning" : now.Hour < 18 ? "Good afternoon" : "Good evening";
@@ -54,7 +72,7 @@
     </div>
     <div class="card metric">
       <div class="metric-top"><span class="metric-label">OPEN APPLICATIONS</span><span class="metric-icon"><img src="~/sq/assets/dashboard/icon-clipboard.svg" alt=""></span></div>
-      <div><p class="metric-value">—</p><p class="metric-detail">Shown once you apply to jobs</p></div>
+      <div><p class="metric-value">@openApplications</p><p class="metric-detail">@(applications.Count == 0 ? "Shown once you apply to jobs" : "Pending or shortlisted")</p></div>
     </div>
     <div class="card metric">
       <div class="metric-top"><span class="metric-label">RATING</span><span class="metric-icon free"><img src="~/sq/assets/dashboard/icon-star.svg" alt=""></span></div>
@@ -81,7 +99,7 @@
           <a class="panel-link" asp-action="Applications">Manage<img src="~/sq/assets/dashboard/icon-chevron-right.svg" alt=""></a>
         </div>
         <div class="divider"></div>
-        <p class="empty">No applications yet.</p>
+        <partial name="_ApplicationTracker" model="applications" view-data='new ViewDataDictionary(ViewData) { ["TrackerLimit"] = 5 }' />
       </section>
     </div>
 

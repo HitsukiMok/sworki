@@ -77,3 +77,25 @@
 .ap__acts form { margin: 0; }
 .ap .act { width: auto; margin: 0; padding: 0 12px 1px; }
 .ap .act--decline { border-color: #e11d48; color: #e11d48; }
+
+/* FE-S2-02: applicant list polish. Status tags per FR-06 status, the next step as the main button,
+   Decline as a secondary red button, and a stacked card at phone width (NFR-03, 360px). */
+.ap { border: 1px solid #dcdcdc; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 16px 20px; }
+.ap-list { gap: 12px; }
+.ap__status { height: 22px; padding: 0 8px; border: 0; border-radius: 4px; font-weight: 600; }
+.ap__status--pending { background: #fbf0cc; color: #8a6500; }
+.ap__status--shortlisted { background: #e6edfa; color: #2f5bb7; }
+.ap__status--hired { background: #e3f1e6; color: #1f7a45; }
+.ap__status--declined { background: #fdecea; color: #b42318; }
+.ap__status--withdrawn { background: #eef0f3; color: #6b7390; }
+.ap__meta { margin-top: 4px; font-size: 13px; line-height: 18px; color: #6b7390; }
+.ap .act { height: 34px; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.ap .act--go { background: #f5c531; border: 1px solid #e0a800; color: #101a40; }
+.ap .act--go:hover { background: #e9b820; }
+.ap .act--decline { background: #fff; border: 1px solid #b42318; color: #b42318; }
+.ap .act--decline:hover { background: #fdecea; }
+.ap .act:focus-visible { outline: 2px solid #101a40; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .ap { flex-direction: column; align-items: stretch; padding: 14px 16px; }
+  .ap__acts { justify-content: flex-start; }
+}

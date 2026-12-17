@@ -1,0 +1,22 @@
+/* SWorki: student application tracker (FR-06-AC6), shared by the dashboard and My Applications. Works at 360px (NFR-03). */
+.trk { list-style: none; margin: 0; padding: 0; }
+.trk__row { display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-top: 1px solid #ececec; }
+.trk__row:first-child { border-top: 0; }
+.trk__main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.trk__job { font-size: 14px; line-height: 20px; font-weight: 600; color: #101a40; overflow-wrap: anywhere; }
+.trk__meta { font-size: 12px; line-height: 16px; color: #6b7390; overflow-wrap: anywhere; }
+.trk__status { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #eef0f3; color: #545b75; }
+.trk__status--pending { background: #fbf0cc; color: #8a6500; }
+.trk__status--shortlisted { background: #e6edfa; color: #2f5bb7; }
+.trk__status--hired { background: #e3f1e6; color: #1f7a45; }
+.trk__status--declined { background: #fdecea; color: #b42318; }
+.trk__status--withdrawn { background: #eef0f3; color: #6b7390; }
+.trk__act { margin: 0; flex: none; }
+.trk__withdraw { height: 32px; padding: 0 12px; border: 1px solid #b42318; border-radius: 6px; background: #fff; color: #b42318; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.trk__withdraw:hover { background: #fdecea; }
+.trk__withdraw:focus-visible { outline: 2px solid #101a40; outline-offset: 2px; }
+@media (max-width: 480px) {
+  .trk__row { flex-wrap: wrap; padding: 12px 16px; gap: 8px; }
+  .trk__main { flex-basis: 100%; }
+  .trk__act { margin-left: auto; }
+}
