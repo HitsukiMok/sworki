@@ -274,5 +274,18 @@
     "assignees": [
       "nicole-partible"
     ]
+  },
+  "FE-S3-01": {
+    "number": 52,
+    "url": "https://github.com/HitsukiMok/sworki/issues/52",
+    "hash": "6555e57198d5de1a",
+    "labels": [
+      "lane:frontend",
+      "size:M",
+      "post-mvp"
+    ],
+    "assignees": [
+      "nicole-partible"
+    ]
   }
 }
