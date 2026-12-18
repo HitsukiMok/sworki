@@ -1058,6 +1058,12 @@ body[data-sq-page="employer"] > * { min-width: 0; max-width: 100%; }
   .auth2 .auth2__pill { margin-bottom: 16px; }
 }
 
+/* Tablets: the tagline column is narrow, so stack the two option cards and let the card grow instead of spilling */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .auth2__card { height: auto; min-height: min(600px, 82vh); }
+  .auth2__login { padding: 32px 32px; }
+  .auth2__choice { grid-template-columns: 1fr; }
+}
 /* Phones: rebrand sizes (Figma "Log in (phone)" 224:12487): 100px logo band, white pill track, 42px controls */
 @media (max-width: 760px) {
   .auth2 .auth2__card { grid-template-rows: 100px minmax(0, 1fr); }
