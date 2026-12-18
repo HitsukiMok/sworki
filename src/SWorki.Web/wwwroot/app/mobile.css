@@ -530,7 +530,7 @@ body.app .page:has(.kanban) .acard__meta { font-size: 12.5px !important; color: 
 [data-sq-page="employer-profile"] .frame.page { padding: 0 0 32px !important; }
 [data-sq-page="employer-profile"] .frame.page > .phead { margin: 0 0 20px !important; }
 [data-sq-page="employer-profile"] .settings { max-width: 760px !important; margin: 0 auto !important; padding: 0 24px !important; display: block !important; }
-html body[data-sq-page="employer-profile"] #profile-form:is(#_, *) { padding: 0 !important; overflow: hidden; display: grid !important; }
+html body[data-sq-page="employer-profile"] #profile-form:is(#_, *) { padding: 0 !important; overflow: hidden; display: grid !important; gap: 0 !important; }
 html body[data-sq-page="employer-profile"] #profile-form .fld:is(#_, *) { margin: 0 !important; padding: 0 !important; border: 0 !important; }
 html body[data-sq-page="employer-profile"] #profile-form .input:is(#_, *) { width: 100% !important; height: 40px !important; min-height: 40px !important; padding: 0 12px !important; border: 1px solid #c4c8cf !important; border-radius: 4px !important; background: #fff !important; box-shadow: none !important; }
 html body[data-sq-page="employer-profile"] #profile-form textarea.field:is(#_, *) { height: auto !important; min-height: 110px !important; padding: 8px 12px !important; }
@@ -822,6 +822,11 @@ html body.app .page:has(.kanban) :is(.btn--primary, .btn--dark):is(#_, *):not(.x
   html body main.page:has(.cojobs) .pfacts:is(#_, *) { grid-template-columns: 1fr 1fr !important; gap: 8px 12px !important; }
 }
 @media (max-width: 760px) { html body[data-sq-page="employer-profile"] main > .phead > button.btn:is(#_, *):not(.x) { display: none !important; } }
+/* Employer profile form (Figma 224:18351 / 224:18470): white, full width with 1px #DCDCDC top/bottom on desktop; 8px-inset card on phones */
+html body[data-sq-page="employer-profile"] #profile-form:is(#_, *):not(.x) { background: #fff !important; border: 0 !important; border-block: 1px solid #dcdcdc !important; }
+@media (max-width: 760px) { html body[data-sq-page="employer-profile"] #profile-form:is(#_, *):not(.x) { border: 1px solid #e3e0d8 !important; border-radius: 8px !important; box-shadow: 0 1px 3px rgba(11, 18, 51, .08) !important; } }
+html body[data-sq-page="employer-profile"] #profile-form .pf__cancel:is(#_, *) { font-weight: 400 !important; color: #0b1233 !important; border-color: #d9d3c4 !important; }
+html body[data-sq-page="employer-profile"] #profile-form .save:is(#_, *) { border: 1px solid #e0a800 !important; }
 @media (max-width: 760px) { html body main.page:has(.cojobs) :is(.lip__main, .lip__side):is(#_, *):not(.x) { width: 100% !important; max-width: none !important; margin: 0 !important; } }
 /* Post a shift / Edit listing, phone + tablet: gap under header, padded footer, compact buttons */
 @media (max-width: 899px) {
