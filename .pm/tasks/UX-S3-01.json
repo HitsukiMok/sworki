@@ -5,7 +5,7 @@
   "milestone": "S3",
   "size": "S",
   "features": [],
-  "assignees": ["Nix"],
+  "assignees": ["Hizuki"],
   "goal": "Write `docs/demo-script.md`: a step-by-step walkthrough of the FSD §5 main flow and the employer flow, using the BE-S3-01 demo accounts, with the expected screen at each step. Collect the final documents for the presentation (FSD §8.2): the FSD, the test results from OP-S3-01 and the Figma wireframes. Screenshots must show synthetic data only (RA 10173).",
   "specRefs": [
     { "path": "docs/FSD.md", "section": "§5 main flow; §8.2 Final presentation" }

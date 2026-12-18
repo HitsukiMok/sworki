@@ -5,7 +5,7 @@
   "milestone": "S3",
   "size": "S",
   "features": [],
-  "assignees": ["Judh"],
+  "assignees": ["Hizuki"],
   "goal": "Triage every bug issue opened in OP-S2-02 and OP-S3-01: confirm that it reproduces, and tag it Must (blocks an FR-01 to FR-06 AC) or minor. Once a fix is merged and deployed, retest it and update its row in `docs/test-results.md`. Per FSD §8.2, Should features (FR-07 onward) are started only if no Must bugs remain open.",
   "specRefs": [
     { "path": "docs/FSD.md", "section": "§8.2 Testing and fixes" }
