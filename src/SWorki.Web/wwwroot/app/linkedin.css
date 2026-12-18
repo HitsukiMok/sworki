@@ -38,7 +38,10 @@ body[data-sq-page] .enav__item { width: auto; height: 52px; padding: 0 12px; }
 body[data-sq-page] .enav__item span { position: static; font-size: 13px; font-weight: 600; }
 body[data-sq-page] .enav__divider { height: 28px; margin: 12px 6px 0; border-left: 1px solid rgba(255, 255, 255, .18); }
 /* Rebrand (Figma "Nav / Employer / Desktop" 230:9893): wordmark, text-only links, 3px gold bar under the active link */
-body[data-sq-page] .enav__logo { gap: 8px; width: auto; margin: 0 0 0 16px; }
+body[data-sq-page] .enav__logo { gap: 8px; width: auto; margin: 0 0 0 32px; }
+body[data-sq-page] .enav__inner { padding-right: 32px; } /* lines up with the 32px page gutter */
+body[data-sq-page] .enav__group--side { margin-right: 0; }
+body[data-sq-page] .enav :is(a, button):focus-visible { outline: 2px solid #f5c531; outline-offset: -2px; }
 body[data-sq-page] .enav__name { font: 600 20px/20px 'Montserrat Alternates', sans-serif; letter-spacing: .4px; color: #fff; }
 body[data-sq-page] .enav__item { flex-direction: row; align-items: center; justify-content: center; padding: 0 12px; color: #c9d1e6; }
 body[data-sq-page] .enav__item:hover { color: #fff; }
@@ -53,6 +56,7 @@ body[data-sq-page] .enav__divider { width: 1px; height: 28px; margin: 12px 4px 0
 .enav__more, .enav__menu:not(:popover-open) { display: none; }
 @media (max-width: 760px) {
   body[data-sq-page] .enav__inner { padding: 0 12px 0 0; }
+  body[data-sq-page] .enav__logo { margin-left: 16px; }
   body[data-sq-page] .enav__items { height: calc(58px + env(safe-area-inset-bottom)); border-top: 1px solid #fff; overflow: hidden; }
   body[data-sq-page] .enav__items .enav__group { display: contents; }
   body[data-sq-page] .enav__items .enav__item { flex: 1 1 0; min-width: 0; height: 58px; padding: 0; flex-direction: column; gap: 3px; }
