@@ -309,7 +309,11 @@
             <div class="schedule-card-header">
                 <div>
                     <h2 class="schedule-card-title">Free blocks</h2>
-                    <p class="schedule-muted">Generated from your classes (using default 08:00-18:00 window until preferences are saved). Fine-tune them if your real availability differs.</p>
+                    <p class="schedule-muted">Generated from your classes. Fine-tune them if your real availability differs.</p>
+                    @if (!(ViewBag.EarliestWorkTime is TimeSpan savedStart && savedStart > TimeSpan.Zero))
+                    {
+                        <p class="schedule-muted">Using the default 08:00-18:00 window until you save your preferences.</p>
+                    }
                 </div>
                 <button type="button" id="toggle-adjust-pref-btn" class="schedule-btn-secondary">+ Adjust</button>
             </div>
