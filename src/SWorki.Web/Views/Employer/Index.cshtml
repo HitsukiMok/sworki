@@ -1,0 +1,9 @@
+@{
+    // FR-04 employer job list (FE-S1-03). The partial loads the listings itself, with shifts and counts.
+    Layout = "_SqLayout";
+    ViewData["Title"] = "My Listings";
+    ViewData["SqPage"] = "employer";
+    ViewData["SqNav"] = "listings";
+}
+<partial name="_SqEmployerNav" />
+<partial name="_SqListings" />

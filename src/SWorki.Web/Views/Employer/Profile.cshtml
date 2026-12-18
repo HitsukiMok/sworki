@@ -1,0 +1,86 @@
+@model EmployerProfileViewModel
+@{
+    // FR-02: employer profile. SideQuest design "employer-profile".
+    // Left out because the backend has no field for them: the email-verification banner,
+    // "About the business" and the permit upload.
+    Layout = "_SqLayout";
+    ViewData["Title"] = "Company profile";
+    ViewData["SqPage"] = "employer-profile";
+    ViewData["SqNav"] = "profile";
+    string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
+    var otherErrors = new[] { Err("BusinessType"), Err("ContactNumber"), Err("BusinessAddress") }.Where(e => e is not null).ToList();
+}
+<partial name="_SqEmployerNav" />
+<main class="frame page">
+    <div class="phead">
+      <div><h1>Company profile</h1><p>How students see your business on SWorki.</p></div>
+      <button class="btn btn--gold" type="submit" form="profile-form">Save profile</button>
+    </div>
+    <div class="settings">
+      <form class="form" id="profile-form" asp-action="Profile" method="post" novalidate aria-labelledby="profile-title">
+        <div class="pf__head">
+          <h2 id="profile-title">Employer profile</h2>
+          <p>Students see this on your listings. Fields marked * are required.</p>
+        </div>
+        <partial name="_SqModelErrors" />
+        @if (otherErrors.Count > 0)
+        {
+            <p class="sq-alert" role="alert">@string.Join(" ", otherErrors)</p>
+        }
+        <fieldset class="pf__group">
+          <legend>Company</legend>
+          <div class="row">
+            <div class="field field--company@(Err("CompanyName") is null ? "" : " is-invalid")">
+              <label class="label" for="CompanyName">Company name *</label>
+              <input class="input" asp-for="CompanyName" type="text" autocomplete="organization" required aria-describedby="company-error">
+              <p class="error" id="company-error" hidden="@(Err("CompanyName") is null)">@(Err("CompanyName") ?? "Please enter your company name.")</p>
+            </div>
+            <div class="field field--type">
+              <label class="label" for="BusinessType">Business type</label>
+              <input class="input" asp-for="BusinessType" type="text">
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="pf__group">
+          <legend>Contact</legend>
+          <div class="row">
+            <div class="field">
+              <label class="label" for="ContactNumber">Contact number</label>
+              <input class="input input--contact" asp-for="ContactNumber" type="tel" autocomplete="tel">
+            </div>
+            <div class="field">
+              <label class="label" for="BusinessAddress">Business address</label>
+              <input class="input input--address" asp-for="BusinessAddress" type="text" autocomplete="street-address">
+            </div>
+          </div>
+        </fieldset>
+        @* Figma's "About the business" description is left out: EmployerProfileViewModel has no field for it. *@
+        <div class="save-row">
+          <a class="pf__cancel" asp-action="Index">Cancel</a>
+          <button class="save" type="submit">Save profile</button>
+        </div>
+      </form>
+    </div>
+</main>
+
+@section Scripts {
+<script>
+  (function () {
+    var form = document.getElementById('profile-form');
+    var company = document.getElementById('CompanyName');
+    var field = company.closest('.field');
+    var error = document.getElementById('company-error');
+    function check() {
+      var ok = company.value.trim() !== '';
+      field.classList.toggle('is-invalid', !ok);
+      company.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      error.hidden = ok;
+      return ok;
+    }
+    company.addEventListener('input', function () { if (!error.hidden) check(); });
+    form.addEventListener('submit', function (e) {
+      if (!check()) { e.preventDefault(); company.focus(); }
+    });
+  })();
+</script>
+}

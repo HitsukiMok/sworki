@@ -27,6 +27,12 @@ namespace SWorki.Web.Data
         {
             base.OnModelCreating(builder);
 
+            // FR-04: JobListing.Employer_ID is the FK to EmployerProfile (EF would otherwise add a shadow EmployerProfileEmployer_ID)
+            builder.Entity<JobListing>()
+                .HasOne(j => j.EmployerProfile)
+                .WithMany()
+                .HasForeignKey(j => j.Employer_ID);
+
             // Iwasan ang multiple cascade paths sa JobApplication at ClassBlock
             builder.Entity<JobApplication>()
                 .HasOne(ja => ja.StudentProfile)
@@ -51,6 +57,10 @@ namespace SWorki.Web.Data
                 .WithMany()
                 .HasForeignKey(js => js.Job_ID)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // FR-02: each account has one matching profile record (FSD §4.1), so UserId is unique
+            builder.Entity<StudentProfile>().HasIndex(p => p.UserId).IsUnique();
+            builder.Entity<EmployerProfile>().HasIndex(p => p.UserId).IsUnique();
 
             // FSD §7.2 join tables: composite primary keys
             builder.Entity<StudentSkill>().HasKey(ss => new { ss.Student_ID, ss.Skill_ID });

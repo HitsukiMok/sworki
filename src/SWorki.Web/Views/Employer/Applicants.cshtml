@@ -1,0 +1,77 @@
+@model SWorki.Web.Models.ViewModels.EmployerApplicantsViewModel
+@{
+    // FR-06-AC6, NFR-05: applicants for one job as a status board (Figma "Employer - Applicants" 232:14460).
+    // The nav has no live Applicants item, so My Listings (where this page is opened from) stays active.
+    Layout = "_SqLayout";
+    ViewData["Title"] = "Applicants";
+    ViewData["SqPage"] = "applicants";
+    ViewData["SqNav"] = "applicants";
+    // FR-06-AC3: the buttons offered for each status (label shown, status posted); FR-06-AC5: none for final statuses
+    var labels = new Dictionary<string, string> { ["Shortlisted"] = "Shortlist", ["Hired"] = "Hire", ["Declined"] = "Decline" };
+    var actions = new Dictionary<string, string[]>
+    {
+        ["Pending"] = new[] { "Shortlisted", "Declined" },
+        ["Shortlisted"] = new[] { "Hired", "Declined" }
+    };
+    // Board columns in FR-06 order; any other status still gets its own column so no applicant is hidden.
+    var lanes = new[] { "Pending", "Shortlisted", "Hired", "Declined", "Withdrawn" }.Union(Model.Applicants.Select(a => a.Status)).ToList();
+    var count = Model.Applicants.Count;
+}
+<partial name="_SqEmployerNav" />
+<main class="frame page">
+    <div class="phead">
+      <div><h1>Applicants</h1><p>@count @(count == 1 ? "applicant" : "applicants") for @Model.JobTitle</p></div>
+      <a class="btn" asp-controller="Employer" asp-action="Index">My listings</a>
+    </div>
+
+    @if (TempData["ApplicationError"] is string applicationError)
+    {
+        <div class="ap-error" role="alert">@applicationError</div>
+    }
+
+    <div class="apb">
+      @foreach (var lane in lanes)
+      {
+          var list = Model.Applicants.Where(a => a.Status == lane).ToList();
+          <section class="apb__lane apb__lane--@lane.ToLowerInvariant()" aria-label="@lane">
+            <h2 class="apb__head"><span class="apb__name">@lane</span><span class="apb__count">@list.Count</span></h2>
+            @if (list.Count == 0)
+            {
+                <p class="apb__empty">No applicants</p>
+            }
+            else
+            {
+                <ul class="ap-list">
+                    @foreach (var a in list)
+                    {
+                        <li class="ap">
+                          <h3 class="ap__name">@a.StudentName</h3>
+                          @* The column already shows the status; kept for screen readers and FR-06 checks. *@
+                          <span class="ap__status ap__status--@a.Status.ToLowerInvariant()">@a.Status</span>
+                          <p class="ap__meta">@a.YearLevel · @a.College</p>
+                          <p class="ap__meta">Skills: @string.Join(", ", a.Skills)</p>
+                          @foreach (var shift in a.ChosenShifts)
+                          {
+                              <p class="ap__shift">@shift</p>
+                          }
+                          <p class="ap__meta">Applied @a.AppliedAt.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture)</p>
+                          @if (actions.TryGetValue(a.Status, out var next))
+                          {
+                              <div class="ap__acts">
+                                @foreach (var status in next)
+                                {
+                                    <form asp-action="UpdateApplicationStatus" asp-route-id="@a.ApplicationId" method="post">
+                                        <input type="hidden" name="status" value="@status" />
+                                        <button type="submit" class="act@(status == "Declined" ? " act--decline" : " act--go")" aria-label="@labels[status] @a.StudentName">@labels[status]</button>
+                                    </form>
+                                }
+                              </div>
+                          }
+                        </li>
+                    }
+                </ul>
+            }
+          </section>
+      }
+    </div>
+</main>

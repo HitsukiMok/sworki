@@ -1,8 +1,384 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    // Landing page: SideQuest design "index", brand text changed to SWorki.
+    Layout = "_SqLayout";
+    ViewData["Title"] = "Work that fits between your classes";
+    ViewData["SqPage"] = "index";
 }
+<div class="site">
+    <div class="deco" aria-hidden="true">
+      <img class="deco__glow-top" src="~/sq/assets/landing/ellipse3.svg" width="1984" height="1881" alt="">
+      <img class="deco__night" src="~/sq/assets/landing/rectangle21.svg" width="1444" height="2418.9" alt="">
+      <span class="deco__sky"></span>
+      <img class="deco__glow-mid" src="~/sq/assets/landing/group58.svg" width="2091" height="1646" alt="">
+      <span class="deco__bleed deco__bleed--l"></span>
+      <span class="deco__bleed deco__bleed--r"></span>
+    </div>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    <header class="wrap header" id="top">
+      <a class="brand" href="~/" aria-label="SWorki home">
+        <span class="brand__mark"><img src="~/sq/assets/app/logo.png" width="59" height="59" alt=""></span>
+        <span class="brand__name">SWorki</span>
+      </a>
+      @* Nav in the Peridona layout: white bar, small uppercase links, a tab hanging over the hero *@
+      <nav class="lnav" aria-label="Landing page">
+        <a class="lnav__link lnav__section" href="#top">Home</a>
+        <a class="lnav__link lnav__section" href="#how-it-works">How it works</a>
+        <a class="lnav__link lnav__section" href="#for-employers">For employers</a>
+        <a class="lnav__link" asp-controller="Account" asp-action="Login">Log in</a>
+        <a class="lnav__join" asp-controller="Account" asp-action="Register">Join now</a>
+      </nav>
+      <div class="htab" aria-hidden="true">
+        <span><svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z" fill="currentColor"/></svg>For working students and flexible employers</span>
+        <span><svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="currentColor"/></svg>Personal data handled under RA 10173</span>
+      </div>
+      <img class="header__rule" src="~/sq/assets/landing/line3.svg" width="1308" height="1" alt="">
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero__band" aria-hidden="true"></div>
+        @{ var week = new[] {
+              ("Mon", new[] { ("class", "CS 140", "8–10 AM", 2), ("free", "Free", "10–1", 3), ("shift", "Barista", "5–8 PM", 3) }),
+              ("Tue", new[] { ("free", "Free", "8–11", 3), ("class", "Math 21", "11–1 PM", 2), ("class", "PE 2", "2–4 PM", 2) }),
+              ("Wed", new[] { ("class", "CS 140", "8–10 AM", 2), ("shift", "Tutor", "1–3 PM", 2), ("shift", "Barista", "5–8 PM", 3) }),
+              ("Thu", new[] { ("class", "Math 21", "9–11 AM", 2), ("free", "Free", "12–5", 4), ("class", "Lab", "6–7 PM", 1) }),
+              ("Fri", new[] { ("free", "Free", "8–12", 3), ("class", "CS 140", "1–3 PM", 2), ("shift", "Barista", "5–8 PM", 3) }) }; }
+        @* Example week (synthetic) stands where the template has its photo. Each block lightens on hover. *@
+        <div class="hero__media">
+          <div class="sched" role="img" aria-label="Example week: classes, free hours and matched shifts">
+            @foreach (var (day, blocks) in week)
+            {
+                <div class="sched__col">
+                  <span class="sched__day">@day</span>
+                  @foreach (var (kind, name, time, h) in blocks)
+                  {
+                      <span class="blk blk--@kind" style="--h:@h"><b>@name</b>@time</span>
+                  }
+                </div>
+            }
+          </div>
+        </div>
+        <div class="hero__copy">
+          <h1 class="hero__title">Work that fits between your <em>classes</em>, not instead of them.</h1>
+          <p class="hero__lede">SWorki matches students with flexible micro-shifts that line up with their actual vacant hours, so you can earn without skipping class.</p>
+          <div class="hero__actions">
+            <a class="hero__btn" asp-controller="Account" asp-action="Register">Create a free account</a>
+            <a class="hero__alt" asp-controller="Account" asp-action="Register" asp-fragment="employer">Post a shift</a>
+          </div>
+        </div>
+      </section>
+
+      @* Phones only (reference "Trust & social proof"). TODO(question): placeholder employer names; replace with real partners before launch. *@
+      <section class="m-only trust" aria-label="Employers on SWorki">
+        <p class="trust__label">Employers hiring students on SWorki</p>
+        <ul class="trust__logos">
+          <li>KapeKuripot</li><li>PixelWorks Digital</li><li>Lakad Logistics</li><li>Tindahan Co.</li><li>Bayani Books</li>
+        </ul>
+      </section>
+
+      <section class="wrap quests" id="how-it-works">
+        <div class="quests__intro">
+          <p class="eyebrow">CLASSES BY DAY</p>
+          <h2 class="section-title">Your free hours become paid hours.</h2>
+          <p>Add your timetable once. SWorki keeps every class blocked off and only shows shifts that fit in between.</p>
+        </div>
+        <p class="abs night-badge">Side quests by night · 4 checkpoints</p>
+        <div class="abs conflicts"><img src="~/sq/assets/landing/group56.svg" width="10" height="7.94703" alt="">0 class conflicts</div>
+        <div class="abs evening">
+          <h3>Evenings are for side quests</h3>
+          <p>Classes end, <b>shifts begin</b>. Matches land in the hours you're actually free.</p>
+          <div class="evening__bars" aria-hidden="true">
+            <img src="~/sq/assets/landing/rectangle34.svg" width="105" height="55.3334" alt="">
+            <img src="~/sq/assets/landing/rectangle35.svg" width="105" height="70.2884" alt="">
+            <img src="~/sq/assets/landing/rectangle36.svg" width="105" height="101.694" alt="">
+            <img src="~/sq/assets/landing/rectangle37.svg" width="105" height="136.09" alt="">
+          </div>
+        </div>
+        <div class="abs wire wire--7" aria-hidden="true"><img src="~/sq/assets/landing/line7.svg" width="273.573" height="77.324" alt=""></div>
+        <div class="abs wire wire--8" aria-hidden="true"><img src="~/sq/assets/landing/line8.svg" width="244.934" height="23.4254" alt=""></div>
+        <div class="abs wire wire--9" aria-hidden="true"><img src="~/sq/assets/landing/line9.svg" width="203.051" height="33.9485" alt=""></div>
+        <div class="abs notif notif--a" aria-hidden="true">PixelWorks Digital shortlisted you</div>
+        <div class="abs notif notif--b" aria-hidden="true"><b>KapeKuripot </b><span>See you Thursday at 5!</span></div>
+        <div class="abs match">
+          <div class="match__text"><b>Evening Barista · MWF 5–8 PM</b><span>KapeKuripot · ₱95/hr</span></div>
+          <span class="match__pill">96% match</span>
+        </div>
+        @* The 4 checkpoints: the student features in the order a student meets them (FR-03, FR-05, FR-06, FR-07),
+           each with a small picture of that screen. Sample data only. Card positions come from the design,
+           in path order down the page: --2, --1, --4, --3. *@
+        @* Phones: the checkpoints pin while you scroll and step through as a flow (one node active, neighbours fading). Desktop: display: contents, no change. *@
+        @* Desktop: progress rail over the checkpoint cards; fills as each step is reached (script below). Phones hide it. *@
+        <div class="qrail" aria-hidden="true">
+          <span class="qrail__fill"></span>
+          @foreach (var (n, label) in new[] { (1, "Build your week"), (2, "Conflict-free jobs"), (3, "Track applications"), (4, "Get verified") })
+          {
+              <span class="qrail__step"><span class="qrail__dot">@n</span><span class="qrail__label">@label</span></span>
+          }
+        </div>
+        <div class="qflow"><div class="qflow__view"><div class="qflow__track">
+        @foreach (var (pos, n, label, body) in new[] {
+            (2, 1, "Build your week", "Add your classes once. Set work hours and a travel buffer."),
+            (1, 2, "Conflict-free jobs", "Shifts that clash with class or travel time stay hidden."),
+            (4, 3, "Track applications", "See each one move: Pending, Shortlisted, Hired."),
+            (3, 4, "Get verified", "Upload your CoR; once verified, employers see your badge.") })
+        {
+            <div class="abs qcard qcard--@(pos)">
+              <span class="qcard__outer"></span><span class="qcard__inner"></span>
+              <span class="qcard__num">@n</span>
+              <div class="qcard__viz" aria-hidden="true">
+                @switch (n)
+                {
+                    case 1: @* FR-03: weekly grid with classes and free time, plus a work preference *@
+                        <div class="cp-week">
+                          @foreach (var (d, col) in new[] {
+                              ("Mon", "cfsf"), ("Tue", "fccf"), ("Wed", "cfsf"), ("Thu", "fcff"), ("Fri", "cfsf"), ("Sat", "ffcf") })
+                          {
+                              <div class="cp-week__col"><i>@d</i>
+                                @foreach (var k in col) { <span class="cp-b cp-b--@k"></span> }
+                              </div>
+                          }
+                        </div>
+                        <p class="cp-pref"><span>Travel buffer · 30 min</span><span>Max 20 hrs/week</span></p>
+                        break;
+                    case 2: @* FR-05: a job that fits, with its 0–100 score, and one hidden for clashing with class *@
+                        <div class="cp-job"><span class="cp-ring" style="--p:96"><b>96</b></span><div><b>Evening Barista</b><span>MWF 5–8 PM · On-site</span></div><em class="cp-ok">Fits</em></div>
+                        <div class="cp-job cp-job--hidden"><span class="cp-ring cp-ring--off"><b>—</b></span><div><b>Library Aide</b><span>Mon 12–2 PM</span></div><em>Clashes with CS 140</em></div>
+                        break;
+                    case 3: @* FR-06: the application status tracker *@
+                        <div class="cp-app"><b>Evening Barista</b><span>KapeKuripot</span><em>Shortlisted</em></div>
+                        <ol class="cp-steps"><li class="is-done">Pending</li><li class="is-now">Shortlisted</li><li>Hired</li></ol>
+                        break;
+                    case 4: @* FR-07: CoR upload, admin check, Verified badge *@
+                        <div class="cp-verify">
+                          <div class="cp-file"><span class="cp-file__icon">PDF</span><div><b>CoR_1st-sem.pdf</b><span>Uploaded · checked by admin</span></div></div>
+                          <span class="cp-arrow"></span>
+                          <span class="cp-badge">✓ Verified Iskolar</span>
+                        </div>
+                        break;
+                }
+              </div>
+              <p class="qcard__label">@label</p>
+              <p class="qcard__body">@body</p>
+            </div>
+        }
+        </div></div></div>
+      </section>
+
+      <section class="wrap employers" id="for-employers">
+        <div class="panel">
+          <div class="panel__copy">
+            <p class="chip-dark">For employers</p>
+            <div class="panel__list">
+              <h2 class="section-title">Hire students who can actually show up.</h2>
+              <p>Every applicant's enrollment is verified by their university</p>
+              <p>Availability is checked against their class schedule before they apply</p>
+              <p>Track applicants from pending to hired on one board</p>
+            </div>
+            <a class="pill-btn pill-btn--post" asp-controller="Account" asp-action="Register" asp-fragment="employer">Post  a shift<img src="~/sq/assets/landing/image5.png" width="30" height="30" alt=""></a>
+          </div>
+          <div class="applicant" aria-label="Example applicant card">
+            <div class="applicant__head">
+              <span class="avatar"><img src="~/sq/assets/landing/group51.svg" width="54" height="53" alt=""><span>JD</span></span>
+              <div class="applicant__who">
+                <p>Juan Dela Cruz</p>
+                <p>3rd Year · BS Computer Science</p>
+              </div>
+              <span class="hired">Hired</span>
+            </div>
+            <div class="applicant__chips">
+              <span class="chip chip--ok">Verified Iskolar</span>
+              <span class="chip chip--fit">Schedule fits · 100% match</span>
+            </div>
+            <div class="applicant__quote"><p>“I'm free every Mon/Wed/Fri evening and comfortable with espresso machines.”</p></div>
+            <div class="applicant__steps" aria-hidden="true">
+              <img src="~/sq/assets/landing/line4.svg" width="157" height="5" alt="">
+              <img src="~/sq/assets/landing/line4.svg" width="157" height="5" alt="">
+              <img src="~/sq/assets/landing/line4.svg" width="157" height="5" alt="">
+            </div>
+            <span class="new-tag">New applicant · 2m ago</span>
+          </div>
+        </div>
+      </section>
+
+      @* Phones only (reference "Testimonials"). TODO(question): synthetic sample quotes; replace with real ones before launch. *@
+      <section class="m-only voices" aria-labelledby="voices-title">
+        <p class="eyebrow">FROM STUDENTS AND EMPLOYERS</p>
+        <h2 class="section-title" id="voices-title">What changes after the first month</h2>
+        <div class="voices__track">
+          @foreach (var (quote, name, role, initials) in new[] {
+              ("I stopped choosing between my 8 AM class and rent money. My shifts start after my last subject.", "Ana R.", "2nd Year · BS Accountancy", "AR"),
+              ("Every applicant already fits our evening rush. No more no-shows because of a surprise quiz.", "Marco T.", "Owner · KapeKuripot (sample)", "MT"),
+              ("The Verified badge got me shortlisted in two days. Tracking each application kept me calm.", "Lia S.", "3rd Year · BS Computer Science", "LS") })
+          {
+              <figure class="voice">
+                <span class="voice__stars" aria-label="5 out of 5">★★★★★</span>
+                <blockquote>“@quote”</blockquote>
+                <figcaption><span class="voice__avatar">@initials</span><span><b>@name</b>@role</span></figcaption>
+              </figure>
+          }
+        </div>
+      </section>
+
+      @* Phones only (reference "FAQ"). Answers restate what this page already says; TODO(question): team to review wording. *@
+      <section class="m-only faq" aria-labelledby="faq-title">
+        <h2 class="section-title" id="faq-title">Questions, answered</h2>
+        <p class="faq__lede">Can't find what you need? Ask us after you <a asp-controller="Account" asp-action="Register">create an account</a>.</p>
+        @foreach (var (q, a) in new[] {
+            ("How does SWorki know when I'm free?", "Add your class timetable once, plus your work hours and a travel buffer. SWorki blocks off every class and only shows shifts that fit in between."),
+            ("Will a shift ever clash with my class?", "No. Shifts that overlap a class or your travel time stay hidden, so you only see ones you can actually take."),
+            ("What does Verified Iskolar mean?", "Upload your Certificate of Registration (CoR). Once an admin checks it, employers see a Verified badge on your profile."),
+            ("How do I follow my applications?", "Each application moves through Pending, Shortlisted and Hired, and you can see where every one stands."),
+            ("How is my personal data handled?", "In line with the Data Privacy Act of 2012 (RA 10173).") })
+        {
+            <details class="faq__item">
+              <summary>@q</summary>
+              <p>@a</p>
+            </details>
+        }
+      </section>
+
+      <section class="cta">
+        <div class="wrap">
+          <img class="cta__glow cta__glow--l" src="~/sq/assets/landing/ellipse6.svg" width="522.4" height="348.4" alt="">
+          <div class="cta__copy">
+            <p class="cta__tag"><span>Quest complete: you're ready</span></p>
+            <h2 class="section-title">Ready for your next side quest?</h2>
+            <p>Add your timetable and see conflict-free shifts in minutes.</p>
+          </div>
+          <img class="cta__glow cta__glow--r" src="~/sq/assets/landing/ellipse6.svg" width="522.4" height="348.4" alt="">
+          <a class="pill-btn pill-btn--create" asp-controller="Account" asp-action="Register">Create a free account<img src="~/sq/assets/landing/image4.png" width="30" height="30" alt=""></a>
+          <a class="text-link" asp-controller="Account" asp-action="Register" asp-fragment="employer">I’m Hiring</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p>SWorki</p>
+        <nav class="m-only footer__cols" aria-label="Footer">
+          <div><b>Students</b><a href="#how-it-works">How it works</a><a asp-controller="Account" asp-action="Register">Join now</a><a asp-controller="Account" asp-action="Login">Log in</a></div>
+          <div><b>Employers</b><a href="#for-employers">Why SWorki</a><a asp-controller="Account" asp-action="Register" asp-fragment="employer">Post a shift</a></div>
+        </nav>
+        <p>Personal data handled in line with the Data Privacy Act of 2012 (RA 10173)</p>
+        <p>© 2026 SWorki</p>
+      </div>
+    </footer>
 </div>
+
+@section Scripts {
+    <script>
+      // Scale the fixed 1440px desktop layout down on narrower (non-phone) screens.
+      (function () {
+        var root = document.documentElement;
+        function fit() { root.style.setProperty('--fit', Math.min(1, root.clientWidth / 1440)); }
+        fit(); window.addEventListener('resize', fit);
+        // Sticky nav gets its background once the page is scrolled
+        var header = document.querySelector('.header');
+        function scrolled() { header.classList.toggle('is-scrolled', window.scrollY > 8); }
+        scrolled(); window.addEventListener('scroll', scrolled, { passive: true });
+
+        // Calm reveal: elements fade/rise once as they enter the viewport. Hidden state is only applied via html.js-rv,
+        // so content stays visible without JS, with reduced motion, or if the observer is unavailable.
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          var sel = '.hero__title, .hero__lede, .hero__actions, .section-title, .faq__item, .panel, .applicant'
+            + (window.matchMedia('(max-width: 767px)').matches ? ', .qflow .qcard' : '');
+          var items = Array.prototype.slice.call(document.querySelectorAll(sel));
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              io.unobserve(e.target); e.target.classList.add('rv-in');
+              setTimeout(function () { e.target.style.transitionDelay = ''; }, 900);
+            });
+          }, { threshold: 0.12 });
+          items.forEach(function (el, i) {
+            el.classList.add('rv'); el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el);
+          });
+          root.classList.add('js-rv');
+        }
+
+        // Phones: checkpoint flow driven by scroll. The flow pins (sticky) while the page scrolls through a runway;
+        // each STEP px of scroll moves one checkpoint. Tap a node to scroll to it. Off on wider screens and with
+        // reduced motion (the cards just stack).
+        var flow = document.querySelector('.qflow');
+        if (flow) {
+          var view = flow.querySelector('.qflow__view'), track = flow.querySelector('.qflow__track'),
+              cards = Array.prototype.slice.call(track.querySelectorAll('.qcard')), STEP = 280, active = -1, ticking = false,
+              phone = window.matchMedia('(max-width: 767px)'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+          var live = function () { return phone.matches && !calm.matches; };
+          var centre = function (k) { return cards[k].offsetTop + cards[k].offsetHeight / 2; };
+          var render = function () {
+            ticking = false;
+            if (!live()) return;
+            var stuck = parseFloat(getComputedStyle(view).top) || 0,
+                f = Math.min(cards.length - 1, Math.max(0, (stuck - flow.getBoundingClientRect().top) / STEP)),
+                k = Math.floor(f), t = f - k, c = k < cards.length - 1 ? centre(k) + (centre(k + 1) - centre(k)) * t : centre(k);
+            track.style.transform = 'translateY(' + (view.clientHeight / 2 - c) + 'px)';
+            var n = Math.round(f);
+            if (n !== active) {
+              active = n;
+              cards.forEach(function (card, j) { card.classList.toggle('is-active', j === n); card.classList.toggle('is-near', Math.abs(j - n) === 1); });
+            }
+          };
+          var queue = function () { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
+          var setup = function () {
+            flow.classList.toggle('is-live', live());
+            active = -1;
+            if (live()) { flow.style.height = (view.offsetHeight + (cards.length - 1) * STEP) + 'px'; render(); }
+            else { flow.style.height = ''; track.style.transform = ''; cards.forEach(function (c) { c.classList.remove('is-active', 'is-near'); }); }
+          };
+          cards.forEach(function (c, k) {
+            c.addEventListener('click', function () {
+              if (!live()) return;
+              var stuck = parseFloat(getComputedStyle(view).top) || 0;
+              window.scrollTo({ top: window.scrollY + flow.getBoundingClientRect().top - stuck + k * STEP + 1, behavior: 'smooth' });
+            });
+          });
+          window.addEventListener('scroll', queue, { passive: true });
+          window.addEventListener('resize', setup);
+          [phone, calm].forEach(function (m) { m.addEventListener('change', setup); });
+          setup();
+        }
+
+        // Desktop: checkpoints unlock in order as the section scrolls in. Each reached card plays its preview,
+        // the rail fills to it, and the newest one is "current". Steps advance one at a time so it reads as a path.
+        var quests = document.querySelector('.quests'), rail = document.querySelector('.qrail');
+        if (quests && rail) {
+          var qcards = Array.prototype.slice.call(quests.querySelectorAll('.qcard')),
+              steps = Array.prototype.slice.call(rail.querySelectorAll('.qrail__step')),
+              wide = window.matchMedia('(min-width: 768px)'), still = window.matchMedia('(prefers-reduced-motion: reduce)'),
+              shown = 0, target = 0, timer = null;
+          var paint = function () {
+            qcards.forEach(function (c, i) { c.classList.toggle('is-reached', i < shown); c.classList.toggle('is-current', i === shown - 1); });
+            steps.forEach(function (s, i) { s.classList.toggle('is-reached', i < shown); s.classList.toggle('is-current', i === shown - 1); });
+            quests.style.setProperty('--fill', shown > 1 ? (shown - 1) / (qcards.length - 1) : 0);
+          };
+          var advance = function () {
+            timer = null;
+            if (shown === target) return;
+            shown += shown < target ? 1 : -1; paint();
+            if (shown !== target) timer = setTimeout(advance, 380);
+          };
+          var measure = function () {
+            if (!wide.matches) return;
+            var line = window.innerHeight * 0.7, n = 0;
+            qcards.forEach(function (c) { if (c.getBoundingClientRect().top + 80 < line) n++; });
+            if (n > target) { target = n; if (!timer) advance(); }   // steps only move forward; they stay lit once reached
+          };
+          var setupProg = function () {
+            var on = wide.matches;
+            quests.classList.toggle('qprog', on && !still.matches);
+            if (!on) { qcards.forEach(function (c) { c.classList.remove('is-reached', 'is-current'); }); return; }
+            if (still.matches) { shown = target = qcards.length; paint(); return; }
+            paint(); measure();
+          };
+          steps.forEach(function (s, i) {
+            s.addEventListener('click', function () { qcards[i].scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+          });
+          window.addEventListener('scroll', function () { requestAnimationFrame(measure); }, { passive: true });
+          window.addEventListener('resize', setupProg);
+          [wide, still].forEach(function (m) { m.addEventListener('change', setupProg); });
+          setupProg();
+        }
+      })();
+    </script>
+}

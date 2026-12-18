@@ -5,13 +5,25 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace SWorki.Tests;
 
 // NFR-02: HTTPS only, and every POST form is protected by an antiforgery token.
-public class Nfr02SecurityTests : IClassFixture<WebApplicationFactory<Program>>
+public class Nfr02SecurityTests
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    // One base factory per class; each test gets its own configured copy.
+    private WebApplicationFactory<Program> _baseFactory = null!;
+    private WebApplicationFactory<Program> _factory = null!;
 
-    public Nfr02SecurityTests(WebApplicationFactory<Program> factory)
+    [OneTimeSetUp]
+    public void CreateBaseFactory() => _baseFactory = new WebApplicationFactory<Program>();
+
+    [OneTimeTearDown]
+    public async Task DisposeBaseFactory() => await _baseFactory.DisposeAsync();
+
+    [TearDown]
+    public async Task DisposeFactory() => await _factory.DisposeAsync();
+
+    [SetUp]
+    public void ConfigureFactory()
     {
-        _factory = factory.WithWebHostBuilder(b =>
+        _factory = _baseFactory.WithWebHostBuilder(b =>
         {
             // Placeholder only; these tests never open a database connection.
             b.UseEnvironment("Testing"); // skips the startup migrate + seed
@@ -20,7 +32,7 @@ public class Nfr02SecurityTests : IClassFixture<WebApplicationFactory<Program>>
         });
     }
 
-    [Fact]
+    [Test]
     public async Task NFR02_HttpRequest_RedirectsToHttps()
     {
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -31,11 +43,11 @@ public class Nfr02SecurityTests : IClassFixture<WebApplicationFactory<Program>>
 
         var response = await client.GetAsync("/");
 
-        Assert.Equal(HttpStatusCode.TemporaryRedirect, response.StatusCode);
-        Assert.Equal("https", response.Headers.Location?.Scheme);
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.TemporaryRedirect));
+        Assert.That(response.Headers.Location?.Scheme, Is.EqualTo("https"));
     }
 
-    [Fact]
+    [Test]
     public async Task NFR02_PostWithoutAntiforgeryToken_Returns400()
     {
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -46,11 +58,11 @@ public class Nfr02SecurityTests : IClassFixture<WebApplicationFactory<Program>>
 
         var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["Input.Email"] = "synthetic.student@example.com",
-            ["Input.Password"] = "NotARealPassword1!",
+            ["Email"] = "synthetic.student@example.com",
+            ["Password"] = "NotARealPassword1!",
         });
-        var response = await client.PostAsync("/Identity/Account/Login", form);
+        var response = await client.PostAsync("/Account/Login", form);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
 }

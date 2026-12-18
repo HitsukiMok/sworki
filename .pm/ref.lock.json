@@ -1,15 +1,15 @@
 {
-  "hash": "ee0f94ff443b9a29",
+  "hash": "e997d09e7a15a2fd",
   "sections": {
     "(top)": "f3876e83f3926dbd",
     "Project": "eccee183899a84dd",
     "Team": "2a142b10cecf09d0",
     "Lanes": "c3ad7c95055db9cf",
     "Sprints": "7cddcd2365f5305a",
-    "Tech stack": "47e4718bd0b45e87",
+    "Tech stack": "e6900c4c96f87b9d",
     "Spec documents": "de3fd0e4c082c315",
     "Definition of done": "6ad5641665198e6e"
   },
-  "signedAt": "2026-11-07T05:00:26.560Z",
+  "signedAt": "2026-12-17T19:39:16.791Z",
   "pending": false
 }

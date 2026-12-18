@@ -1,0 +1,38 @@
+@{
+    // Student nav (Figma "Nav / Student" 230:8666 desktop, 230:9305 phone). Same markup and CSS as the employer nav (.enav).
+    // ViewData["SqNav"]: "dashboard", "schedule", "matches", "applications" or "settings" (Profile).
+    // Messages and Verification have no pages yet, so they stay inert.
+    var current = ViewData["SqNav"] as string;
+    if (current == "settings") current = "profile";
+    string? Cur(string key) => current == key ? "page" : null;
+    string Act(string key) => current == key ? " is-active" : "";
+    string Icon(string key) => current == key ? $"nav-s-{key}-on.svg" : $"nav-s-{key}.svg";
+}
+<header class="enav">
+    <nav class="enav__inner" aria-label="Main">
+      <a class="enav__logo" asp-controller="Student" asp-action="Dashboard" aria-label="SWorki home"><img src="~/sq/assets/app/logo.png" alt=""><span class="enav__name">SWorki</span></a>
+      @* Phones only: Verification, Messages and Sign out move into this "More" menu (popover = light dismiss, no script) *@
+      <button class="enav__more" type="button" popovertarget="enav-more" aria-label="More"><img src="~/sq/assets/app/nav-e-more.svg" width="22" height="22" alt=""></button>
+      <div class="enav__menu" id="enav-more" popover>
+        <a href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-s-verification.svg" width="20" height="20" alt="">Verification</a>
+        <a href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-e-messages.svg" width="20" height="20" alt="">Messages</a>
+        <a href="#" data-signout><img src="~/sq/assets/app/nav-e-signout.svg" width="20" height="20" alt="">Sign out</a>
+      </div>
+      @* .enav__items: display: contents on desktop; the fixed bottom tab bar on phones (responsive.css, linkedin.css) *@
+      <div class="enav__items">
+      <div class="enav__group enav__group--main">
+        <a class="enav__item@(Act("dashboard"))" asp-controller="Student" asp-action="Dashboard" aria-current="@Cur("dashboard")"><img src="~/sq/assets/app/@Icon("dashboard")" width="22" height="22" alt=""><span>Dashboard</span></a>
+        <a class="enav__item@(Act("schedule"))" asp-controller="Student" asp-action="Schedule" aria-current="@Cur("schedule")"><img src="~/sq/assets/app/@Icon("schedule")" width="22" height="22" alt=""><span>My Schedule</span></a>
+        <a class="enav__item@(Act("matches"))" asp-controller="Student" asp-action="Matches" aria-current="@Cur("matches")"><img src="~/sq/assets/app/@Icon("matches")" width="22" height="22" alt=""><span>Job Board</span></a>
+        <a class="enav__item@(Act("applications"))" asp-controller="Student" asp-action="Applications" aria-current="@Cur("applications")"><img src="~/sq/assets/app/@Icon("applications")" width="22" height="22" alt=""><span>Applications</span></a>
+        <a class="enav__item enav__item--messages" href="#" aria-disabled="true" title="Coming soon"><span>Messages</span></a>
+        <a class="enav__item enav__item--messages" href="#" aria-disabled="true" title="Coming soon"><span>Verification</span></a>
+      </div>
+      <div class="enav__divider" aria-hidden="true"></div>
+      <div class="enav__group enav__group--side">
+        <a class="enav__item enav__item--profile@(Act("profile"))" asp-controller="Student" asp-action="Profile" aria-current="@Cur("profile")"><img src="~/sq/assets/app/@(current == "profile" ? "nav-e-profile-on.svg" : "nav-e-profile.svg")" width="22" height="22" alt=""><span>Profile</span></a>
+        <a class="enav__item enav__item--signout" href="#" data-signout><span>Sign Out</span></a>
+      </div>
+      </div>
+    </nav>
+  </header>

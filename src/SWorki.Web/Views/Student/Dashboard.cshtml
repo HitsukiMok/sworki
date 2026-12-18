@@ -1,0 +1,112 @@
+@inject SWorki.Web.Data.ApplicationDbContext Db
+@inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> UserManager
+@using Microsoft.EntityFrameworkCore
+@{
+    // FR-01-AC2 student dashboard. SideQuest design "dashboard": layout, the profile checklist and the
+    // FR-06 application tracker (FE-S2-02, #17). Free blocks and the weekly calendar come in through
+    // FE-S1-02 (#13); until then those panels, recommended jobs, ratings and messages show their empty state.
+    Layout = "_SqLayout";
+    ViewData["Title"] = "Student dashboard";
+    ViewData["SqPage"] = "dashboard";
+    ViewData["SqNav"] = "dashboard";
+
+    var user = await UserManager.GetUserAsync(User);
+    var profile = user is null ? null : await Db.StudentProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == user.Id);
+    var hasClasses = profile is not null && await Db.ClassBlocks.AnyAsync(b => b.Student_ID == profile.StudentId);
+    var skillCount = profile is null ? 0 : await Db.StudentSkills.CountAsync(s => s.Student_ID == profile.StudentId);
+
+    // FR-06-AC6: the tracker is read fresh on every open or refresh
+    var applications = profile is null
+        ? new List<SWorki.Web.Models.ViewModels.StudentApplicationItem>()
+        : await Db.JobApplications.AsNoTracking()
+            .Where(a => a.Student_ID == profile.StudentId)
+            .OrderByDescending(a => a.Updated_At)
+            .Select(a => new SWorki.Web.Models.ViewModels.StudentApplicationItem
+            {
+                ApplicationId = a.Application_ID,
+                JobId = a.Job_ID,
+                JobTitle = a.JobListing.Title,
+                CompanyName = a.JobListing.EmployerProfile.Company_Name,
+                Status = a.Status,
+                AppliedAt = a.Applied_At,
+                UpdatedAt = a.Updated_At
+            })
+            .ToListAsync();
+    var openApplications = applications.Count(a => a.Status is SWorki.Web.Services.ApplicationStatus.Pending or SWorki.Web.Services.ApplicationStatus.Shortlisted);
+
+    var now = DateTime.Now;
+    var greeting = now.Hour < 12 ? "Good morning" : now.Hour < 18 ? "Good afternoon" : "Good evening";
+    var firstName = (user?.Full_Name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+    var monday = now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
+    string Initials(string s) => string.Concat(s.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+
+    var checks = new[] {
+        ("School details", profile is not null && !string.IsNullOrWhiteSpace(profile.College) && !string.IsNullOrWhiteSpace(profile.Year_Level)),
+        ("At least 3 skills", skillCount >= 3),
+        ("Class schedule", hasClasses),
+        ("Enrollment verified", profile?.Verification_Status == "Verified")
+    };
+    var done = checks.Count(c => c.Item2);
+}
+<partial name="_SqStudentNav" />
+@* Figma "Student - Dashboard" 224:11666 / 224:12053, built on the .nd notebook layout in app/linkedin.css.
+   Calendar blocks, the Today list, jobs-that-fit / free-hours numbers and recommended cards need matching
+   and schedule data this view does not load yet, so those panels show their empty state. *@
+<main class="page">
+  <div class="nd">
+    <div class="nd__cover"></div>
+    <div class="nd__head">
+      <div class="nd__intro">
+        <span class="nd__tile" aria-hidden="true">@Initials(user?.Full_Name ?? "")</span>
+        <h1 class="nd__title">@greeting, @firstName</h1>
+        <p class="nd__sub">@now.ToString("dddd, MMMM d")</p>
+      </div>
+      <section class="nd__overview" aria-label="This week">
+        <div class="nd__tiles">
+          <a class="nd__stat nd__stat--dark" asp-action="Matches"><b>—</b><span>Jobs that fit your week</span></a>
+          <a class="nd__stat nd__stat--light" href="/Schedule"><b>—</b><span>Free hours this week</span></a>
+          <a class="nd__stat nd__stat--light" asp-action="Applications"><b>@openApplications</b><span>Applications in progress</span></a>
+        </div>
+      </section>
+    </div>
+
+    <div class="nd__grid">
+      <section class="nd__week" aria-labelledby="nd-cal">
+        <div class="nd__tabs nd__tabs--plain"><span id="nd-cal" aria-current="true">Calendar</span><a href="/Schedule">Edit schedule</a></div>
+        <div class="nd__days">
+          @for (var i = 0; i < 7; i++)
+          {
+              var date = monday.AddDays(i);
+              <span class="@(date == now.Date ? "is-today" : null)" aria-current="@(date == now.Date ? "date" : null)">@date.ToString("ddd")</span>
+          }
+        </div>
+        <p class="nd__empty">@(hasClasses ? "Your classes and free time to work will show here." : "Add your class schedule to see your classes and free time to work here.")</p>
+      </section>
+
+      <section class="nd__jobs" aria-labelledby="nd-rec">
+        <h2 class="nd__bar" id="nd-rec">Recommended for you</h2>
+        <div class="nd__tabs"><span aria-current="true">Gallery</span><a asp-action="Matches">See all jobs</a></div>
+        <p class="nd__empty">No recommendations yet. Jobs that fit your free blocks will appear here.</p>
+      </section>
+
+      <div class="nd__side">
+        <section aria-labelledby="nd-apps">
+          <h2 class="nd__bar" id="nd-apps">Applications</h2>
+          <div class="nd__tabs"><span aria-current="true">All</span><a asp-action="Applications">Open tracker</a></div>
+          <partial name="_ApplicationTracker" model="applications" view-data='new ViewDataDictionary(ViewData) { ["TrackerLimit"] = 5 }' />
+        </section>
+
+        <section class="nd__box" aria-labelledby="nd-prof">
+          <h2 class="nd__bar" id="nd-prof">Profile @done/4</h2>
+          <ul class="nd__checks">
+            @foreach (var (label, ok) in checks)
+            {
+                <li class="@(ok ? "is-done" : null)"><i></i><span>@label</span></li>
+            }
+          </ul>
+          <a class="nd__more" asp-action="Profile">Edit profile</a>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>

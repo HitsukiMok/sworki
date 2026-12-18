@@ -1,6 +1,13 @@
-﻿@{
+@{
+    Layout = "_SqLayout";
     ViewData["Title"] = "Privacy Policy";
+    ViewData["SqPage"] = "simple";
 }
-<h1>@ViewData["Title"]</h1>
-
-<p>Use this page to detail your site's privacy policy.</p>
+<main class="simple">
+    <a class="simple__logo" asp-controller="Home" asp-action="Index"><img src="~/sq/assets/app/logo.png" width="59" height="59" alt="SWorki home"></a>
+    <div class="simple__card">
+        <h1>@ViewData["Title"]</h1>
+        <p>Use this page to detail your site's privacy policy.</p>
+        <a class="simple__back" asp-controller="Home" asp-action="Index">Go to the home page</a>
+    </div>
+</main>

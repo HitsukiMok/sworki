@@ -1,0 +1,464 @@
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/284bb947c5.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/046090ca20.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url(../assets/fonts/395290514d.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url(../assets/fonts/567244088c.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: italic;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../assets/fonts/917695753a.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: italic;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../assets/fonts/f6b684fdd8.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/9f6257e36e.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/fdb05bf0ea.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+/* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
+:root {
+  --ink: #0b1233;
+  --subtle: #665f55;
+  --muted: #71695e;
+  --quiet-dark: #c4bbaf;
+  --line: #ded7cb;
+  --surface: #ffffff;
+  --wash: #f7f4ef;
+  --tile: #f1ece4;
+  --canvas: #efebe4;
+  --on-dark: #faf8f4;
+  --gold: #f5c531;
+  --gold-soft: #f7e3a5;
+  --free: #fbf0cc;
+  --free-edge: #d0a024;
+  --green: #23684e;
+  --green-wash: #e5f2e9;
+  --red: #b82936;
+  --blue: #465bce;
+  --black: #0b1233;
+
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+
+  --radius-tile: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+
+
+  :root {
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-nav: "Plus Jakarta Sans", var(--font-sans);
+  }
+  body { font-family: var(--font-sans); background: var(--canvas); color: var(--ink); }
+  p { margin: 0; }
+
+  /* ---------- Top nav (shared with dashboard.html) ---------- */
+  .topnav {
+    height: 80px;
+    background: #0b1233 url(../assets/app/nav-bg.svg) 0 0 / 100% 100% no-repeat;
+    position: relative;
+    z-index: 2;
+  }
+  .topnav-inner {
+    max-width: 1440px; height: 80px; margin: 0 auto;
+    display: flex; align-items: flex-start; position: relative;
+    padding-right: 7.5px;
+  }
+  .nav-logo { position: absolute; left: 23px; top: 14px; width: 49.82px; height: 51.97px; }
+  .nav-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .nav-links { margin-left: auto; display: flex; align-items: flex-start; height: 80px; }
+  .nav-item {
+    position: relative; width: 60px; height: 80px;
+    display: flex; flex-direction: column; align-items: center;
+    padding-top: 15px;
+    transition: opacity .15s ease;
+  }
+  .nav-item + .nav-item { margin-left: 31px; }
+  .nav-item.ml-32 { margin-left: 32px; }
+  .nav-item .ico { height: 36px; display: flex; align-items: center; justify-content: center; }
+  .nav-item .ico img { flex: none; max-width: none; }
+  .nav-item span {
+    font-family: var(--font-nav); font-weight: 700; font-size: 10px; line-height: normal;
+    letter-spacing: .5px; color: #fff; white-space: nowrap; position: relative; top: 1px;
+  }
+    .nav-item.ml-32 span, .nav-divider ~ .nav-item span { top: 2px; }
+  .nav-item:not(.active):hover { opacity: .75; }
+  .nav-item:not(.active):hover span { color: var(--gold); }
+  .nav-item .underline { position: absolute; left: 50%; bottom: 0; width: 64px; height: 3px; transform: translateX(-50%); }
+  .nav-divider { position: relative; width: 2px; height: 59px; margin: 10px 0 0 23.5px; flex: none; }
+  .nav-divider img { position: absolute; left: 50%; top: 50%; width: 61px; height: 2px; max-width: none; transform: translate(-50%, -50%) rotate(-90deg); }
+  .nav-divider + .nav-item { margin-left: 20px; }
+  .nav-item.signout { margin-left: 16px; }
+  .nav-item.profile { margin-left: 9.5px; }
+
+  /* ---------- Page ---------- */
+  .page { width: 1198px; max-width: calc(100% - 32px); margin: 31px auto 0; padding-bottom: 34px; }
+
+  /* verify banner (from applications.html) */
+  .banner {
+    display: flex; align-items: center; flex-wrap: wrap; min-height: 47px; padding: 0 16px 0 27.6px;
+    background: rgba(244,210,106,.75); border: 1px solid rgba(77,74,74,.75); border-radius: 14px;
+    font: 400 15px/18px "Inter", sans-serif; color: #0b1233;
+  }
+  .banner .resend { font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
+  .banner .resend:hover, .banner .resend:focus-visible { text-decoration: underline; }
+  .banner .sent { margin-left: 12px; font-weight: 600; color: var(--green); }
+  .banner .sent[hidden] { display: none; }
+
+  .col { width: 932px; max-width: 100%; margin: 0 auto; position: relative; left: -1px; }
+  .page-title { margin: 11px 0 0; font: 700 40px/48px "Inter", sans-serif; color: #0b1233; }
+  .page-sub { margin: 9px 0 0; font: 400 20px/24px "Inter", sans-serif; color: #0b1233; }
+
+  /* ---------- Profile card ---------- */
+  .card {
+    margin-top: 30px; min-height: 710px; padding: 40px 65px 27px 43px;
+    background: #fff; border: 1px solid rgba(77,74,74,.5); border-radius: 5px;
+  }
+  .card h2 { margin: 0 0 0 -3px; font: 600 24px/29px "Inter", sans-serif; color: #0b1233; }
+  .label { display: block; font: 500 20px/24px "Inter", sans-serif; color: #0b1233; }
+  .label .opt { font-weight: 300; }
+  .field {
+    display: block; width: 100%; height: 41px; padding: 0 18px;
+    background: #fffcf4; border: 1px solid #f5c531; border-radius: 10px; outline: none;
+    font: 500 20px/24px "Inter", sans-serif; color: #0b1233;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field::placeholder { color: #a9a9a9; opacity: 1; }
+  .field:focus, .field:focus-within { border-color: #d0a024; box-shadow: 0 0 0 3px rgba(245,197,49,.25); }
+
+  .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; margin-top: 12px; align-items: end; }
+  .row .label.id { margin-bottom: 4px; }
+  .row .label.year { margin-bottom: 10px; }
+  select.field {
+    padding-left: 19px; font-weight: 300; cursor: pointer;
+    -webkit-appearance: none; -moz-appearance: none; appearance: none;
+  }
+
+  .label.college { margin: 33px 0 0 3px; }
+  .college-input { margin-top: 5px; }
+
+  .label.skills { margin: 36px 0 0 -4px; }
+  .skills-field { margin-top: 11px; height: auto; min-height: 41px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 18px; cursor: text; }
+  .skills-field input { flex: 1 1 120px; min-width: 0; height: 27px; padding: 0; border: 0; outline: none; background: transparent; font: inherit; color: #0b1233; }
+  .skill {
+    display: inline-flex; align-items: center; gap: 4px; height: 27px; padding: 0 6px 0 12px;
+    background: #f5c531; border-radius: 8px; font: 400 15px/18px "Inter", sans-serif; color: #0b1233; white-space: nowrap;
+  }
+  .skill button { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; color: #0b1233; }
+  .skill button:hover { background: rgba(0,0,0,.12); }
+
+  .suggest { display: flex; flex-wrap: wrap; gap: 7px 7.33px; margin-top: 7px; }
+  .add-skill {
+    width: 66px; height: 25px; padding: 0 0 0 12px; text-align: left;
+    background: #f5c531; border-radius: 8px; font: 400 15px/18px "Inter", sans-serif; color: #0b1233;
+    transition: background-color .15s ease;
+  }
+  .add-skill:hover { background: #e9b820; }
+  .help { margin: 39px 0 0 2px; font: 300 14px/17px "Inter", sans-serif; color: rgba(11, 18, 51,.5); }
+
+  .label.bio { margin-top: 16px; }
+  textarea.field { margin-top: 8px; width: calc(100% - 4px); height: 103px; padding: 12px 20px; resize: vertical; font-weight: 300; }
+
+  .save-row { display: flex; align-items: center; gap: 16px; margin: 29px 0 0 -1px; }
+  .save {
+    width: 160px; height: 42px; padding: 0 0 0 21px; text-align: left;
+    background: #f5c531; border: 1px solid #f7e3a5; border-radius: 12px;
+    font: 700 20px/24px "Inter", sans-serif; color: #0b1233;
+    transition: background-color .15s ease;
+  }
+  .save:hover { background: #e9b820; }
+  .saved { font: 600 16px/20px "Inter", sans-serif; color: var(--green); }
+  .saved[hidden] { display: none; }
+
+  :focus-visible { outline: 2px solid #d0a024; outline-offset: 2px; }
+  .field:focus-visible, .skills-field input:focus-visible { outline: none; }
+/* SWorki addition: server-side error messages (no design for these) */
+.sq-alert { margin: 0 0 16px; padding: 10px 14px; border: 1px solid #b82936; border-radius: 8px; background: #fff6f6; color: #b82936; font-size: 15px; line-height: 20px; }
+.sq-alert:empty { display: none; }
+
+/* ===== Rebrand: Student edit profile (Figma 232:16762 desktop, 232:16958 phone) ===== */
+html body[data-sq-page="settings"] main.page.sp:is(#_, *) {
+  zoom: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 0 48px !important;
+  background: #f6f3ec !important;
+  min-height: calc(100vh - 52px);
+  color: #0b1233;
+}
+html body[data-sq-page="settings"] main.page.sp > .phead:is(#_, *):not(.x):not(.y):not(.z):not(.w) {
+  zoom: 1 !important;
+  background: #0b1233 !important;
+  color: #fff !important;
+  height: 96px !important;
+  min-height: 96px !important;
+  max-height: none !important;
+  padding: 20px 32px !important;
+  margin: 0 !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.sp .phead h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; color: #fff; }
+.sp .phead p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #c9cde0; overflow-wrap: anywhere; }
+
+html body[data-sq-page="settings"] main.page.sp > .sp-col:is(#_, *) {
+  width: 620px;
+  max-width: calc(100% - 48px);
+  margin: 0 auto !important;
+  padding: 36px 0 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Profile setup card */
+html body[data-sq-page="settings"] .sp-setup:is(#_, *) {
+  background: #fff !important;
+  border: 1px solid #ece8e0 !important;
+  border-radius: 8px !important;
+  padding: 16px 20px 18px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+.sp-setup__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sp-setup__head h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: #0b1233; }
+.sp-setup__count { font-size: 12px; line-height: 18px; color: #6b7390; white-space: nowrap; }
+.sp-steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.sp-step { border-top: 2px solid #e6e2da; padding-top: 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sp-step.is-done { border-top-color: #0b1233; }
+.sp-step__n { font-size: 10px; line-height: 16px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6b7390; }
+.sp-step__l { font-size: 12px; line-height: 18px; color: #3b4263; }
+
+/* Form card */
+html body[data-sq-page="settings"] #profile-form.sp-form:is(#_, *) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  background: #fff !important;
+  border: 1px solid #ece8e0 !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+.sp-form__head { background: #0b1233; padding: 20px 24px; color: #fff; }
+.sp-form__head h2 { margin: 0 !important; font-size: 18px !important; line-height: 24px; font-weight: 600 !important; color: #fff !important; }
+.sp-form__head p { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: #c9cde0; }
+#profile-form.sp-form .sp-sec {
+  margin: 0;
+  padding: 16px 22px 18px;
+  border: 0;
+  border-top: 1px solid #ece8e0;
+  min-width: 0;
+}
+#profile-form.sp-form .sp-legend {
+  float: left;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #0b1233;
+}
+#profile-form.sp-form .sp-legend::before { content: ""; width: 3px; height: 14px; border-radius: 1px; background: #f5c531; flex: none; }
+#profile-form.sp-form .sp-legend + * { clear: both; }
+#profile-form.sp-form .label { display: block; margin: 0 0 6px !important; font-size: 12.5px !important; line-height: 18px; font-weight: 700 !important; color: #404650 !important; }
+#profile-form.sp-form .label.college, #profile-form.sp-form .label.skills { margin-top: 14px !important; }
+.sp-req { color: #b82936; font-weight: 700; }
+#profile-form.sp-form .row { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 !important; }
+#profile-form.sp-form .field,
+#profile-form.sp-form select.field,
+#profile-form.sp-form .college-input {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: #0b1233 !important;
+  background: #fff !important;
+  border: 1px solid #d9d3c4 !important;
+  border-radius: 4px !important;
+}
+#profile-form.sp-form select.field { color: #0b1233 !important; }
+#profile-form.sp-form .skills-field {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  height: auto; min-height: 36px; padding: 3px 8px !important;
+  border: 1px solid #d9d3c4 !important; border-radius: 4px !important; background: #fff !important;
+}
+#profile-form.sp-form .skills-field input { height: 28px; font-size: 13px; }
+#profile-form.sp-form .skill {
+  height: 26px; padding: 0 4px 0 10px !important; gap: 4px;
+  font-size: 12.5px !important; font-weight: 600 !important;
+  color: #0b1233 !important; background: #fbf0cc !important; border: 1px solid #e0a800 !important; border-radius: 4px !important;
+}
+#profile-form.sp-form .suggest { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px !important; }
+#profile-form.sp-form .add-skill {
+  height: 24px; padding: 0 10px !important; width: auto;
+  font-size: 12px !important; font-weight: 600 !important; color: #0b1233 !important;
+  background: #fff !important; border: 1px solid #cfcbc2 !important; border-radius: 12px !important;
+}
+#profile-form.sp-form .add-skill[hidden] { display: none !important; }
+#profile-form.sp-form .help { margin-top: 8px !important; font-size: 12px !important; color: #6b7390 !important; }
+#profile-form.sp-form .sq-alert { margin: 0 0 12px; }
+
+#profile-form.sp-form .sp-foot {
+  display: flex !important;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin: 0 !important;
+  padding: 16px 22px;
+  background: #f6f3ec;
+  border-top: 1px solid #ece8e0;
+}
+#profile-form.sp-form .sp-cancel {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px; padding: 0 14px;
+  border: 1px solid #d9d3c4; border-radius: 6px; background: #fff;
+  color: #0b1233; font-size: 14px; font-weight: 600; text-decoration: none;
+}
+#profile-form.sp-form .save {
+  height: 32px !important; min-height: 32px !important; padding: 0 16px !important;
+  font-size: 14px !important; font-weight: 600 !important;
+  color: #fff !important; background: #0b1233 !important; border: 0 !important; border-radius: 6px !important;
+}
+#profile-form.sp-form .saved { font-size: 13px; font-weight: 600; color: #1f7a4d; }
+
+/* Delete account */
+html body[data-sq-page="settings"] .sp-danger:is(#_, *) {
+  margin: 0 !important;
+  min-height: 0 !important;
+  padding: 18px 22px !important;
+  background: #fff !important;
+  border: 1px solid #ece8e0 !important;
+  border-radius: 8px !important;
+}
+.sp-danger h2 { margin: 0 0 4px !important; font-size: 16px !important; line-height: 22px; font-weight: 600; color: #0b1233; }
+.sp-danger .danger__text { margin: 0 0 12px; font-size: 13px; line-height: 18px; color: #6b7390; }
+.sp-danger .danger__btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px; padding: 0 14px;
+  border: 1px solid #f1c9ce; border-radius: 6px; background: #fff;
+  color: #b82936; font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.sp-danger .danger__btn:hover { background: #fdf2f3; }
+
+@media (max-width: 760px) {
+  html body[data-sq-page="settings"] main.page.sp:is(#_, *) { padding-bottom: 88px !important; }
+  html body[data-sq-page="settings"] main.page.sp > .phead:is(#_, *):not(.x):not(.y):not(.z):not(.w) {
+    height: auto !important; min-height: 73px !important; padding: 14px 16px !important;
+  }
+  .sp .phead h1 { font-size: 20px; line-height: 25px; }
+  .sp .phead p { font-size: 13px; line-height: 18px; margin-top: 2px; }
+  html body[data-sq-page="settings"] main.page.sp > .sp-col:is(#_, *) {
+    width: auto; max-width: none; padding: 16px 8px 0 !important; gap: 12px;
+  }
+  .sp-steps { grid-template-columns: 1fr; gap: 10px; }
+  .sp-form__head { padding: 16px; }
+  #profile-form.sp-form .sp-sec { padding: 16px; }
+  #profile-form.sp-form .row { grid-template-columns: 1fr !important; gap: 12px; }
+  #profile-form.sp-form .sp-foot { padding: 14px 16px; }
+  #profile-form.sp-form .skill { height: 22px; font-size: 12px !important; }
+  #profile-form.sp-form .add-skill { height: 22px; font-size: 12px !important; }
+  html body[data-sq-page="settings"] .sp-danger:is(#_, *) { padding: 16px !important; }
+}
+
+/* Beat mobile.css "one border per field" reset (html body[data-sq-page] #profile-form .field) */
+html body[data-sq-page="settings"] #profile-form.sp-form :is(input.field, select.field, .skills-field):is(#_, *):not(.q) {
+  border: 1px solid #d9d3c4 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+html body[data-sq-page="settings"] #profile-form.sp-form :is(input.field, select.field):is(#_, *):not(.q) { padding: 0 12px !important; }
+html body[data-sq-page="settings"] #profile-form.sp-form .skills-field:is(#_, *):not(.q) { padding: 3px 8px !important; }
+html body[data-sq-page="settings"] #profile-form.sp-form :is(input.field, select.field, .skills-field):is(#_, *):not(.q):focus,
+html body[data-sq-page="settings"] #profile-form.sp-form .skills-field:is(#_, *):not(.q):focus-within {
+  border-color: #0b1233 !important;
+  box-shadow: 0 0 0 2px rgba(245, 197, 49, .45) !important;
+}
+
+
+/* E25/E26 recheck: beat linkedin.css "#profile-form h2 { margin: 0 0 20px !important }" and "body h2 { font-size: 20px !important }" */
+html body[data-sq-page="settings"] #profile-form.sp-form .sp-form__head h2 { margin: 0 !important; line-height: 25px !important; }
+html body[data-sq-page="settings"] #profile-form.sp-form .sp-form__head p { margin-top: 0 !important; line-height: 23px !important; }
+html body[data-sq-page="settings"] .sp-setup__head h2 { font-size: 18px !important; font-weight: 600 !important; line-height: 24px !important; }

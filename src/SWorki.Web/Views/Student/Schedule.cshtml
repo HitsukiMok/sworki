@@ -1,0 +1,475 @@
+@using System.Text.Json
+@using SWorki.Web.Models
+@using SWorki.Web.Services
+@{
+    ViewData["Title"] = "My class schedule";
+    ViewData["SqPage"] = "schedule";
+    ViewData["SqNav"] = "schedule";
+
+    var classBlocks = ViewBag.ClassBlocks as List<ClassBlock> ?? new List<ClassBlock>();
+    var earliestWork = ViewBag.EarliestWorkTime is TimeSpan ew && ew > TimeSpan.Zero ? ew : new TimeSpan(8, 0, 0);
+    var latestWork = ViewBag.LatestWorkTime is TimeSpan lw && lw > TimeSpan.Zero ? lw : new TimeSpan(18, 0, 0);
+    var travelBuffer = ViewBag.TravelBufferMinutes is int tb ? tb : 0;
+    var maxHours = ViewBag.MaxHoursPerWeek is int mh && mh > 0 ? mh : 20;
+    var locationPref = ViewBag.LocationPreference as string;
+    if (string.IsNullOrWhiteSpace(locationPref))
+    {
+        locationPref = "Either";
+    }
+
+    var scheduleError = TempData["ScheduleError"] as string;
+    var scheduleSuccess = TempData["ScheduleSuccess"] as string;
+
+    var days = ClassBlockValidator.AllowedDays;
+    var dayShortLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Monday"] = "M",
+        ["Tuesday"] = "T",
+        ["Wednesday"] = "W",
+        ["Thursday"] = "Th",
+        ["Friday"] = "F",
+        ["Saturday"] = "Sa"
+    };
+
+    var dayToIsoDate = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Monday"] = "2026-01-05",
+        ["Tuesday"] = "2026-01-06",
+        ["Wednesday"] = "2026-01-07",
+        ["Thursday"] = "2026-01-08",
+        ["Friday"] = "2026-01-09",
+        ["Saturday"] = "2026-01-10"
+    };
+
+    // Compute per-day free time windows from [earliestWork, latestWork] minus class blocks + travelBuffer
+    var bufferSpan = TimeSpan.FromMinutes(travelBuffer);
+    var freeSlotsByDay = new Dictionary<string, List<(TimeSpan Start, TimeSpan End)>>(StringComparer.OrdinalIgnoreCase);
+
+    foreach (var day in days)
+    {
+        var dayFreeSlots = new List<(TimeSpan Start, TimeSpan End)>();
+
+        if (latestWork > earliestWork)
+        {
+            var busyIntervals = classBlocks
+                .Where(b => string.Equals(b.Day_Of_Week, day, StringComparison.OrdinalIgnoreCase))
+                .Select(b => (
+                    Start: b.Start_Time - bufferSpan < earliestWork ? earliestWork : b.Start_Time - bufferSpan,
+                    End: b.End_Time + bufferSpan > latestWork ? latestWork : b.End_Time + bufferSpan
+                ))
+                .Where(x => x.End > x.Start)
+                .OrderBy(x => x.Start)
+                .ToList();
+
+            var cursor = earliestWork;
+            foreach (var busy in busyIntervals)
+            {
+                if (busy.Start > cursor)
+                {
+                    dayFreeSlots.Add((cursor, busy.Start));
+                }
+                if (busy.End > cursor)
+                {
+                    cursor = busy.End;
+                }
+            }
+
+            if (latestWork > cursor)
+            {
+                dayFreeSlots.Add((cursor, latestWork));
+            }
+        }
+
+        freeSlotsByDay[day] = dayFreeSlots;
+    }
+
+    var calendarEvents = new List<object>();
+
+    // Free time rendered in the background so class blocks stay visible and never covered
+    foreach (var day in days)
+    {
+        if (!dayToIsoDate.TryGetValue(day, out var isoDate))
+        {
+            continue;
+        }
+
+        foreach (var slot in freeSlotsByDay[day])
+        {
+            calendarEvents.Add(new
+            {
+                id = $"free-{day}-{slot.Start:hhmm}",
+                title = $"Free {slot.Start:hh\\:mm}-{slot.End:hh\\:mm}",
+                start = $"{isoDate}T{slot.Start:hh\\:mm\\:ss}",
+                end = $"{isoDate}T{slot.End:hh\\:mm\\:ss}",
+                display = "background",
+                backgroundColor = "#fbf0cc",
+                borderColor = "#ecd486",
+                extendedProps = new { kind = "free", dayOfWeek = day }
+            });
+        }
+    }
+
+    foreach (var block in classBlocks)
+    {
+        if (dayToIsoDate.TryGetValue(block.Day_Of_Week, out var isoDate))
+        {
+            calendarEvents.Add(new
+            {
+                id = $"class-{block.Block_ID}",
+                title = $"{block.Course_Code} ({block.Start_Time:hh\\:mm}-{block.End_Time:hh\\:mm})",
+                start = $"{isoDate}T{block.Start_Time:hh\\:mm\\:ss}",
+                end = $"{isoDate}T{block.End_Time:hh\\:mm\\:ss}",
+                backgroundColor = "#0b1233",
+                borderColor = "#0b1233",
+                textColor = "#ffffff",
+                extendedProps = new
+                {
+                    kind = "class",
+                    blockId = block.Block_ID,
+                    courseCode = block.Course_Code,
+                    dayOfWeek = block.Day_Of_Week,
+                    startTime = block.Start_Time.ToString(@"hh\:mm"),
+                    endTime = block.End_Time.ToString(@"hh\:mm")
+                }
+            });
+        }
+    }
+
+    var calendarEventsJson = JsonSerializer.Serialize(calendarEvents);
+}
+
+<partial name="_SqStudentNav" />
+
+<main class="page sk">
+    <div class="phead">
+        <div>
+            <h1>My schedule</h1>
+            <p>Add your classes and when you can work. Jobs that clash with class never show up.</p>
+        </div>
+        <div class="sk-actions">
+            @* Button text stays "Matched Jobs" (FR-03-AC4 test); Figma says "See matching jobs" *@
+            <a asp-controller="Student" asp-action="Matches" class="btn">Matched Jobs</a>
+            <a href="#classes" class="btn">Edit schedule</a>
+            <button type="button" id="toggle-add-class-btn" class="btn btn--gold">Add class</button>
+        </div>
+    </div>
+
+    <form id="schedule-preferences-form" action="/Schedule/SavePreferences" method="post" class="sk-prefs" aria-label="Work preferences">
+        @Html.AntiForgeryToken()
+        <button type="button" class="sk-prefs__toggle" id="sk-prefs-toggle" aria-expanded="false" aria-controls="sk-prefs-fields"><span>Work preferences</span><span class="sk-prefs__chev" aria-hidden="true">&#9662;</span></button>
+        <h2 class="sk-prefs__title">Work preferences</h2>
+        <div class="sk-prefs__fields" id="sk-prefs-fields">
+        <div class="sk-field">
+            <label for="EarliestWorkTime">Earliest start</label>
+            <input id="EarliestWorkTime" name="earliestWorkTime" type="time" required value="@earliestWork.ToString(@"hh\:mm")" />
+        </div>
+        <div class="sk-field">
+            <label for="LatestWorkTime">Latest end</label>
+            <input id="LatestWorkTime" name="latestWorkTime" type="time" required value="@latestWork.ToString(@"hh\:mm")" />
+        </div>
+        <fieldset class="sk-field">
+            <legend>Travel time around on-site shifts</legend>
+            <div class="sk-chips">
+                @foreach (var (mins, text) in new[] { (0, "None"), (30, "30 min"), (60, "60 min"), (90, "90 min") })
+                {
+                    <label class="sk-chip"><input type="radio" name="travelBufferMinutes" value="@mins" checked="@(travelBuffer == mins)" /><span>@text</span></label>
+                }
+            </div>
+        </fieldset>
+        <div class="sk-field">
+            <label for="MaxHoursPerWeek">Max hours a week</label>
+            <input id="MaxHoursPerWeek" name="maxHoursPerWeek" type="number" min="1" max="168" required class="sk-num" value="@maxHours" />
+        </div>
+        <fieldset class="sk-field">
+            <legend>Where you'd like to work</legend>
+            <div class="sk-chips">
+                @foreach (var mode in new[] { "On-site", "Remote", "Either" })
+                {
+                    var id = $"pref-mode-{mode.ToLowerInvariant().Replace("-", "")}";
+                    <label class="sk-chip" for="@id"><input type="radio" name="locationPreference" id="@id" value="@mode" checked="@(string.Equals(locationPref, mode, StringComparison.OrdinalIgnoreCase))" /><span>@mode</span></label>
+                }
+            </div>
+        </fieldset>
+        <button type="submit" class="btn btn--gold sk-prefs__save">Save</button>
+        </div>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(scheduleError))
+    {
+        <div class="schedule-alert schedule-alert--error" role="alert" data-testid="schedule-error">
+            @scheduleError
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(scheduleSuccess))
+    {
+        <div class="schedule-alert schedule-alert--success" role="status" data-testid="schedule-success">
+            @scheduleSuccess
+        </div>
+    }
+
+    <div class="sk-body">
+        <div class="sk-main">
+            <section class="sk-card" aria-labelledby="sk-week">
+                <div class="sk-card__head">
+                    <div>
+                        <h2 id="sk-week">This week</h2>
+                        <p>Monday to Saturday</p>
+                    </div>
+                    <span class="sk-count">@classBlocks.Count @(classBlocks.Count == 1 ? "class" : "classes")</span>
+                </div>
+                <div class="schedule-calendar-scroll">
+                    <div id="sworki-weekly-calendar" class="schedule-calendar-box" aria-label="Weekly class schedule"></div>
+                </div>
+                <div class="sk-legend"><span><i class="is-class"></i>Class</span><span><i class="is-free"></i>Free time</span></div>
+            </section>
+
+            <section class="sk-card" id="classes" aria-labelledby="sk-classes">
+                <div class="sk-card__head">
+                    <div>
+                        <h2 id="sk-classes">Classes</h2>
+                        <p>Add, change or remove a class.</p>
+                    </div>
+                </div>
+
+            <div id="add-class-panel" class="schedule-subpanel">
+                <form action="/Schedule/AddClassBlock" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="schedule-form-grid">
+                        <div class="schedule-field">
+                            <label for="AddCourseCode" class="schedule-label">Course code</label>
+                            <input id="AddCourseCode" name="CourseCode" type="text" maxlength="30" required
+                                   class="schedule-input" placeholder="Course code (e. g. CS 101)" />
+                        </div>
+                        <div class="schedule-field">
+                            <label for="AddDayOfWeek" class="schedule-label">Day</label>
+                            <select id="AddDayOfWeek" name="DayOfWeek" class="schedule-select" required>
+                                @foreach (var day in days)
+                                {
+                                    <option value="@day">@dayShortLabels[day] &mdash; @day</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="schedule-field">
+                            <label for="AddStartTime" class="schedule-label">Start</label>
+                            <input id="AddStartTime" name="StartTime" type="time" required
+                                   class="schedule-input" value="08:00" />
+                        </div>
+                        <div class="schedule-field">
+                            <label for="AddEndTime" class="schedule-label">End</label>
+                            <input id="AddEndTime" name="EndTime" type="time" required
+                                   class="schedule-input" value="09:30" />
+                        </div>
+                        <div class="schedule-field">
+                            <button type="submit" class="schedule-btn-primary">+ Add class</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div id="edit-class-card" class="schedule-subpanel" hidden>
+                <div class="schedule-subpanel-header">
+                    <strong>Edit class</strong>
+                    <button type="button" id="cancel-edit-btn" class="schedule-btn-secondary">Cancel</button>
+                </div>
+
+                <form action="/Schedule/EditClassBlock" method="post">
+                    @Html.AntiForgeryToken()
+                    <input id="EditBlockId" name="BlockId" type="hidden" />
+
+                    <div class="schedule-form-grid">
+                        <div class="schedule-field">
+                            <label for="EditCourseCode" class="schedule-label">Course code</label>
+                            <input id="EditCourseCode" name="CourseCode" type="text" maxlength="30" required
+                                   class="schedule-input" />
+                        </div>
+                        <div class="schedule-field">
+                            <label for="EditDayOfWeek" class="schedule-label">Day</label>
+                            <select id="EditDayOfWeek" name="DayOfWeek" class="schedule-select" required>
+                                @foreach (var day in days)
+                                {
+                                    <option value="@day">@day</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="schedule-field">
+                            <label for="EditStartTime" class="schedule-label">Start</label>
+                            <input id="EditStartTime" name="StartTime" type="time" required
+                                   class="schedule-input" />
+                        </div>
+                        <div class="schedule-field">
+                            <label for="EditEndTime" class="schedule-label">End</label>
+                            <input id="EditEndTime" name="EndTime" type="time" required
+                                   class="schedule-input" />
+                        </div>
+                        <div class="schedule-field">
+                            <button type="submit" class="schedule-btn-primary">Save</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            @if (classBlocks.Count == 0)
+            {
+                <p class="schedule-muted">No classes yet. Add them manually above.</p>
+            }
+            else
+            {
+                <div class="schedule-class-list">
+                    @foreach (var block in classBlocks)
+                    {
+                        <div class="schedule-class-item" data-class-block-id="@block.Block_ID">
+                            <div>
+                                <strong>@block.Course_Code</strong>
+                                <span class="schedule-muted">@block.Day_Of_Week &middot; @block.Start_Time.ToString(@"hh\:mm")-@block.End_Time.ToString(@"hh\:mm")</span>
+                            </div>
+                            <div class="schedule-class-actions">
+                                <button type="button"
+                                        class="schedule-btn-secondary edit-class-btn"
+                                        data-block-id="@block.Block_ID"
+                                        data-course-code="@block.Course_Code"
+                                        data-day="@block.Day_Of_Week"
+                                        data-start="@block.Start_Time.ToString(@"hh\:mm")"
+                                        data-end="@block.End_Time.ToString(@"hh\:mm")">
+                                    Edit
+                                </button>
+                                <form action="/Schedule/DeleteClassBlock/@block.Block_ID" method="post" class="schedule-inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="schedule-btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            </section>
+        </div>
+
+        <aside class="sk-free" aria-labelledby="sk-free">
+            <h2 id="sk-free">Free blocks</h2>
+            <p class="sk-free__sub">When shifts can be offered to you</p>
+            @if (!(ViewBag.EarliestWorkTime is TimeSpan savedStart && savedStart > TimeSpan.Zero))
+            {
+                <p class="sk-free__sub">Using the default 08:00-18:00 window until you save your preferences.</p>
+            }
+            <dl class="sk-free__list">
+                @foreach (var day in days)
+                {
+                    var slots = freeSlotsByDay[day];
+                    <div class="sk-free__row">
+                        <dt>@day.Substring(0, 3)</dt>
+                        <dd>
+                            @if (slots.Count == 0)
+                            {
+                                <span class="schedule-muted">No free blocks</span>
+                            }
+                            @foreach (var slot in slots)
+                            {
+                                <span>@slot.Start.ToString(@"hh\:mm")-@slot.End.ToString(@"hh\:mm")</span>
+                            }
+                        </dd>
+                    </div>
+                }
+            </dl>
+            <button type="button" id="toggle-adjust-pref-btn" class="sk-free__link">Adjust work hours</button>
+        </aside>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="~/lib/fullcalendar/index.global.min.js"></script>
+    <script>
+        (function () {
+            const eventsData = @Html.Raw(calendarEventsJson);
+            const editCard = document.getElementById("edit-class-card");
+            const editBlockId = document.getElementById("EditBlockId");
+            const editCourseCode = document.getElementById("EditCourseCode");
+            const editDayOfWeek = document.getElementById("EditDayOfWeek");
+            const editStartTime = document.getElementById("EditStartTime");
+            const editEndTime = document.getElementById("EditEndTime");
+            const cancelEditBtn = document.getElementById("cancel-edit-btn");
+            const toggleAddClassBtn = document.getElementById("toggle-add-class-btn");
+            const addClassPanel = document.getElementById("add-class-panel");
+            const toggleAdjustPrefBtn = document.getElementById("toggle-adjust-pref-btn");
+            const prefForm = document.getElementById("schedule-preferences-form");
+
+            function openEditForm(blockId, courseCode, day, start, end) {
+                if (!editCard) return;
+                editBlockId.value = blockId;
+                editCourseCode.value = courseCode;
+                editDayOfWeek.value = day;
+                editStartTime.value = start;
+                editEndTime.value = end;
+                editCard.hidden = false;
+                editCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+
+            if (toggleAddClassBtn && addClassPanel) {
+                toggleAddClassBtn.addEventListener("click", function () {
+                    addClassPanel.hidden = false;
+                    addClassPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+                    const code = document.getElementById("AddCourseCode");
+                    if (code) code.focus({ preventScroll: true });
+                });
+            }
+
+            if (toggleAdjustPrefBtn && prefForm) {
+                toggleAdjustPrefBtn.addEventListener("click", function () {
+                    prefForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    const firstInput = document.getElementById("EarliestWorkTime");
+                    if (firstInput) firstInput.focus();
+                });
+            }
+
+            document.querySelectorAll(".edit-class-btn").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    openEditForm(
+                        btn.dataset.blockId,
+                        btn.dataset.courseCode,
+                        btn.dataset.day,
+                        btn.dataset.start,
+                        btn.dataset.end
+                    );
+                });
+            });
+
+            if (cancelEditBtn && editCard) {
+                cancelEditBtn.addEventListener("click", function () {
+                    editCard.hidden = true;
+                });
+            }
+
+            const calendarEl = document.getElementById("sworki-weekly-calendar");
+            if (calendarEl && typeof FullCalendar !== "undefined") {
+                const calendar = new FullCalendar.Calendar(calendarEl, {
+                    initialView: "timeGridWeek",
+                    initialDate: "2026-01-05",
+                    firstDay: 1,
+                    hiddenDays: [0],
+                    allDaySlot: false,
+                    slotMinTime: "06:00:00",
+                    slotMaxTime: "22:00:00",
+                    height: "auto",
+                    expandRows: true,
+                    headerToolbar: false,
+                    dayHeaderFormat: { weekday: "short" },
+                    events: eventsData,
+                    eventClick: function (info) {
+                        const props = info.event.extendedProps || {};
+                        if (props.kind === "class") {
+                            openEditForm(
+                                props.blockId,
+                                props.courseCode,
+                                props.dayOfWeek,
+                                props.startTime,
+                                props.endTime
+                            );
+                        }
+                    }
+                });
+                calendar.render();
+            }
+        })();
+    </script>
+}

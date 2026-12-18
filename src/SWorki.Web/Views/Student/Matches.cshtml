@@ -1,0 +1,142 @@
+@model IReadOnlyList<SWorki.Web.Models.ViewModels.MatchedJobItem>
+@{
+    Layout = "_SqLayout";
+    ViewData["Title"] = "Matched Jobs";
+    ViewData["SqPage"] = "matches";
+    ViewData["SqNav"] = "matches";
+}
+<partial name="_SqStudentNav" />
+<main class="page jb">
+  <div class="phead">
+    <div>
+      <h1>Job board</h1>
+      <p>@Model.Count @(Model.Count == 1 ? "job fits" : "jobs fit") around your classes, best match first.</p>
+    </div>
+  </div>
+
+  @* Filter bar from the rebrand. Filtering itself needs back-end support (Matches takes no query),
+     so these controls are display only: disabled, and the form never submits. *@
+  <form class="jb-filters" id="jb-filter-form" aria-label="Filter jobs" onsubmit="return false">
+    <div class="jb-filters__searchrow">
+      <div class="jb-f jb-f--search">
+        <label for="jb-q">Search</label>
+        <input id="jb-q" type="search" placeholder="Job title, company or place" disabled />
+      </div>
+      <button type="button" class="jb-ftoggle" id="jb-ftoggle" aria-expanded="false" aria-controls="jb-fmore" aria-label="Show filters">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M6 10h8M8 15h4"/></svg>
+      </button>
+    </div>
+    <div class="jb-filters__more" id="jb-fmore">
+      <div class="jb-f">
+        <label for="jb-mode">Work setup</label>
+        <select id="jb-mode" disabled>
+          <option value="">Any</option>
+          <option value="on-site">On-site</option>
+          <option value="remote">Remote</option>
+        </select>
+      </div>
+      <div class="jb-f">
+        <label for="jb-pay">Min pay / hour</label>
+        <input id="jb-pay" type="text" inputmode="decimal" placeholder="&#8369; 0" disabled />
+      </div>
+      <div class="jb-f">
+        <label for="jb-skill">Skill</label>
+        <select id="jb-skill" disabled>
+          <option value="">Any</option>
+        </select>
+      </div>
+      <button type="submit" class="jb-fbtn" disabled>Filter</button>
+    </div>
+  </form>
+
+  @* FR-06-AC1, FR-05-AC10: refusal from the Apply recheck *@
+  @if (TempData["ApplyError"] is string applyError)
+  {
+      <p class="sq-alert jb-alert" role="alert">@applyError</p>
+  }
+
+  <div class="jb-wrap">
+    @if (Model.Count == 0)
+    {
+        <section class="jb-empty">
+          <h2>No jobs fit your week yet</h2>
+          <p>New jobs are posted often. Widening your work hours can help too.</p>
+        </section>
+    }
+    else
+    {
+        <ul class="jobs jb-grid" id="jb-grid">
+          @foreach (var job in Model)
+          {
+              var pct = Math.Clamp(job.Score, 0, 100);
+              <li class="job jb-card">
+                <div class="jb-card__top">
+                  <div class="jb-card__head">
+                    <strong class="job-title jb-title">@job.Title</strong>
+                    @if (!string.IsNullOrWhiteSpace(job.Address))
+                    {
+                        <span class="jb-place">@job.Address</span>
+                    }
+                  </div>
+                  <div class="jb-ring" style="--pct:@pct" role="img" aria-label="Match score @job.Score">
+                    <span aria-hidden="true">@job.Score</span>
+                  </div>
+                </div>
+
+                <div class="jb-chips">
+                  <span class="jb-chip">@job.WorkMode</span>
+                  <span class="jb-chip">@job.ScheduleType</span>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(job.Reason))
+                {
+                    <p class="jb-fit">@job.Reason</p>
+                }
+                else
+                {
+                    <p class="jb-fit">@job.FittingShiftsCount of @job.TotalShiftsCount shifts fit &middot; @job.WorkMode</p>
+                }
+
+                <form asp-action="Apply" method="post" class="jb-form">
+                  <input type="hidden" name="jobId" value="@job.JobId" />
+                  @if (job.ScheduleType == "Flexible")
+                  {
+                      @* FR-06-AC2: pick at least Min_Shifts of the shifts that fit *@
+                      <div class="jb-shifts">
+                        <p class="shifts-hint">Select at least @job.MinShifts fitting @(job.MinShifts == 1 ? "shift" : "shifts").</p>
+                        @foreach (var shiftId in job.FittingShiftIds)
+                        {
+                            <label class="jb-shift">
+                              <input type="checkbox" name="shiftIds" value="@shiftId" />
+                              <span>Shift @shiftId</span>
+                              <em>Fits</em>
+                            </label>
+                        }
+                      </div>
+                  }
+                  <div class="jb-foot">
+                    <span class="jb-rate"><b>&#8369;@job.HourlyRate.ToString("0.##")</b><span> / hour</span></span>
+                    <button type="submit" class="jb-apply">Apply</button>
+                  </div>
+                </form>
+              </li>
+          }
+        </ul>
+    }
+  </div>
+</main>
+
+@section Scripts {
+  <script>
+    (function () {
+      var form = document.getElementById("jb-filter-form");
+      var toggle = document.getElementById("jb-ftoggle");
+      if (toggle && form) {
+        toggle.addEventListener("click", function () {
+          var open = form.classList.toggle("is-open");
+          toggle.setAttribute("aria-expanded", String(open));
+        });
+      }
+    })();
+  </script>
+}

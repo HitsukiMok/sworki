@@ -1,0 +1,113 @@
+@model IReadOnlyList<SWorki.Web.Models.ViewModels.StudentApplicationItem>
+@{
+    Layout = "_SqLayout";
+    ViewData["Title"] = "My Applications";
+    ViewData["SqPage"] = "applications";
+    ViewData["SqNav"] = "applications";
+    var statuses = new[] { "Pending", "Shortlisted", "Hired", "Declined", "Withdrawn" };
+}
+@* FR-06-AC6: student tracker *@
+<partial name="_SqStudentNav" />
+<main class="page ap">
+  <div class="phead">
+    <div>
+      <h1>Applications</h1>
+      <p>Follow each job from applied to hired.</p>
+    </div>
+    <a class="ap-find" href="/Student/Matches" aria-label="Find more jobs">
+      <span class="ap-find__t">Find more jobs</span>
+      <svg class="ap-find__i" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/></svg>
+    </a>
+  </div>
+
+  <nav class="ap-tabs" aria-label="Filter by status">
+    <button type="button" class="ap-tab is-active" data-filter="all" aria-pressed="true">All <span class="ap-tab__n">@Model.Count</span></button>
+    @foreach (var s in statuses)
+    {
+        <button type="button" class="ap-tab" data-filter="@s" aria-pressed="false">@s <span class="ap-tab__n">@Model.Count(a => a.Status == s)</span></button>
+    }
+  </nav>
+
+  @if (TempData["ApplySuccess"] is string applySuccess)
+  {
+      <p class="sq-alert ok ap-alert" role="status">@applySuccess</p>
+  }
+  @if (TempData["ApplicationError"] is string applicationError)
+  {
+      <p class="sq-alert ap-alert" role="alert">@applicationError</p>
+  }
+
+  <div class="ap-wrap">
+    @if (Model.Count == 0)
+    {
+        <section class="ap-empty">
+          <h2>No applications yet</h2>
+          <p>Apply to a job that fits your week and it shows up here.</p>
+          <a class="ap-empty__cta" href="/Student/Matches">Browse jobs</a>
+        </section>
+    }
+    else
+    {
+        <ul class="ap-list" id="ap-list" aria-label="Applications">
+          @foreach (var app in Model)
+          {
+              var st = app.Status;
+              var reachedShort = st == "Shortlisted" || st == "Hired";
+              var reachedHired = st == "Hired";
+              <li class="ap-row" data-status="@st">
+                <div class="ap-main">
+                  <div class="ap-title">
+                    <strong class="ap-job">@app.JobTitle</strong>
+                    <span class="ap-status ap-status--@st.ToLowerInvariant()"><i aria-hidden="true"></i>@st</span>
+                  </div>
+                  <p class="ap-meta">@app.CompanyName · applied @app.AppliedAt.ToString("MMM d")</p>
+                  <ol class="ap-steps" aria-label="Progress: @st">
+                    <li class="ap-step is-done"><i aria-hidden="true"></i><span>Applied</span></li>
+                    <li class="ap-line @(reachedShort ? "is-done" : "")" aria-hidden="true"></li>
+                    <li class="ap-step @(reachedShort ? "is-done" : "")"><i aria-hidden="true"></i><span>Shortlisted</span></li>
+                    <li class="ap-line @(reachedHired ? "is-done" : "")" aria-hidden="true"></li>
+                    <li class="ap-step @(reachedHired ? "is-done" : "")"><i aria-hidden="true"></i><span>Hired</span></li>
+                  </ol>
+                </div>
+                @if (st == SWorki.Web.Services.ApplicationStatus.Pending)
+                {
+                    <div class="ap-acts">
+                      <form class="trk__act" asp-controller="Student" asp-action="Withdraw" asp-route-id="@app.ApplicationId" method="post">
+                        <button type="submit" class="ap-withdraw" aria-label="Withdraw application for @app.JobTitle">Withdraw</button>
+                      </form>
+                    </div>
+                }
+              </li>
+          }
+        </ul>
+        <p class="ap-none" id="ap-none" hidden>No applications with this status.</p>
+    }
+  </div>
+</main>
+
+@section Scripts {
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll(".ap-tab");
+      var rows = document.querySelectorAll("#ap-list .ap-row");
+      var none = document.getElementById("ap-none");
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var f = tab.getAttribute("data-filter");
+          tabs.forEach(function (t) {
+            var on = t === tab;
+            t.classList.toggle("is-active", on);
+            t.setAttribute("aria-pressed", String(on));
+          });
+          var shown = 0;
+          rows.forEach(function (r) {
+            var show = f === "all" || r.getAttribute("data-status") === f;
+            r.hidden = !show;
+            if (show) shown++;
+          });
+          if (none) none.hidden = shown > 0;
+        });
+      });
+    })();
+  </script>
+}

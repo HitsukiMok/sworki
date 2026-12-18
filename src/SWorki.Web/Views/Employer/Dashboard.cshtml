@@ -1,0 +1,10 @@
+@{
+    // FR-01-AC2 employer dashboard. In the SideQuest design the employer's home is My Listings,
+    // so the dashboard shows the same page.
+    Layout = "_SqLayout";
+    ViewData["Title"] = "Employer dashboard";
+    ViewData["SqPage"] = "employer";
+    ViewData["SqNav"] = "listings";
+}
+<partial name="_SqEmployerNav" />
+<partial name="_SqListings" />

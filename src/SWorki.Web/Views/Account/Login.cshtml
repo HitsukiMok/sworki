@@ -1,0 +1,45 @@
+@model LoginViewModel
+@{
+    // FR-01: log in. Split-card design: rail, midnight form panel, white tagline side.
+    Layout = "_SqLayout";
+    ViewData["Title"] = "Log in";
+    ViewData["SqPage"] = "login";
+}
+<main class="auth2" data-active="login">
+  <div class="auth2__card">
+    <partial name="_AuthRail" />
+
+    <section class="auth2__signup auth2__panel">
+      <nav class="auth2__pill" aria-label="Account">
+        <a asp-action="Login" aria-current="page">Log in</a>
+        <a asp-action="Register">Sign up</a>
+      </nav>
+      <h1 class="auth2__title">Welcome back</h1>
+      <p class="auth2__sub">Log in to see shifts that fit your classes, or to manage your listings.</p>
+
+      <form id="login-form" asp-action="Login" method="post" novalidate>
+        <partial name="_SqModelErrors" />
+        @* BE-S1-02 field errors (Required, EmailAddress), so an empty submit is never silent. *@
+        @foreach (var key in new[] { "Email", "Password" })
+        {
+            if (ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0)
+            {
+                <p class="sq-alert" role="alert">@e.Errors[0].ErrorMessage</p>
+            }
+        }
+        <label class="field">
+          <span class="field__label">Email Address</span>
+          <input class="field__input" type="email" asp-for="Email" autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label class="field">
+          <span class="field__label">Password</span>
+          <input class="field__input" type="password" asp-for="Password" autocomplete="current-password">
+        </label>
+        <button class="submit sworki-btn-primary" type="submit">Log in</button>
+      </form>
+      <p class="auth2__swap">New to SWorki? <a asp-action="Register">Create an account</a></p>
+    </section>
+
+    <partial name="_AuthTagline" />
+  </div>
+</main>
