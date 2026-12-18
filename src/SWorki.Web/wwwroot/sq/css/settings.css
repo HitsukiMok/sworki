@@ -457,3 +457,8 @@ html body[data-sq-page="settings"] #profile-form.sp-form .skills-field:is(#_, *)
   box-shadow: 0 0 0 2px rgba(245, 197, 49, .45) !important;
 }
 
+
+/* E25/E26 recheck: beat linkedin.css "#profile-form h2 { margin: 0 0 20px !important }" and "body h2 { font-size: 20px !important }" */
+html body[data-sq-page="settings"] #profile-form.sp-form .sp-form__head h2 { margin: 0 !important; line-height: 25px !important; }
+html body[data-sq-page="settings"] #profile-form.sp-form .sp-form__head p { margin-top: 0 !important; line-height: 23px !important; }
+html body[data-sq-page="settings"] .sp-setup__head h2 { font-size: 18px !important; font-weight: 600 !important; line-height: 24px !important; }
