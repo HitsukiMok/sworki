@@ -244,3 +244,216 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 /* SWorki addition: server-side error messages (no design for these) */
 .sq-alert { margin: 0 0 16px; padding: 10px 14px; border: 1px solid #b82936; border-radius: 8px; background: #fff6f6; color: #b82936; font-size: 15px; line-height: 20px; }
 .sq-alert:empty { display: none; }
+
+/* ===== Rebrand: Student edit profile (Figma 232:16762 desktop, 232:16958 phone) ===== */
+html body[data-sq-page="settings"] main.page.sp:is(#_, *) {
+  zoom: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 0 48px !important;
+  background: #f6f3ec !important;
+  min-height: calc(100vh - 52px);
+  color: #0b1233;
+}
+html body[data-sq-page="settings"] main.page.sp > .phead:is(#_, *):not(.x):not(.y):not(.z):not(.w) {
+  zoom: 1 !important;
+  background: #0b1233 !important;
+  color: #fff !important;
+  height: 96px !important;
+  min-height: 96px !important;
+  max-height: none !important;
+  padding: 20px 32px !important;
+  margin: 0 !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.sp .phead h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; color: #fff; }
+.sp .phead p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #c9cde0; overflow-wrap: anywhere; }
+
+html body[data-sq-page="settings"] main.page.sp > .sp-col:is(#_, *) {
+  width: 620px;
+  max-width: calc(100% - 48px);
+  margin: 0 auto !important;
+  padding: 36px 0 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Profile setup card */
+html body[data-sq-page="settings"] .sp-setup:is(#_, *) {
+  background: #fff !important;
+  border: 1px solid #ece8e0 !important;
+  border-radius: 8px !important;
+  padding: 16px 20px 18px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+.sp-setup__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sp-setup__head h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: #0b1233; }
+.sp-setup__count { font-size: 12px; line-height: 18px; color: #6b7390; white-space: nowrap; }
+.sp-steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.sp-step { border-top: 2px solid #e6e2da; padding-top: 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sp-step.is-done { border-top-color: #0b1233; }
+.sp-step__n { font-size: 10px; line-height: 16px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6b7390; }
+.sp-step__l { font-size: 12px; line-height: 18px; color: #3b4263; }
+
+/* Form card */
+html body[data-sq-page="settings"] #profile-form.sp-form:is(#_, *) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  background: #fff !important;
+  border: 1px solid #ece8e0 !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+.sp-form__head { background: #0b1233; padding: 20px 24px; color: #fff; }
+.sp-form__head h2 { margin: 0 !important; font-size: 18px !important; line-height: 24px; font-weight: 600 !important; color: #fff !important; }
+.sp-form__head p { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: #c9cde0; }
+#profile-form.sp-form .sp-sec {
+  margin: 0;
+  padding: 16px 22px 18px;
+  border: 0;
+  border-top: 1px solid #ece8e0;
+  min-width: 0;
+}
+#profile-form.sp-form .sp-legend {
+  float: left;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #0b1233;
+}
+#profile-form.sp-form .sp-legend::before { content: ""; width: 3px; height: 14px; border-radius: 1px; background: #f5c531; flex: none; }
+#profile-form.sp-form .sp-legend + * { clear: both; }
+#profile-form.sp-form .label { display: block; margin: 0 0 6px !important; font-size: 12.5px !important; line-height: 18px; font-weight: 700 !important; color: #404650 !important; }
+#profile-form.sp-form .label.college, #profile-form.sp-form .label.skills { margin-top: 14px !important; }
+.sp-req { color: #b82936; font-weight: 700; }
+#profile-form.sp-form .row { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 !important; }
+#profile-form.sp-form .field,
+#profile-form.sp-form select.field,
+#profile-form.sp-form .college-input {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: #0b1233 !important;
+  background: #fff !important;
+  border: 1px solid #d9d3c4 !important;
+  border-radius: 4px !important;
+}
+#profile-form.sp-form select.field { color: #0b1233 !important; }
+#profile-form.sp-form .skills-field {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  height: auto; min-height: 36px; padding: 3px 8px !important;
+  border: 1px solid #d9d3c4 !important; border-radius: 4px !important; background: #fff !important;
+}
+#profile-form.sp-form .skills-field input { height: 28px; font-size: 13px; }
+#profile-form.sp-form .skill {
+  height: 26px; padding: 0 4px 0 10px !important; gap: 4px;
+  font-size: 12.5px !important; font-weight: 600 !important;
+  color: #0b1233 !important; background: #fbf0cc !important; border: 1px solid #e0a800 !important; border-radius: 4px !important;
+}
+#profile-form.sp-form .suggest { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px !important; }
+#profile-form.sp-form .add-skill {
+  height: 24px; padding: 0 10px !important; width: auto;
+  font-size: 12px !important; font-weight: 600 !important; color: #0b1233 !important;
+  background: #fff !important; border: 1px solid #cfcbc2 !important; border-radius: 12px !important;
+}
+#profile-form.sp-form .add-skill[hidden] { display: none !important; }
+#profile-form.sp-form .help { margin-top: 8px !important; font-size: 12px !important; color: #6b7390 !important; }
+#profile-form.sp-form .sq-alert { margin: 0 0 12px; }
+
+#profile-form.sp-form .sp-foot {
+  display: flex !important;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin: 0 !important;
+  padding: 16px 22px;
+  background: #f6f3ec;
+  border-top: 1px solid #ece8e0;
+}
+#profile-form.sp-form .sp-cancel {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px; padding: 0 14px;
+  border: 1px solid #d9d3c4; border-radius: 6px; background: #fff;
+  color: #0b1233; font-size: 14px; font-weight: 600; text-decoration: none;
+}
+#profile-form.sp-form .save {
+  height: 32px !important; min-height: 32px !important; padding: 0 16px !important;
+  font-size: 14px !important; font-weight: 600 !important;
+  color: #fff !important; background: #0b1233 !important; border: 0 !important; border-radius: 6px !important;
+}
+#profile-form.sp-form .saved { font-size: 13px; font-weight: 600; color: #1f7a4d; }
+
+/* Delete account */
+html body[data-sq-page="settings"] .sp-danger:is(#_, *) {
+  margin: 0 !important;
+  min-height: 0 !important;
+  padding: 18px 22px !important;
+  background: #fff !important;
+  border: 1px solid #ece8e0 !important;
+  border-radius: 8px !important;
+}
+.sp-danger h2 { margin: 0 0 4px !important; font-size: 16px !important; line-height: 22px; font-weight: 600; color: #0b1233; }
+.sp-danger .danger__text { margin: 0 0 12px; font-size: 13px; line-height: 18px; color: #6b7390; }
+.sp-danger .danger__btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px; padding: 0 14px;
+  border: 1px solid #f1c9ce; border-radius: 6px; background: #fff;
+  color: #b82936; font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.sp-danger .danger__btn:hover { background: #fdf2f3; }
+
+@media (max-width: 760px) {
+  html body[data-sq-page="settings"] main.page.sp:is(#_, *) { padding-bottom: 88px !important; }
+  html body[data-sq-page="settings"] main.page.sp > .phead:is(#_, *):not(.x):not(.y):not(.z):not(.w) {
+    height: auto !important; min-height: 73px !important; padding: 14px 16px !important;
+  }
+  .sp .phead h1 { font-size: 20px; line-height: 25px; }
+  .sp .phead p { font-size: 13px; line-height: 18px; margin-top: 2px; }
+  html body[data-sq-page="settings"] main.page.sp > .sp-col:is(#_, *) {
+    width: auto; max-width: none; padding: 16px 8px 0 !important; gap: 12px;
+  }
+  .sp-steps { grid-template-columns: 1fr; gap: 10px; }
+  .sp-form__head { padding: 16px; }
+  #profile-form.sp-form .sp-sec { padding: 16px; }
+  #profile-form.sp-form .row { grid-template-columns: 1fr !important; gap: 12px; }
+  #profile-form.sp-form .sp-foot { padding: 14px 16px; }
+  #profile-form.sp-form .skill { height: 22px; font-size: 12px !important; }
+  #profile-form.sp-form .add-skill { height: 22px; font-size: 12px !important; }
+  html body[data-sq-page="settings"] .sp-danger:is(#_, *) { padding: 16px !important; }
+}
+
+/* Beat mobile.css "one border per field" reset (html body[data-sq-page] #profile-form .field) */
+html body[data-sq-page="settings"] #profile-form.sp-form :is(input.field, select.field, .skills-field):is(#_, *):not(.q) {
+  border: 1px solid #d9d3c4 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+html body[data-sq-page="settings"] #profile-form.sp-form :is(input.field, select.field):is(#_, *):not(.q) { padding: 0 12px !important; }
+html body[data-sq-page="settings"] #profile-form.sp-form .skills-field:is(#_, *):not(.q) { padding: 3px 8px !important; }
+html body[data-sq-page="settings"] #profile-form.sp-form :is(input.field, select.field, .skills-field):is(#_, *):not(.q):focus,
+html body[data-sq-page="settings"] #profile-form.sp-form .skills-field:is(#_, *):not(.q):focus-within {
+  border-color: #0b1233 !important;
+  box-shadow: 0 0 0 2px rgba(245, 197, 49, .45) !important;
+}
+

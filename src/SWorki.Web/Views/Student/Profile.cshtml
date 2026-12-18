@@ -1,82 +1,129 @@
 @model StudentProfileViewModel
 @inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> UserManager
+@inject SWorki.Web.Data.ApplicationDbContext Db
+@using Microsoft.EntityFrameworkCore
 @{
-    // FR-02: student profile. SideQuest design "settings" (Account settings → Student profile).
-    // Left out because the backend has no field for them: the email-verification banner and "Short bio".
+    // FR-02: student profile. Figma "Student - Edit profile" 232:16762 (desktop) / 232:16958 (phone).
     // Skills: the design's free-text chips pick from the seeded skill tags (SkillIds).
     Layout = "_SqLayout";
-    ViewData["Title"] = "Account settings";
+    ViewData["Title"] = "Profile";
     ViewData["SqPage"] = "settings";
     ViewData["SqNav"] = "settings";
     var user = await UserManager.GetUserAsync(User);
     var years = new[] { "1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year" };
+    string YearText(string? y) => y switch { "1" => "1st Year", "2" => "2nd Year", "3" => "3rd Year", "4" => "4th Year", "5" => "5th Year", _ => y ?? "" };
     string? Err(string key) => ViewData.ModelState.TryGetValue(key, out var e) && e.Errors.Count > 0 ? e.Errors[0].ErrorMessage : null;
     var fieldErrors = new[] { Err("StudentIdNumber"), Err("YearLevel"), Err("College"), Err("SkillIds") }.Where(e => e is not null).ToList();
+
+    // Profile setup steps, read from existing data (same source as the dashboard checklist).
+    var profile = user is null ? null : await Db.StudentProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == user.Id);
+    var hasClasses = profile is not null && await Db.ClassBlocks.AnyAsync(b => b.Student_ID == profile.StudentId);
+    var steps = new[] {
+        ("Add your profile", profile is not null && !string.IsNullOrWhiteSpace(profile.Student_ID_Number) && !string.IsNullOrWhiteSpace(profile.College) && !string.IsNullOrWhiteSpace(profile.Year_Level)),
+        ("Add your class schedule", hasClasses),
+        ("Set your work preferences", profile is not null && profile.Max_Hours_Per_Week > 0 && !string.IsNullOrWhiteSpace(profile.Location_Preference)),
+        ("Add your skills", Model.SkillIds.Count > 0),
+        ("Verify your student status", profile?.Verification_Status == "Verified")
+    };
+    var stepsDone = steps.Count(s => s.Item2);
 }
 <partial name="_SqStudentNav" />
-<main class="page">
-  <div class="col">
-    <h1 class="page-title">Account settings</h1>
-    <p class="page-sub">@user?.Full_Name · @user?.Email · Student</p>
-    <form class="card" id="profile-form" asp-action="Profile" method="post" novalidate>
-      <h2>Student profile</h2>
-      <partial name="_SqModelErrors" />
-      @if (fieldErrors.Count > 0)
-      {
-          <p class="sq-alert" role="alert">@string.Join(" ", fieldErrors)</p>
-      }
-      <div class="row">
-        <div>
-          <label class="label id" for="StudentIdNumber">Student ID number</label>
-          <input class="field" asp-for="StudentIdNumber" type="text" inputmode="numeric" placeholder="2024-12345" autocomplete="off">
-        </div>
-        <div>
-          <label class="label year" for="YearLevel">Year Level</label>
-          <select class="field" asp-for="YearLevel">
-            <option value="">Select </option>
-            @if (!string.IsNullOrEmpty(Model.YearLevel) && !years.Contains(Model.YearLevel))
-            {
-                <option selected>@Model.YearLevel</option>
-            }
-            @foreach (var y in years)
-            {
-                <option selected="@(Model.YearLevel == y)">@y</option>
-            }
-          </select>
-        </div>
-      </div>
-      <label class="label college" for="College">College / department &amp; program</label>
-      <input class="field college-input" asp-for="College" type="text" placeholder="College of Engineering - BS Computer Engineering" autocomplete="off">
+<main class="page sp">
+  <div class="phead">
+    <div>
+      <h1>Profile</h1>
+      <p>@user?.Full_Name · @user?.Email · Student</p>
+    </div>
+  </div>
 
-      <label class="label skills" for="skill-input">Skills</label>
-      <div class="field skills-field" id="skills-field">
-        @foreach (var s in Model.AvailableSkills.Where(s => Model.SkillIds.Contains(s.Skill_ID)))
-        {
-            <span class="skill" data-skill="@s.Name" data-id="@s.Skill_ID"><span>@s.Name</span><button type="button" aria-label="Remove @s.Name">×</button><input type="hidden" name="SkillIds" value="@s.Skill_ID"></span>
-        }
-        <input id="skill-input" type="text" autocomplete="off" list="skill-options" aria-describedby="skills-help">
+  <div class="sp-col">
+    <section class="sp-setup" id="setup" aria-labelledby="sp-setup-title">
+      <div class="sp-setup__head">
+        <h2 id="sp-setup-title">Profile setup</h2>
+        <span class="sp-setup__count">@stepsDone of @steps.Length complete</span>
       </div>
-      <datalist id="skill-options">
-        @foreach (var s in Model.AvailableSkills)
+      <ol class="sp-steps">
+        @for (var i = 0; i < steps.Length; i++)
         {
-            <option value="@s.Name"></option>
+            <li class="sp-step @(steps[i].Item2 ? "is-done" : "")">
+              <span class="sp-step__n">Step @(i + 1) · @(steps[i].Item2 ? "Done" : "To do")</span>
+              <span class="sp-step__l">@steps[i].Item1</span>
+            </li>
         }
-      </datalist>
-      <div class="suggest" aria-label="Add skill">
-        @foreach (var s in Model.AvailableSkills)
-        {
-            <button class="add-skill" type="button" data-skill="@s.Name" data-id="@s.Skill_ID" hidden="@Model.SkillIds.Contains(s.Skill_ID)">+ @s.Name</button>
-        }
-      </div>
-      <p class="help" id="skills-help">Jobs are ranked by how many of their required skills you have.</p>
+      </ol>
+    </section>
 
-      <div class="save-row">
+    <form class="card sp-form" id="profile-form" asp-action="Profile" method="post" novalidate>
+      <div class="sp-form__head">
+        <h2>Edit profile</h2>
+        <p>Employers see this when you apply. Fields marked * are required.</p>
+      </div>
+
+      <fieldset class="sp-sec">
+        <legend class="sp-legend">Basic information</legend>
+        <partial name="_SqModelErrors" />
+        @if (fieldErrors.Count > 0)
+        {
+            <p class="sq-alert" role="alert">@string.Join(" ", fieldErrors)</p>
+        }
+        <div class="row">
+          <div>
+            <label class="label id" for="StudentIdNumber">Student ID number <span class="sp-req" aria-hidden="true">*</span></label>
+            <input class="field" asp-for="StudentIdNumber" type="text" inputmode="numeric" placeholder="2024-12345" autocomplete="off">
+          </div>
+          <div>
+            <label class="label year" for="YearLevel">Year level <span class="sp-req" aria-hidden="true">*</span></label>
+            <select class="field" asp-for="YearLevel">
+              <option value="">Select</option>
+              @if (!string.IsNullOrEmpty(Model.YearLevel) && !years.Contains(Model.YearLevel))
+              {
+                  <option value="@Model.YearLevel" selected>@YearText(Model.YearLevel)</option>
+              }
+              @foreach (var y in years)
+              {
+                  <option value="@y" selected="@(Model.YearLevel == y)">@y</option>
+              }
+            </select>
+          </div>
+        </div>
+        <label class="label college" for="College">College / department &amp; program <span class="sp-req" aria-hidden="true">*</span></label>
+        <input class="field college-input" asp-for="College" type="text" placeholder="College of Engineering - BS Computer Engineering" autocomplete="off">
+      </fieldset>
+
+      <fieldset class="sp-sec">
+        <legend class="sp-legend">Skills</legend>
+        <label class="label skills" for="skill-input">Your skills</label>
+        <div class="field skills-field" id="skills-field">
+          @foreach (var s in Model.AvailableSkills.Where(s => Model.SkillIds.Contains(s.Skill_ID)))
+          {
+              <span class="skill" data-skill="@s.Name" data-id="@s.Skill_ID"><span>@s.Name</span><button type="button" aria-label="Remove @s.Name">×</button><input type="hidden" name="SkillIds" value="@s.Skill_ID"></span>
+          }
+          <input id="skill-input" type="text" autocomplete="off" list="skill-options" aria-describedby="skills-help">
+        </div>
+        <datalist id="skill-options">
+          @foreach (var s in Model.AvailableSkills)
+          {
+              <option value="@s.Name"></option>
+          }
+        </datalist>
+        <div class="suggest" aria-label="Add skill">
+          @foreach (var s in Model.AvailableSkills)
+          {
+              <button class="add-skill" type="button" data-skill="@s.Name" data-id="@s.Skill_ID" hidden="@Model.SkillIds.Contains(s.Skill_ID)">+ @s.Name</button>
+          }
+        </div>
+        <p class="help" id="skills-help">Jobs are ranked by how many of their required skills you have.</p>
+      </fieldset>
+
+      <div class="save-row sp-foot">
+        <a class="sp-cancel" href="/Student/Profile">Cancel</a>
         <button class="save" type="submit">Save profile</button>
         <span class="saved" role="status" hidden>Profile saved.</span>
       </div>
     </form>
+
     @* BE-S2-03 (from dev): link to the delete-account confirmation page. *@
-    <section class="card danger">
+    <section class="card danger sp-danger">
       <h2>Delete account</h2>
       <p class="danger__text">Permanently delete your account, schedule, and applications.</p>
       <a class="danger__btn" asp-action="DeleteAccount">Delete account</a>
