@@ -6,7 +6,7 @@ Synthetic accounts only (RA 10173).
 ## OP-S2-02: cross-browser, mobile and timed usability check (#20)
 
 - **Date:** 2026-12-18
-- **Build:** `dev` at `c4de6a1` (after the front-end restyle, #62), preview app `sworki-preview-da4appdev`. A first pass on `0a7691c`, before #62, had the same pass results.
+- **Build:** `dev` at `c4de6a1` (after the front-end restyle, #62), preview app `sworki-preview-da4appdev`. A first pass on `0a7691c`, before #62, had the same pass results. Re-run on `3880aa4` (new Log in and Sign up pages, #65): Chrome and Edge, desktop and 360 px, 13/13 steps each.
 - **Scope decision (project manager, 2026-12-18):** Chromium browsers only (Chrome and Edge). Firefox and Safari are not tested in this pass.
 - **Method:** headless Chrome and Edge driven over the Chrome DevTools Protocol. Mobile is emulated at 360x780, device pixel ratio 3, touch on, with an Android user agent. No real phones were used.
 
@@ -39,8 +39,12 @@ How to run these: [timed-test-guide.md](timed-test-guide.md).
 
 | Task | Target | Result |
 |---|---|---|
-| New student enters a full weekly schedule | under 5 min | Pending: needs a human tester |
-| New employer posts a job with shifts | under 5 min | Pending: needs a human tester |
+| New student enters a full weekly schedule | under 5 min | Pass: 4:53 (teammate, phone) |
+| New employer posts a job with shifts | under 5 min | Pass: 3:45 (teammate, iPhone Safari) |
+
+Tester notes (2026-12-18):
+- **Test 1:** after each saved class the page jumps back to the top, so the tester had to scroll down again for the next class (#66). Most of the time went into typing course codes and setting times. The pass is close to the 5-minute limit.
+- **Test 2:** the fields and buttons were fine, but the shift start and end times have no visible labels, which was confusing (#67). On the phone, the employer profile form (Account settings) had overlapping labels and inputs (see bug H below).
 
 Scripted reference timings (a bot, not the NFR-03 measure): a full schedule of 11 classes plus preferences took 12 to 14 s. A job with 2 shifts took 2.5 to 3.2 s.
 
@@ -56,4 +60,5 @@ None of these stops the flow; all are filed as minor bugs. A to F were found on 
 | D | Post a shift silently ignores a skill that is not an exact tag name | #59 |
 | E | Post a shift form resets its step and hides the focused field when the viewport resizes | #60 |
 | F | Matched Jobs shift checkboxes say "Shift <id>" with no day or time | #61 |
-| G | Employer pages are 654 px wide at 360 px because the employer nav overflows the page | #63 |
+| G | Employer pages are 654 px wide at 360 px because the employer nav overflows the page | #63 (fixed on `feat/figma-rebrand`) |
+| H | Employer profile form labels and inputs overlap on phones (found on a real iPhone) | No issue; fixed on `feat/figma-rebrand` |
