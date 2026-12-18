@@ -530,14 +530,14 @@ body.app .page:has(.kanban) .acard__meta { font-size: 12.5px !important; color: 
 [data-sq-page="employer-profile"] .frame.page { padding: 0 0 32px !important; }
 [data-sq-page="employer-profile"] .frame.page > .phead { margin: 0 0 20px !important; }
 [data-sq-page="employer-profile"] .settings { max-width: 760px !important; margin: 0 auto !important; padding: 0 24px !important; display: block !important; }
-html body[data-sq-page="employer-profile"] #profile-form:is(#_, *) { padding: 0 !important; overflow: hidden; display: block !important; }
+html body[data-sq-page="employer-profile"] #profile-form:is(#_, *) { padding: 0 !important; overflow: hidden; display: grid !important; }
 html body[data-sq-page="employer-profile"] #profile-form .fld:is(#_, *) { margin: 0 !important; padding: 0 !important; border: 0 !important; }
-html body[data-sq-page="employer-profile"] #profile-form .field:is(#_, *) { width: 100% !important; height: 40px !important; min-height: 40px !important; padding: 0 12px !important; border: 1px solid #c4c8cf !important; border-radius: 4px !important; background: #fff !important; box-shadow: none !important; }
+html body[data-sq-page="employer-profile"] #profile-form .input:is(#_, *) { width: 100% !important; height: 40px !important; min-height: 40px !important; padding: 0 12px !important; border: 1px solid #c4c8cf !important; border-radius: 4px !important; background: #fff !important; box-shadow: none !important; }
 html body[data-sq-page="employer-profile"] #profile-form textarea.field:is(#_, *) { height: auto !important; min-height: 110px !important; padding: 8px 12px !important; }
 html body[data-sq-page="employer-profile"] #profile-form .row:is(#_, *) { margin-bottom: 0 !important; }
 html body[data-sq-page="employer-profile"] #profile-form .label:is(#_, *) { margin: 0 0 6px !important; }
 html body[data-sq-page="employer-profile"] #profile-form .error { margin: 6px 0 0; font-size: 12.5px; color: #b42318; }
-html body[data-sq-page="employer-profile"] #profile-form .is-invalid .field { border-color: #b42318 !important; }
+html body[data-sq-page="employer-profile"] #profile-form .is-invalid .input { border-color: #b42318 !important; }
 @media (max-width: 760px) {
   [data-sq-page="employer-profile"] .frame.page > .phead { margin: 0 0 8px !important; }
   [data-sq-page="employer-profile"] .settings { padding: 0 !important; margin: 0 8px !important; }
