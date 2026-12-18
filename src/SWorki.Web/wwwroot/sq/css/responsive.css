@@ -686,6 +686,10 @@
 .auth2 .role input { appearance: none; width: 13px; height: 13px; margin: 0; border: 1px solid #767676; border-radius: 50%; background: #fff; }
 .auth2 .role input:checked { border-color: var(--gold); background: radial-gradient(circle, var(--gold) 0 3.5px, #fff 4px); }
 .auth2 .role input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Figma inset: radio at 19px, text at 46px. Selected (gold) card uses ink text: Figma's white/#C9D1E6 on gold fails WCAG AA */
+.auth2 .role, .auth2 .roles__legend + .role { padding: 12px 14px 12px 19px; column-gap: 14px; }
+.auth2 .role:has(input:checked), .auth2 .role:has(input:checked) strong { color: var(--ink); }
+.auth2__swap a { display: inline-block; padding: 4px 0; }
 /* Both pages: the form sits in the midnight panel, the white side is the tagline and the choice */
 .auth2__panel .auth2__sub b { color: #fff; }
 .auth2__panel .submit { background: var(--gold); color: var(--ink); letter-spacing: -0.64px; }
@@ -1072,10 +1076,11 @@ body[data-sq-page="employer"] > * { min-width: 0; max-width: 100%; }
   .auth2 .auth2__panel { padding: 20px 26px 18px; }
   .auth2 .auth2__pill { width: min(270px, 100%); margin: 0 auto 16px; background: #fff; }
   .auth2 .auth2__pill a { height: 34px; letter-spacing: .52px; }
+  .auth2 .auth2__pill a:not([aria-current="page"]) { color: #6b7390; } /* Figma #C9D1E6 on white is 1.5:1 */
   .auth2 .auth2__panel .auth2__sub { font-size: 13px; line-height: 18.85px; }
   .auth2 .auth2__panel form { margin-top: 16px; }
   .auth2 .auth2__panel .field, .auth2 .auth2__panel .pw-row .field { margin-top: 12px; }
-  .auth2 .auth2__panel .field__input { height: 42px; }
+  .auth2 .auth2__panel .field__input { height: 42px; font-size: 16px; } /* 16px stops iOS zooming on focus */
   .auth2 .auth2__panel .btn, .auth2 .auth2__panel .submit { height: 42px; }
 }
 
