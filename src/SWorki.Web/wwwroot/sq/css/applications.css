@@ -1,3 +1,208 @@
 /* SWorki: My Applications (FR-06-AC6) shares the Matched Jobs styles. */
 @import url(matches.css);
 @import url("tracker.css");
+
+/* ===== Rebrand: Applications (Figma 224:15512 desktop, 224:15703 phone) ===== */
+html body main.page.ap:is(#_, *) {
+  display: block !important;
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 0 40px !important;
+  background: #f6f3ec !important;
+  min-height: calc(100vh - 52px);
+  height: auto !important;
+  overflow: visible !important;
+  color: #0b1233;
+  font-family: var(--font-li, "Inter", sans-serif);
+}
+html body .ap .phead:is(#_, *) {
+  background: #0b1233 !important;
+  color: #fff !important;
+  min-height: 96px;
+  padding: 20px 32px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ap .phead h1 { margin: 0; font-size: 24px; font-weight: 600; line-height: 30px; color: #fff; }
+.ap .phead p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #c9cde0; }
+.ap-find {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: 6px;
+  background: #f5c531;
+  color: #0b1233 !important;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .14px;
+  text-decoration: none;
+}
+.ap-find:hover { background: #e9b820; }
+.ap-find__i { display: none; }
+
+/* Status tabs */
+.ap-tabs {
+  background: #fff;
+  border-bottom: 1px solid #ece8e0;
+  min-height: 61px;
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ap-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #e6e2da;
+  border-radius: 4px;
+  background: #fff;
+  color: #0b1233;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ap-tab__n { font-weight: 500; color: #6b7390; }
+.ap-tab.is-active { background: #0b1233; border-color: #0b1233; color: #fff; }
+.ap-tab.is-active .ap-tab__n { color: #c9d1e6; }
+.ap-tab:focus-visible, .ap-find:focus-visible, .ap-withdraw:focus-visible, .ap-empty__cta:focus-visible { outline: 2px solid #0b1233; outline-offset: 2px; }
+.ap-find:focus-visible { outline-color: #f5c531; }
+
+.ap-alert { margin: 16px 32px 0; }
+.ap-wrap { padding: 20px 32px 0; }
+
+.ap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #ece8e0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.ap-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 20px;
+  border-top: 1px solid #ece8e0;
+}
+.ap-row[hidden] { display: none; }
+.ap-list .ap-row:first-child { border-top: 0; }
+.ap-main { flex: 1 1 auto; min-width: 0; }
+.ap-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 26px; }
+.ap-job { font-size: 17px; line-height: 26px; font-weight: 700; color: #0b1233; overflow-wrap: anywhere; }
+.ap-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; font-weight: 700; color: #6b7390; }
+.ap-status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.ap-status--pending { color: #d0a024; }
+.ap-status--shortlisted { color: #2d4fa3; }
+.ap-status--hired { color: #1f7a4d; }
+.ap-status--declined { color: #b42318; }
+.ap-status--withdrawn { color: #6b7390; }
+.ap-meta { margin: 0; font-size: 12px; line-height: 18px; color: #6b7390; overflow-wrap: anywhere; }
+
+/* Progress stepper: Applied - Shortlisted - Hired */
+.ap-steps {
+  list-style: none;
+  margin: 0;
+  padding: 10px 0 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.ap-step { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 19px; font-weight: 400; color: #6b7390; white-space: nowrap; }
+.ap-step i { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #e6e2da; box-sizing: border-box; flex: none; }
+.ap-step.is-done { font-weight: 600; color: #0b1233; }
+.ap-step.is-done i { background: #f5c531; border-color: #f5c531; }
+.ap-line { flex: 1 1 auto; height: 2px; margin: 0 8px; background: #e6e2da; min-width: 12px; }
+.ap-line.is-done { background: #f5c531; }
+
+.ap-acts { flex: none; display: flex; align-items: center; gap: 8px; }
+.ap-acts form { margin: 0; }
+.ap-withdraw {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #f1c9ce;
+  border-radius: 6px;
+  background: #fff;
+  color: #b82936;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ap-withdraw:hover { background: #fdf2f3; }
+
+.ap-empty, .ap-none {
+  background: #fff;
+  border: 1px solid #ece8e0;
+  border-radius: 8px;
+  padding: 28px 22px;
+  text-align: center;
+  color: #6b7390;
+  font-size: 14px;
+}
+.ap-none { margin: 0; }
+.ap-empty h2 { margin: 0 0 2px; font-size: 15px; line-height: 21px; font-weight: 600; color: #0b1233; }
+.ap-empty p { margin: 0; line-height: 21px; }
+.ap-empty__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background: #f5c531;
+  color: #0b1233;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  html body main.page.ap:is(#_, *) { padding-bottom: 88px !important; }
+  html body .ap .phead:is(#_, *) { padding: 14px 16px !important; min-height: 73px; }
+  .ap .phead h1 { font-size: 20px; line-height: 25px; }
+  .ap .phead p { font-size: 13px; line-height: 18px; margin-top: 2px; }
+  .ap-find { width: 40px; height: 40px; min-height: 40px; padding: 0; }
+  .ap-find__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ap-find__i { display: block; }
+
+  .ap-tabs {
+    min-height: 49px;
+    padding: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .ap-tabs::-webkit-scrollbar { display: none; }
+  .ap-tab { padding: 0 10px; }
+
+  .ap-alert { margin: 12px 8px 0; }
+  .ap-wrap { padding: 8px 8px 0; }
+  .ap-list { background: transparent; border: 0; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 8px; }
+  .ap-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px 20px;
+    background: #fff;
+    border: 1px solid #ece8e0;
+    border-radius: 8px;
+  }
+  .ap-acts { justify-content: flex-start; }
+}
