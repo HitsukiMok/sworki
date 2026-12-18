@@ -1,0 +1,25 @@
+{
+  "id": "FE-S3-01",
+  "title": "Restyle the employer job views (post form, edit form, My Listings)",
+  "lane": "FE",
+  "milestone": "S3",
+  "size": "M",
+  "features": ["FR-04"],
+  "assignees": ["Nix"],
+  "labels": ["post-mvp"],
+  "goal": "Post-MVP polish, split out of PR #51. FE-S1-03 (#14, merged in #41) already delivers FR-04's views; this task only changes how they look and adds small usability aids, without changing behaviour.\n\nIn scope, for `Employer/Create.cshtml`, `Employer/Edit.cshtml` and My Listings (`Employer/Index.cshtml` with `_SqListings`):\n- A two-column desktop layout with a live \"Shift summary\" panel next to the form.\n- A step-by-step layout for the form on phones.\n- An Applicants button on each My Listings job that opens `Employer/Applicants/{id}` (the action binds `id`).\n\nRules (README \"Styling\"): keep `_SqLayout` and the existing `SqPage` values, put page styles in `wwwroot/sq/css/post-shift.css`, `listing.css` and `employer.css`, and phone rules only in `wwwroot/sq/css/responsive.css` scoped by `[data-sq-page]` (no forked copy). Add only CSS the three views use, no `!important` overrides, no rules that change other pages (the Employer Dashboard also uses `SqPage = \"employer\"`), and no `overflow: hidden`/`overflow: clip` to hide overflow. Keep the SideQuest design tokens unless UX approves a change. Days stay Monday to Saturday (BE-S1-04).\n\nNot in scope: new fields, validation or controller changes, and other pages.",
+  "specRefs": [
+    { "path": "docs/FSD.md", "section": "§4.1 FR-04; §6 NFR-03" }
+  ],
+  "acceptance": ["FR-04-AC2", "FR-04-AC5"],
+  "doneWhen": [
+    "Every existing FE-S1-03 and BE-S1-04 test still passes unchanged",
+    "No page other than Create, Edit and My Listings changes"
+  ],
+  "testPlan": [
+    { "ac": "FR-04-AC2 (web)", "text": "choose On-site → the address field shows and is required; choose Remote → it hides, on desktop and in the phone layout" },
+    { "ac": "FR-04-AC5 (web)", "text": "My Listings still shows each job's applicant count, and its Applicants button opens that job's applicant list (not a 404)" },
+    { "ac": "S3", "text": "NFR-03: at 360 px a new employer posts a 3-shift job with no sideways scrolling and nothing clipped" }
+  ],
+  "dependsOn": ["FE-S1-03"]
+}
