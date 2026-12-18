@@ -771,6 +771,31 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
   [data-sq-page="simple"] .simple__back--alt { margin-left: 0; }
 }
 
+/* Schedule */
+@media (max-width: 900px) {
+  [data-sq-page="schedule"] .schedule-free-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  [data-sq-page="schedule"] .schedule-shell {
+    padding: 16px 12px;
+  }
+  [data-sq-page="schedule"] .schedule-title {
+    font-size: 24px;
+  }
+  [data-sq-page="schedule"] .schedule-free-grid,
+  [data-sq-page="schedule"] .schedule-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-sq-page="schedule"] .schedule-btn-primary,
+  [data-sq-page="schedule"] .schedule-btn-secondary,
+  [data-sq-page="schedule"] .schedule-btn-danger {
+    min-height: 40px;
+  }
+}
+
 /* ===================== Employer: Applicants ===================== */
 /* Applicant cards stack (details over buttons) and tap targets grow on phones (NFR-03) */
 @media (max-width: 600px) {
