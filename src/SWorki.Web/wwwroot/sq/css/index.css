@@ -670,28 +670,6 @@ body, .brand__name { font-family: var(--font-sans); }
 /* Hero secondary button "Post a shift": white fill, midnight label */
 [data-sq-page="index"] .hero__alt { background: #fff !important; color: #0b1233 !important; box-shadow: none !important; }
 
-/* How-it-works: static final state, all four cards solid with midnight numbered circles and the gold connector */
-@media (min-width: 768px) {
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) { opacity: 1 !important; transform: none !important; filter: none !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .qcard__num { background: #0b1233 !important; color: var(--gold) !important; box-shadow: 0 0 0 3px var(--gold) !important; }
-  [data-sq-page="index"] .quests.qprog { --fill: 1 !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached):nth-child(n)::after {
-    background: radial-gradient(circle, var(--ink) 4px, var(--gold) 4.5px 8px, transparent 8.5px) var(--node-x) 50% / 18px 18px no-repeat, linear-gradient(var(--gold), var(--gold)) var(--line-x) 50% / 46px 2px no-repeat !important;
-  }
-  [data-sq-page="index"] .qflow__track::before { background: var(--gold) !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-b { transform: none !important; opacity: 1 !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-pref span { opacity: 1 !important; transform: none !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-ring { --k: 1 !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-job { opacity: 1 !important; transform: none !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-ok { transform: none !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-steps .is-done::after { transform: none !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-steps li::before { transform: none !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-app em { transform: none !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-file { opacity: 1 !important; transform: none !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-arrow { opacity: 1 !important; }
-  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-badge { opacity: 1 !important; transform: none !important; }
-}
-
 /* FAQ toggle: filled midnight circle with a white + (minus when open) */
 [data-sq-page="index"] .faq__item summary::after {
   width: 22px !important; height: 22px !important; border-radius: 50% !important;
@@ -729,3 +707,18 @@ body, .brand__name { font-family: var(--font-sans); }
   [data-sq-page="index"] .qflow.is-live .qcard + .qcard::before { content: none !important; }
 }
 
+
+/* ===== Calm motion (E27, E28 recheck): transform + opacity only. Hidden state exists only under html.js-rv, set by the page script. ===== */
+.js-rv .rv { transition: opacity .4s ease-out, transform .4s ease-out; }
+html.js-rv.js-rv.js-rv .rv.rv:not(.rv-in) { opacity: 0 !important; transform: translateY(12px) !important; }
+.hero__btn, .hero__alt, .pill-btn, .voice, .panel, .applicant, .faq__item { transition: transform .15s ease-out, box-shadow .15s ease-out, background-color .15s ease-out; }
+@media (hover: hover) {
+  .hero__btn:hover, .hero__alt:hover, .pill-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(11, 18, 51, .18); }
+  .voice:hover, .panel:hover, .applicant:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(11, 18, 51, .12); }
+}
+.hero__btn:active, .hero__alt:active, .pill-btn:active { transform: scale(.98); transition-duration: .08s; }
+@media (prefers-reduced-motion: reduce) {
+  .js-rv .rv, .hero__btn, .hero__alt, .pill-btn, .voice, .panel, .applicant, .faq__item { transition: none; }
+  html.js-rv.js-rv.js-rv .rv.rv:not(.rv-in) { opacity: 1 !important; transform: none !important; }
+  .hero__btn:hover, .hero__alt:hover, .pill-btn:hover, .voice:hover, .panel:hover, .applicant:hover { transform: none; }
+}

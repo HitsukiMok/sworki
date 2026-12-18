@@ -277,6 +277,25 @@
         function scrolled() { header.classList.toggle('is-scrolled', window.scrollY > 8); }
         scrolled(); window.addEventListener('scroll', scrolled, { passive: true });
 
+        // Calm reveal: elements fade/rise once as they enter the viewport. Hidden state is only applied via html.js-rv,
+        // so content stays visible without JS, with reduced motion, or if the observer is unavailable.
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          var sel = '.hero__title, .hero__lede, .hero__actions, .section-title, .faq__item, .panel, .applicant'
+            + (window.matchMedia('(max-width: 767px)').matches ? ', .qflow .qcard' : '');
+          var items = Array.prototype.slice.call(document.querySelectorAll(sel));
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              io.unobserve(e.target); e.target.classList.add('rv-in');
+              setTimeout(function () { e.target.style.transitionDelay = ''; }, 900);
+            });
+          }, { threshold: 0.12 });
+          items.forEach(function (el, i) {
+            el.classList.add('rv'); el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el);
+          });
+          root.classList.add('js-rv');
+        }
+
         // Phones: checkpoint flow driven by scroll. The flow pins (sticky) while the page scrolls through a runway;
         // each STEP px of scroll moves one checkpoint. Tap a node to scroll to it. Off on wider screens and with
         // reduced motion (the cards just stack).
