@@ -24,7 +24,6 @@
     <div class="wrap">
 
       <form class="card" id="shift-form" asp-action="Create" method="post" novalidate>
-        <div class="pf__head"><h2>Shift details</h2><p>Short, predictable shifts get matched with more students. All fields are needed to publish.</p></div>
         <partial name="_SqJobErrors" />
         <input type="hidden" name="WorkMode" value="@(isRemote ? "Remote" : "On-site")" id="work-mode">
 
@@ -236,10 +235,10 @@
     });
   })();
 </script>
-}
 <script>
+  // Summary box beside the form (desktop): mirrors the title, shifts, schedule, pay and openings
   (function () {
-    var f = document.getElementById('shift-form'); if (!f) return;
+    var f = document.getElementById('shift-form');
     function v(id) { var e = document.getElementById(id); return e && e.value.trim(); }
     function set(k, t) { var e = f.querySelector('[data-sum="' + k + '"]'); if (e) e.textContent = t; }
     function upd() {
@@ -252,3 +251,4 @@
     f.addEventListener('input', upd); f.addEventListener('change', upd); f.addEventListener('click', function () { setTimeout(upd, 0); }); upd();
   })();
 </script>
+}

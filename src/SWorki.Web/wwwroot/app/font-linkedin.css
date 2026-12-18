@@ -1,9 +1,0 @@
-/* Site font: the same system font stack LinkedIn uses (Segoe UI on Windows, San Francisco on Apple, Roboto on Android).
-   Loaded last on every layout. The "SWorki" wordmark keeps its logo font. */
-:root {
-  --font-li: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
-  --font-head: var(--font-li);
-  --font-body: var(--font-li);
-}
-html, body, body *:not(.brand__name, .enav__name, .anav__logo > span),
-input::placeholder, textarea::placeholder { font-family: var(--font-li) !important; }

@@ -795,3 +795,213 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
   [data-sq-page="delete-account"] .card.danger { padding: 24px 16px; }
   [data-sq-page="delete-account"] .danger__btn { height: auto; min-height: 40px; white-space: normal; }
 }
+
+/* ===================== Job pages (FE-S3-01, FR-04): Post a shift, Edit listing, My Listings ===================== */
+@media (max-width: 1023px) {
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__title,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__meta { white-space: normal; }
+}
+
+@media (max-width: 600px) {
+  [data-sq-page="listing"] .cancel { margin-top: 0; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) :is(.rows, .empty) { margin-top: 12px; }
+  [data-sq-page="post-shift"] .enav__logo,
+  [data-sq-page="listing"] .enav__logo,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__logo { margin-left: 12px; gap: 6px; }
+}
+
+@media (max-width: 899px) {
+  [data-sq-page="post-shift"] .fpane__step,
+  [data-sq-page="listing"] .fpane__step { display: block; }
+  [data-sq-page="post-shift"] .shifts,
+  [data-sq-page="listing"] .shifts { max-height: 36vh; }
+  [data-sq-page="post-shift"] .fpane--b > .fpane__step,
+  [data-sq-page="listing"] .fpane--b > .fpane__step { display: none; }
+  [data-sq-page="post-shift"] form.is-stepped .is-off,
+  [data-sq-page="listing"] form.is-stepped .is-off { display: none; }
+  [data-sq-page="post-shift"] .actions > :is(button, a),
+  [data-sq-page="listing"] .form-actions > :is(button, a) { flex: 1; text-align: center; }
+  [data-sq-page="listing"] .row3 { grid-template-columns: 1fr 1fr; }
+  [data-sq-page="listing"] .row3 > :last-child { grid-column: 1 / -1; }
+  [data-sq-page="listing"] .shift__box { flex-wrap: wrap; }
+  [data-sq-page="listing"] .shift__day { flex: 1 0 100%; }
+  [data-sq-page="listing"] .shift__time { flex: 1 1 0; }
+  [data-sq-page="listing"] .sched { grid-template-columns: 1fr 1fr; }
+  [data-sq-page="post-shift"] .sched { grid-template-columns: 1fr 1fr; }
+  [data-sq-page="post-shift"] form.is-stepped .pf__legend,
+  [data-sq-page="listing"] form.is-stepped .pf__legend { display: none; }
+  [data-sq-page="post-shift"] #shift-form .psum { display: contents; }
+  [data-sq-page="post-shift"] .psum__box,
+  [data-sq-page="post-shift"] .psum__tip { display: none; }
+  [data-sq-page="post-shift"] form.card,
+  [data-sq-page="listing"] form.card { margin-top: 8px; }
+  [data-sq-page="post-shift"] .actions,
+  [data-sq-page="listing"] .form-actions { padding: 12px 16px 14px; margin: 0; gap: 8px; justify-content: flex-end; border-top: 1px solid #e6e8ec; }
+  [data-sq-page="post-shift"] .actions > :is(a, button),
+  [data-sq-page="listing"] .form-actions > :is(a, button) { height: 36px; min-height: 0; padding: 0 16px; font-size: 14px; }
+  [data-sq-page="post-shift"] :is(.add-shift, .skill--add),
+  [data-sq-page="listing"] :is(.add-shift, .skill-add button) { height: 32px; min-height: 0; padding: 0 12px; font-size: 13px; }
+  [data-sq-page="post-shift"] .fpane,
+  [data-sq-page="listing"] .fpane { padding: 14px 16px; gap: 12px; }
+}
+
+@media (max-width: 760px) {
+  [data-sq-page="post-shift"] .enav,
+  [data-sq-page="post-shift"] .enav__inner,
+  [data-sq-page="listing"] .enav,
+  [data-sq-page="listing"] .enav__inner,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .enav,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__inner { overflow: visible; }
+  [data-sq-page="post-shift"] .page > .phead p,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .page > .phead p { overflow-wrap: anywhere; }
+  [data-sq-page="post-shift"] .page > .phead,
+  [data-sq-page="listing"] .page > .phead,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .page > .phead { display: flex; flex-direction: row; align-items: center; }
+  [data-sq-page="post-shift"] .page > .phead h1,
+  [data-sq-page="listing"] .page > .phead h1,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .page > .phead h1 { font-size: 20px; margin: 0; }
+  [data-sq-page="post-shift"] .page > .phead p,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .page > .phead p { font-size: 12.5px; margin: 2px 0 0; line-height: 1.4; }
+  [data-sq-page="listing"] .phead .btn .btn__t,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .phead .btn .btn__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  [data-sq-page="listing"] .phead .btn svg,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .phead .btn svg { width: 18px; height: 18px; }
+  [data-sq-page="listing"] .phead .btn:has(.btn__t),
+  [data-sq-page="employer"]:has(:where(.listings-page)) .phead .btn:has(.btn__t) { display: inline-grid; }
+  [data-sq-page="listing"] .phead .btn:has(.btn__t),
+  [data-sq-page="employer"]:has(:where(.listings-page)) .phead .btn:has(.btn__t) { min-width: 40px; }
+  [data-sq-page="post-shift"] main.page,
+  [data-sq-page="listing"] main.page,
+  [data-sq-page="employer"]:has(:where(.listings-page)) main.page { display: flex; flex-direction: column; max-width: none; margin: 0; }
+  [data-sq-page="post-shift"] main.page > :last-child,
+  [data-sq-page="listing"] main.page > :last-child,
+  [data-sq-page="employer"]:has(:where(.listings-page)) main.page > :last-child { flex: 1 0 auto; }
+  [data-sq-page="post-shift"] .card,
+  [data-sq-page="listing"] .card { max-width: none; width: auto; }
+  [data-sq-page="listing"] svg.mi,
+  [data-sq-page="employer"]:has(:where(.listings-page)) svg.mi { display: block; }
+  [data-sq-page="post-shift"] .frame.page > .phead,
+  [data-sq-page="listing"] .frame.page > .phead,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .frame.page > .phead { padding: 14px 16px; }
+  [data-sq-page="post-shift"] .wrap,
+  [data-sq-page="listing"] :is(.wrap, .content),
+  [data-sq-page="employer"]:has(:where(.listings-page)) :is(.wrap, .col) { max-width: none; width: auto; padding: 0; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stat__label { line-height: 1.3; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__main { flex: none; }
+  [data-sq-page="listing"] .phead .btn--gold,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .phead .btn--gold { justify-content: center; }
+  [data-sq-page="listing"] .wrap .content,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .wrap .col { margin: 0; display: block; }
+  [data-sq-page="post-shift"] :is(.card, form.card) :is(input:not([type=radio], [type=checkbox])),
+  [data-sq-page="listing"] :is(.card, form.card) :is(input:not([type=radio], [type=checkbox])) { min-height: 38px; }
+  [data-sq-page="listing"] .page .phead .btn:has(.btn__t),
+  [data-sq-page="employer"]:has(:where(.listings-page)) .page .phead .btn:has(.btn__t) { width: 40px; }
+  [data-sq-page="post-shift"] .page > .phead,
+  [data-sq-page="listing"] .page > .phead,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .page > .phead { min-height: 72px; }
+  [data-sq-page="post-shift"] main.frame,
+  [data-sq-page="listing"] main.frame,
+  [data-sq-page="employer"]:has(:where(.listings-page)) main.frame { height: auto; min-height: calc(100dvh - 52px - 59px); }
+  [data-sq-page="post-shift"] .wrap :is(form.card, .card.is-stepped),
+  [data-sq-page="listing"] .wrap :is(form.card, .card.is-stepped) { margin-left: 0; margin-right: 0; }
+  [data-sq-page="post-shift"],
+  [data-sq-page="listing"],
+  [data-sq-page="employer"]:has(:where(.listings-page)) { height: auto; min-height: 100%; overflow: visible; }
+  [data-sq-page="post-shift"] :is(.input, select, input[type=text], input[type=number], input[type=time]),
+  [data-sq-page="listing"] :is(.control, select, input[type=text], input[type=number], input[type=time]) { height: 40px; min-height: 40px; }
+  [data-sq-page="post-shift"] .frame.page > .phead,
+  [data-sq-page="listing"] .frame.page > .phead { margin-top: 0; margin-right: 0; margin-left: 0; }
+  [data-sq-page="post-shift"] .wrap,
+  [data-sq-page="listing"] .wrap { padding: 0; margin: 0 8px; }
+  [data-sq-page="post-shift"] .shift { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+  [data-sq-page="post-shift"] .shift > select { grid-column: 1 / -1; }
+  [data-sq-page="post-shift"] .f-row2 { grid-template-columns: minmax(0, 1fr) 96px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .frame.page > .phead { margin-top: 0; margin-right: 0; margin-left: 0; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .wrap { padding: 0; margin: 0 8px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row { flex-direction: column; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stat__num { font-size: 20px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stat__label { font-size: 11.5px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .counts { justify-content: flex-start; }
+  [data-sq-page="listing"] .shift__box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  [data-sq-page="listing"] .shift__box > .shift__day { grid-column: 1 / -1; }
+  [data-sq-page="listing"] .shift:has(> .shift__box) { grid-template-columns: minmax(0, 1fr) 40px; }
+  [data-sq-page="post-shift"] form.card,
+  [data-sq-page="listing"] form.card { margin-bottom: 72px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__meta > span.t1 { width: 100%; }
+  [data-sq-page="post-shift"] form.card,
+  [data-sq-page="listing"] form.card { grid-template-columns: minmax(0, 1fr); }
+  [data-sq-page="post-shift"] .fpane--b,
+  [data-sq-page="listing"] .fpane--b { border-left: 0; }
+  [data-sq-page="listing"] form.card > .pf__head { padding: 14px 16px; }
+  [data-sq-page="post-shift"] main.page > .phead,
+  [data-sq-page="listing"] main.page > .phead,
+  [data-sq-page="employer"]:has(:where(.listings-page)) main.page > .phead { gap: 10px; }
+  [data-sq-page="post-shift"] main.page > .phead > div:first-child,
+  [data-sq-page="listing"] main.page > .phead > div:first-child,
+  [data-sq-page="employer"]:has(:where(.listings-page)) main.page > .phead > div:first-child { min-width: 0; flex: 1 1 auto; }
+  [data-sq-page="listing"] main.page > .phead > :is(a).btn,
+  [data-sq-page="employer"]:has(:where(.listings-page)) main.page > .phead > :is(a).btn { flex: none; white-space: nowrap; height: 36px; padding: 0 12px; font-size: 13px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row :is(.t1 + span, .t1 + .t2)::before { content: none; display: none; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row .acts :is(a, button) { height: 32px; min-height: 0; padding: 0 12px; font-size: 13px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stats { gap: 0; background: #fff; border-bottom: 1px solid #dcdcdc; overflow: hidden; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stats > .stat { border: 0; border-right: 1px solid #ececec; border-radius: 0; box-shadow: none; margin: 0; padding: 10px 12px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stats > .stat:last-child { border-right: 0; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .wrap .row { padding: 12px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; margin-top: 8px; width: 100%; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .counts { margin: 0; order: 2; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .acts { order: 1; margin: 0; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .count { min-width: 0; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right :is(.counts, .acts) { width: auto; flex: none; max-width: none; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .counts { gap: 6px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .count { font-size: 10px; padding: 0; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .acts > * { padding: 0 10px; height: 32px; font-size: 13px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .count * { font-size: 9.5px; letter-spacing: 0; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .count :first-child { font-size: 14px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .acts { gap: 4px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .acts form button { padding: 0 6px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .wrap .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 10px; align-items: start; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right { display: contents; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__main { grid-column: 1; grid-row: 1; min-width: 0; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .counts { grid-column: 2; grid-row: 1; align-self: center; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row__right .acts { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stats { border-radius: 0; border-left: 0; border-right: 0; border-top: 0; box-shadow: none; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stats { margin: 0 -8px 8px; width: auto; }
+}
+
+@media (max-width: 860px) {
+  [data-sq-page="post-shift"] .enav__inner,
+  [data-sq-page="listing"] .enav__inner,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__inner { overflow-x: auto; scrollbar-width: none; }
+  [data-sq-page="post-shift"] .enav__group,
+  [data-sq-page="post-shift"] .enav__divider,
+  [data-sq-page="listing"] .enav__group,
+  [data-sq-page="listing"] .enav__divider,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__group,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__divider { flex: none; }
+  [data-sq-page="post-shift"] .enav__group--main,
+  [data-sq-page="listing"] .enav__group--main,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__group--main { margin-left: 8px; }
+}
+
+/* Job pages: keep the restyle values where the shared phone rules above would replace them */
+@media (max-width: 1023px) {
+  [data-sq-page="employer"]:has(:where(.listings-page)) .row .row__main { padding-right: 0; }
+}
+@media (max-width: 899px) {
+  [data-sq-page="post-shift"] .actions > :is(button, a) { flex: none; }
+  [data-sq-page="post-shift"] .actions > .btn,
+  [data-sq-page="listing"] .form-actions > :is(.save, .step-submit) { padding: 0 16px; min-height: 0; }
+  [data-sq-page="listing"] form.card > .form-actions { padding: 12px 16px 14px; }
+}
+@media (max-width: 760px) {
+  [data-sq-page="post-shift"] .wrap,
+  [data-sq-page="listing"] .wrap,
+  [data-sq-page="employer"]:has(:where(.listings-page)) .wrap { max-width: 1128px; }
+  [data-sq-page="post-shift"] .f-desc textarea,
+  [data-sq-page="listing"] .f-desc textarea { min-height: 96px; }
+  [data-sq-page="post-shift"] form.card :is(input[type="text"], input[type="number"], input[type="time"], input.input, input.control),
+  [data-sq-page="listing"] form.card :is(input[type="text"], input[type="number"], input[type="time"], input.input, input.control) { min-height: 40px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .frame.page > .phead .btn:has(.btn__t),
+  [data-sq-page="listing"] .frame.page > .phead .btn:has(.btn__t) { display: inline-grid; }
+}

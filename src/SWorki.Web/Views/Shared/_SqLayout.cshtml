@@ -13,19 +13,7 @@
     <link rel="icon" href="~/sq/assets/app/logo.png">
     <link rel="stylesheet" href="~/sq/css/@(sqPage).css" asp-append-version="true">
     @* Phone and tablet rules for the desktop-only design (NFR-03). Desktop (1200px+) is untouched. *@
-    @* FE-S1-03 (FR-04, NFR-03): the job post, edit and listings pages use their own phone rules and the
-       corporate restyle; every other page keeps responsive.css as it was. *@
-    @if (sqPage is "employer" or "post-shift" or "listing")
-    {
-        <link rel="stylesheet" href="~/sq/css/responsive-jobs.css" asp-append-version="true">
-        <link rel="stylesheet" href="~/app/font-linkedin.css" asp-append-version="true">
-        <link rel="stylesheet" href="~/app/linkedin.css" asp-append-version="true">
-        <link rel="stylesheet" href="~/app/mobile.css" asp-append-version="true">
-    }
-    else
-    {
-        <link rel="stylesheet" href="~/sq/css/responsive.css" asp-append-version="true">
-    }
+    <link rel="stylesheet" href="~/sq/css/responsive.css" asp-append-version="true">
 </head>
 <body data-sq-page="@sqPage">
     @RenderBody()

@@ -460,7 +460,7 @@ namespace SWorki.Tests
         [Fact]
         public async Task FR04_AC2_PostForm_AddressShownAndRequiredForOnsite_HiddenForRemote()
         {
-            // FE-S1-03: the form posts On-site by default with the address field, and the Remote toggle
+            // FE-S3-01: the form posts On-site by default with the address field, and the Remote toggle
             // hides the address and drops its required flag (vanilla JavaScript on the page).
             await SeedEmployerAsync("emp-web-form", "Web Form Co");
             _currentTestUserId = "emp-web-form";
@@ -471,6 +471,45 @@ namespace SWorki.Tests
             Assert.Matches(new Regex("<input type=\"checkbox\" id=\"remote\""), html);
             Assert.Contains("loc.required = !remote.checked;", html);
             Assert.Contains("loc.style.display = remote.checked ? 'none' : '';", html);
+        }
+
+        [Fact]
+        public async Task FR04_AC5_MyListings_ApplicantsLink_PointsToTheJobsApplicantsPage()
+        {
+            // FE-S3-01: each row on My Listings links to /Employer/Applicants/{id} (the action takes "id").
+            var (_, employerId) = await SeedEmployerAsync("emp-web-list", "Web List Co");
+            int jobId;
+            using (var scope = _factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var job = new JobListing
+                {
+                    Employer_ID = employerId,
+                    Title = "Listed Job",
+                    Description = "Desc",
+                    Hourly_Rate = 120m,
+                    Work_Mode = "Remote",
+                    Address = "N/A",
+                    Openings = 1,
+                    Schedule_Type = "Fixed",
+                    Min_Shifts = 1,
+                    Status = "Active"
+                };
+                db.JobListings.Add(job);
+                await db.SaveChangesAsync();
+                jobId = job.Job_ID;
+            }
+
+            _currentTestUserId = "emp-web-list";
+            var html = await NewWebClient().GetStringAsync("/Employer");
+
+            Assert.Contains($"href=\"/Employer/Applicants/{jobId}\"", html);
+            Assert.DoesNotContain("/Employer/Applicants?jobId=", html);
+
+            // The employer dashboard renders the same partial but keeps its original markup.
+            var dashboard = await NewWebClient().GetStringAsync("/Employer/Dashboard");
+            Assert.Contains("class=\"head__title\"", dashboard);
+            Assert.DoesNotContain("listings-page", dashboard);
         }
 
         [Fact]
