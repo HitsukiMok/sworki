@@ -1,23 +1,32 @@
 @{
     // Employer nav from the SideQuest design. ViewData["SqNav"]: "post", "listings" or "profile".
-    // Applicants, Messages and Settings have no pages yet (FE-S2-02 and later), so they stay inert.
+    // Applicants and Messages have no pages yet (FE-S2-02 and later), so they stay inert.
     var current = ViewData["SqNav"] as string;
     string? Cur(string key) => current == key ? "page" : null;
+    string Icon(string key) => current == key ? $"nav-e-{key}-on.svg" : $"nav-e-{key}.svg";
 }
 <header class="enav">
     <nav class="enav__inner" aria-label="Employer">
-      <a class="enav__logo" asp-controller="Employer" asp-action="Index" aria-label="SWorki home"><img src="~/sq/assets/app/logo.png" alt=""></a>
-      <div class="enav__group enav__group--main">
-        <a class="enav__item@(current == "post" ? " is-active" : "")" asp-controller="Employer" asp-action="Create" aria-current="@Cur("post")"><img src="~/sq/assets/app/nav-post.svg" alt=""><span>Post a shift</span></a>
-        <a class="enav__item@(current == "listings" ? " is-active" : "")" asp-controller="Employer" asp-action="Index" aria-current="@Cur("listings")"><img src="~/sq/assets/app/nav-listings.svg" alt=""><span>My Listings</span></a>
-        <a class="enav__item" href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-applicants.svg" alt=""><span>Applicants</span></a>
-        <a class="enav__item" href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-messages.svg" alt=""><span>Messages</span></a>
+      <a class="enav__logo" asp-controller="Employer" asp-action="Index" aria-label="SWorki home"><img src="~/sq/assets/app/logo.png" alt=""><span class="enav__name">SWorki</span></a>
+      @* Phones only: Messages and Sign out move into this "More" menu (popover = light dismiss, no script) *@
+      <button class="enav__more" type="button" popovertarget="enav-more" aria-label="More"><img src="~/sq/assets/app/nav-e-more.svg" width="22" height="22" alt=""></button>
+      <div class="enav__menu" id="enav-more" popover>
+        <a href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-e-messages.svg" width="20" height="20" alt="">Messages</a>
+        <a href="#" data-signout><img src="~/sq/assets/app/nav-e-signout.svg" width="20" height="20" alt="">Sign out</a>
       </div>
-      <div class="enav__divider" aria-hidden="true"><img src="~/sq/assets/app/nav-divider.svg" alt=""></div>
+      @* .enav__items: display: contents on desktop; the fixed bottom tab bar on phones (responsive.css, linkedin.css) *@
+      <div class="enav__items">
+      <div class="enav__group enav__group--main">
+        <a class="enav__item@(current == "post" ? " is-active" : "")" asp-controller="Employer" asp-action="Create" aria-current="@Cur("post")"><img src="~/sq/assets/app/@Icon("post")" width="22" height="22" alt=""><span>Post a shift</span></a>
+        <a class="enav__item@(current == "listings" ? " is-active" : "")" asp-controller="Employer" asp-action="Index" aria-current="@Cur("listings")"><img src="~/sq/assets/app/@Icon("listings")" width="22" height="22" alt=""><span>My Listings</span></a>
+        <a class="enav__item@(current == "applicants" ? " is-active" : "")" href="#" aria-disabled="true" title="Coming soon" aria-current="@Cur("applicants")"><img src="~/sq/assets/app/@Icon("applicants")" width="22" height="22" alt=""><span>Applicants</span></a>
+        <a class="enav__item enav__item--messages" href="#" aria-disabled="true" title="Coming soon"><span>Messages</span></a>
+      </div>
+      <div class="enav__divider" aria-hidden="true"></div>
       <div class="enav__group enav__group--side">
-        <a class="enav__item enav__item--settings" href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-settings.svg" alt=""><span>Settings</span></a>
-        <a class="enav__item enav__item--signout" href="#" data-signout><img src="~/sq/assets/app/nav-signout.svg" alt=""><span>Sign Out</span></a>
-        <a class="enav__item enav__item--profile@(current == "profile" ? " is-active" : "")" asp-controller="Employer" asp-action="Profile" aria-current="@Cur("profile")"><img src="~/sq/assets/app/nav-profile.svg" alt=""><span>Profile</span></a>
+        <a class="enav__item enav__item--profile@(current == "profile" ? " is-active" : "")" asp-controller="Employer" asp-action="Profile" aria-current="@Cur("profile")"><img src="~/sq/assets/app/@Icon("profile")" width="22" height="22" alt=""><span>Profile</span></a>
+        <a class="enav__item enav__item--signout" href="#" data-signout><span>Sign Out</span></a>
+      </div>
       </div>
     </nav>
   </header>

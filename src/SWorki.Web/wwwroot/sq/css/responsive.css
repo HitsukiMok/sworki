@@ -596,7 +596,7 @@
 /* ===== Auth (login + sign-up on one screen): rail | raised midnight sign-up | white log in ===== */
 :is(body[data-sq-page="login"], body[data-sq-page="signup"]) { background: linear-gradient(135deg, #efebe4, #dcd6ca); color: #0b1233; }
 .auth2 { --ink: #0b1233; --gold: #f5c531; --muted: #6b7390; height: 100vh; height: 100dvh; display: grid; place-items: center; padding: 3vh 24px; overflow: hidden; }
-.auth2__card { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1.05fr) minmax(0, 1fr); width: min(1080px, 100%); height: min(600px, 82vh); background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(11, 18, 51, .15); }
+.auth2__card { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1.05fr) minmax(0, 1fr); width: min(1080px, 100%); height: min(600px, 82vh); background: #fff; border-radius: 14px; box-shadow: 0 20px 30px rgba(11, 18, 51, .15); }
 .auth2__rail { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 0; border-right: 1px solid #eef0f4; }
 .auth2__logo { display: grid; justify-items: center; gap: 6px; margin-bottom: 28px; font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
 .auth2__logo img { width: 44px; height: 44px; object-fit: contain; }
@@ -622,10 +622,10 @@
 .auth2__login .is-invalid .field__msg { color: #b82936; }
 .auth2 .pw-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .auth2 .roles { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
-.auth2 .role { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 10px; font-size: 13px; color: #c9d1e6; cursor: pointer; }
+.auth2 .role { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; padding: 12px 14px; border: 1px solid #fff; border-radius: 10px; font-size: 13px; font-weight: 500; color: #c9d1e6; cursor: pointer; }
 .auth2 .role input { grid-row: span 2; align-self: center; accent-color: var(--gold); }
 .auth2 .role strong { color: #fff; font-size: 15px; }
-.auth2 .role:has(input:checked) { border-color: var(--gold); background: rgba(245, 197, 49, .08); }
+.auth2 .role:has(input:checked) { border-color: var(--gold); background: var(--gold); }
 .auth2 .consent { display: flex; gap: 8px; margin-top: 1.2vh; font-size: 10.5px; line-height: 1.35; color: #aab3cc; }
 .auth2 .consent input { flex: none; margin-top: 2px; accent-color: var(--gold); }
 .auth2 .consent.is-invalid span { color: #ff9aa2; }
@@ -680,21 +680,29 @@
 /* Role cards: undo the old sign-up card styles from signup.css */
 .auth2 .role, .auth2 .roles__legend + .role { position: static; height: auto; margin: 0; padding: 12px 14px; background: transparent; box-shadow: none; line-height: 1.35; letter-spacing: 0; }
 .auth2 .role:hover { background: rgba(255, 255, 255, .05); }
-.auth2 .role:has(input:checked) { background: rgba(245, 197, 49, .08); box-shadow: none; }
+.auth2 .role:has(input:checked) { background: var(--gold); box-shadow: none; }
 .auth2 .role input { position: static; opacity: 1; pointer-events: auto; }
+/* Figma radio: white 13px circle, grey ring; selected = gold ring + gold dot */
+.auth2 .role input { appearance: none; width: 13px; height: 13px; margin: 0; border: 1px solid #767676; border-radius: 50%; background: #fff; }
+.auth2 .role input:checked { border-color: var(--gold); background: radial-gradient(circle, var(--gold) 0 3.5px, #fff 4px); }
+.auth2 .role input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Figma inset: radio at 19px, text at 46px. Selected (gold) card uses ink text: Figma's white/#C9D1E6 on gold fails WCAG AA */
+.auth2 .role, .auth2 .roles__legend + .role { padding: 12px 14px 12px 19px; column-gap: 14px; }
+.auth2 .role:has(input:checked), .auth2 .role:has(input:checked) strong { color: var(--ink); }
+.auth2__swap a { display: inline-block; padding: 4px 0; }
 /* Both pages: the form sits in the midnight panel, the white side is the tagline and the choice */
 .auth2__panel .auth2__sub b { color: #fff; }
-.auth2__panel .submit { background: var(--gold); color: var(--ink); }
+.auth2__panel .submit { background: var(--gold); color: var(--ink); letter-spacing: -0.64px; }
 .auth2__panel .auth2__swap { color: #c9d1e6; }
 .auth2__panel .auth2__swap a { color: var(--gold); }
 .auth2__steps { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8f9ac0; }
 .auth2__eyebrow { margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8a6a00; }
 .auth2__choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .auth2__opt { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid #d6dae6; border-radius: 10px; color: var(--ink); text-decoration: none; transition: border-color .15s, background .15s; }
-.auth2__opt b { font-size: 14px; }
-.auth2__opt span { font-size: 12px; color: var(--muted); }
+.auth2__opt b { font-size: 14px; line-height: 23px; }
+.auth2__opt span { font-size: 12px; line-height: 21px; color: var(--muted); }
 .auth2__opt:hover { border-color: var(--ink); }
-.auth2__opt[aria-current="page"] { border-color: var(--gold); background: rgba(245, 197, 49, .12); }
+.auth2__opt[aria-current="page"] { border-color: var(--gold); background: var(--gold); }
 .auth2__opt:focus-visible, .auth2__tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media (max-width: 760px) {
   .auth2[data-active] .auth2__panel { display: flex; }
@@ -1052,6 +1060,28 @@ body[data-sq-page="employer"] > * { min-width: 0; max-width: 100%; }
 @media (max-width: 760px) and (max-height: 780px) {
   .auth2 .auth2__panel { padding: 20px 26px 18px; }
   .auth2 .auth2__pill { margin-bottom: 16px; }
+}
+
+/* Tablets: the tagline column is narrow, so stack the two option cards and let the card grow instead of spilling */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .auth2__card { height: auto; min-height: min(600px, 82vh); }
+  .auth2__login { padding: 32px 32px; }
+  .auth2__choice { grid-template-columns: 1fr; }
+}
+/* Phones: rebrand sizes (Figma "Log in (phone)" 224:12487): 100px logo band, white pill track, 42px controls */
+@media (max-width: 760px) {
+  .auth2 .auth2__card { grid-template-rows: 100px minmax(0, 1fr); }
+  .auth2 .auth2__logo { gap: 6px; font-size: 13px; letter-spacing: 1.56px; }
+  .auth2 .auth2__logo img { width: 40px; height: 40px; }
+  .auth2 .auth2__panel { padding: 20px 26px 18px; }
+  .auth2 .auth2__pill { width: min(270px, 100%); margin: 0 auto 16px; background: #fff; }
+  .auth2 .auth2__pill a { height: 34px; letter-spacing: .52px; }
+  .auth2 .auth2__pill a:not([aria-current="page"]) { color: #6b7390; } /* Figma #C9D1E6 on white is 1.5:1 */
+  .auth2 .auth2__panel .auth2__sub { font-size: 13px; line-height: 18.85px; }
+  .auth2 .auth2__panel form { margin-top: 16px; }
+  .auth2 .auth2__panel .field, .auth2 .auth2__panel .pw-row .field { margin-top: 12px; }
+  .auth2 .auth2__panel .field__input { height: 42px; font-size: 16px; } /* 16px stops iOS zooming on focus */
+  .auth2 .auth2__panel .btn, .auth2 .auth2__panel .submit { height: 42px; }
 }
 
 /* ===== Phones: employer nav items move to a bar fixed to the bottom; the logo stays on top ===== */

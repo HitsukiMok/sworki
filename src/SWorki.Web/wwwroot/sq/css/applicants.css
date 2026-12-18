@@ -2,89 +2,61 @@
    .act buttons) from employer.css and adds only the applicant card. */
 @import url("employer.css");
 
-.head__title { overflow-wrap: anywhere; }
-
-.ap-back {
-  flex: none;
-  display: flex;
-  align-items: center;
-  height: 45px;
-  margin-top: 66px;
-  padding: 0 16px;
-  border: 1px solid #101a40;
-  border-radius: 12px;
-  background: #fff;
-  font-weight: 500;
-  font-size: 16px;
-  line-height: 20px;
-}
-.ap-back:hover { background: var(--wash); }
-
 .ap-error {
-  margin-top: 23px;
-  padding: 14px 20px;
-  background: #fbe9eb;
-  border: 0.7px solid var(--red);
-  border-radius: 12px;
-  font-size: 15px;
+  margin: 16px 32px 0;
+  padding: 12px 16px;
+  background: #fdecea;
+  border: 1px solid var(--red);
+  border-radius: 8px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--red);
 }
 
-.ap-empty {
-  margin-top: 23px;
-  padding: 60px 24px;
-  background: #fff;
-  border: 0.5px solid #4d4a4a;
-  border-radius: 24px;
-  text-align: center;
-  font-size: 20px;
-  line-height: 24px;
-  color: #4d4a4a;
-}
+/* Status board (Figma "Employer - Applicants" 232:14460): one column per FR-06 status */
+.apb { display: grid; grid-template-columns: repeat(5, 224px); gap: 14px; justify-content: center; align-items: stretch; margin: 16px 0 32px; padding: 0 32px; }
+.apb__lane { --dot: #6b7390; --pill: #eef0f3; --pill-ink: #6b7390; min-height: 240px; padding: 12px; background: #f6f3ec; border-top: 1px solid #dcdcdc; border-radius: 8px; box-shadow: 0 1px 1.5px rgba(0, 0, 0, .06); }
+.apb__lane--pending { --dot: #d0a024; --pill: #fbf0cc; --pill-ink: #8a6500; }
+.apb__lane--shortlisted { --dot: #2d4fa3; --pill: #e6edfa; --pill-ink: #2f5bb7; }
+.apb__lane--hired { --dot: #1f7a4d; --pill: #e3f1e6; --pill-ink: #1f7a45; }
+.apb__lane--declined { --dot: #b82936; --pill: #fdecea; --pill-ink: #b42318; }
+.apb__head { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 0 4px; font-size: 13px; font-weight: 700; line-height: 22px; color: var(--dot); }
+.apb__head::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: var(--dot); }
+.apb__count { min-width: 22px; height: 22px; margin-left: auto; padding: 0 6px; border-radius: 11px; background: var(--pill); color: var(--pill-ink); font-size: 12px; text-align: center; }
+.apb__empty { margin: 0; padding: 18px 8px; text-align: center; font-size: 13px; color: #6b7390; }
 
-.ap-list { list-style: none; margin: 23px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-/* FE-S2-02: card matches the restyled employer pages (thin grey border, 8px corners, light shadow) */
-.ap {
-  display: flex;
-  align-items: center;
-  gap: 16px 24px;
-  padding: 16px 20px;
-  background: #fff;
-  border: 1px solid #dcdcdc;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
-}
-.ap__main { flex: 1 1 auto; min-width: 0; }
-.ap__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; }
-.ap__name { margin: 0; font-weight: 600; font-size: 15px; line-height: 18px; overflow-wrap: anywhere; }
-/* FE-S2-02: one colour per FR-06 status, the same tags as the student tracker (tracker.css) */
-.ap__status {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 4px;
-  background: #e4e4e4;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 15px;
-  color: #4d4a4a;
-}
-.ap__status--pending { background: #fbf0cc; color: #8a6500; }
-.ap__status--shortlisted { background: #e6edfa; color: #2f5bb7; }
-.ap__status--hired { background: #e3f1e6; color: #1f7a45; }
-.ap__status--declined { background: #fdecea; color: #b42318; }
-.ap__status--withdrawn { background: #eef0f3; color: #6b7390; }
-.ap__meta { margin-top: 4px; font-size: 13px; line-height: 18px; color: #6b7390; overflow-wrap: anywhere; }
+.ap-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ap { padding: 14px; background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px rgba(140, 140, 140, .2), 0 2px 3px rgba(0, 0, 0, .05); overflow-wrap: anywhere; }
+.ap__name { margin: 0; font-size: 15px; font-weight: 700; line-height: 19.5px; color: #000; }
+.ap__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ap__meta, .ap__shift { margin: 8px 0 0; font-size: 12.5px; line-height: 17.9px; color: #6b7390; }
+.ap__shift { color: #000; }
+.ap__shift + .ap__shift { margin-top: 0; }
+.ap__meta + .ap__meta { margin-top: 4px; }
 
-.ap__acts { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.ap__acts { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 12px; }
 .ap__acts form { margin: 0; }
-/* FE-S2-02: the next step (Shortlist or Hire) is the main button, Decline is a secondary red button */
-.ap .act { width: auto; height: 34px; margin: 0; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
-.ap .act:focus-visible { outline: 2px solid #101a40; outline-offset: 2px; }
-.ap .act--go { background: #f5c531; border: 1px solid #e0a800; color: #101a40; }
-.ap .act--go:hover { background: #e9b820; }
-.ap .act--decline { background: #fff; border: 1px solid #b42318; color: #b42318; }
+.ap .act { width: auto; min-height: 32px; height: auto; margin: 0; padding: 5px 14px; border-radius: 6px; font-size: 14px; font-weight: 600; line-height: 20px; }
+.ap .act:focus-visible { outline: 2px solid #0b1233; outline-offset: 2px; }
+.ap .act--go { background: #0b1233; border: 1px solid #0b1233; color: #fff; }
+.ap .act--go:hover { background: #1d2a5e; }
+.ap .act--decline { background: #fff; border: 1px solid #f1c9ce; color: #b82936; }
 .ap .act--decline:hover { background: #fdecea; }
+
+/* The shared employer rules (linkedin.css "body h2", mobile.css .act) are !important; these win on this page only */
+html body .apb__head:is(#_, *) { font-size: 13px !important; font-weight: 700 !important; line-height: 22px !important; }
+html body[data-sq-page] .ap .act:is(#_, *) { width: auto !important; height: auto !important; min-height: 32px !important; padding: 5px 14px !important; border-radius: 6px !important; font-size: 14px !important; font-weight: 600 !important; line-height: 20px !important; }
+html body[data-sq-page] .ap .act--go:is(#_, *) { background: #0b1233 !important; border: 1px solid #0b1233 !important; color: #fff !important; }
+html body[data-sq-page] .ap .act--go:is(#_, *):hover { background: #1d2a5e !important; }
+html body[data-sq-page] .ap .act--decline:is(#_, *) { background: #fff !important; border: 1px solid #f1c9ce !important; color: #b82936 !important; }
+html body[data-sq-page] .ap .act--decline:is(#_, *):hover { background: #fdecea !important; }
+
+/* Tablets: columns share the width. Phones (Figma 232:15114): columns stacked, buttons in a wrapping row */
+@media (max-width: 1240px) { .apb { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .apb { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; padding: 0 16px; }
+  .apb__lane { min-height: 0; }
+  .ap__acts { flex-direction: row; flex-wrap: wrap; }
+}
+@media (min-width: 761px) and (max-width: 900px) { .apb { padding: 0 32px; } }
+@media (max-width: 760px) { .ap-error { margin: 12px 16px 0; } }

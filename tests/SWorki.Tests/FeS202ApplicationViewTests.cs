@@ -169,7 +169,8 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
     // The <li> of the applicant list (employer) or tracker (student) row that holds the given text.
     private static string RowFor(string html, string rowClass, string marker)
     {
-        foreach (Match m in Regex.Matches(html, $"<li class=\"{rowClass}\"[\\s\\S]*?</li>"))
+        var cls = rowClass == "trk__row" ? "(?:trk__row|ap-row)" : rowClass; // the student applications page uses ap-row, the dashboard tracker trk__row
+        foreach (Match m in Regex.Matches(html, $"<li class=\"{cls}\"[\\s\\S]*?</li>(?=\\s*(?:<li class=\"{cls}\"|</ul>))"))
         {
             if (m.Value.Contains(marker)) return m.Value;
         }
@@ -247,7 +248,7 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
         var jobId = await AddApplicationAsync("Synthetic cashier", "Pending");
         var student = await LoginAsync(StudentEmail);
         var before = RowFor(await student.GetStringAsync("/Student/Applications"), "trk__row", "Synthetic cashier");
-        Assert.Contains(">Pending</span>", before);
+        Assert.Contains("Pending</span>", before);
 
         int applicationId;
         using (var scope = _factory.Services.CreateScope())
@@ -265,7 +266,7 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
         foreach (var url in new[] { "/Student/Applications", "/Student/Dashboard" })
         {
             var after = RowFor(await student.GetStringAsync(url), "trk__row", "Synthetic cashier");
-            Assert.Contains(">Shortlisted</span>", after);
+            Assert.Contains("Shortlisted</span>", after);
             Assert.DoesNotContain("<button", after);
         }
     }

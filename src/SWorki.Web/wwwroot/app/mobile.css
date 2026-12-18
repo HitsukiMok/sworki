@@ -393,7 +393,6 @@ html body[data-sq-page] :is(.form-actions, .actions) > a:is(*, .x) { display: in
 :is([data-sq-page="post-shift"], [data-sq-page="listing"]) .frame.page > .phead { margin: 0 0 20px !important; }
 :is([data-sq-page="post-shift"], [data-sq-page="listing"]) .wrap { max-width: 1128px !important; margin: 0 auto !important; padding: 0 24px !important; }
 html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) form.card:is(*, .x) { margin: 0 !important; padding: 24px !important; gap: 16px 32px !important; }
-html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) :is(*, .x) { font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; }
 .fpane { display: flex !important; flex-direction: column; gap: 14px !important; }
 .fpane > *, .fpane .f-row3, .fpane .f-row2 { margin: 0 !important; }
 .fpane .label { margin: 0 0 6px !important; }
@@ -450,7 +449,7 @@ html body[data-sq-page="employer"] .row__top:is(#_, *) { display: flex; align-it
 html body[data-sq-page="employer"] .row__title:is(#_, *) { font-size: 15px !important; font-weight: 600 !important; color: #0b1233 !important; margin: 0 !important; }
 html body[data-sq-page="employer"] .row__meta:is(#_, *) { font-size: 13px !important; color: #6b7390 !important; margin: 0 !important; padding: 0 !important; }
 html body[data-sq-page="employer"] .row__meta img { display: none; }
-html body[data-sq-page="employer"] .pill:is(#_, *) { border-radius: 4px !important; padding: 1px 6px !important; font-size: 12px !important; font-weight: 600 !important; line-height: 18px; height: auto !important; border: 0 !important; background: #e3f1e6 !important; color: #1f6b35 !important; }
+html body[data-sq-page="employer"] .pill:is(#_, *) { border-radius: 4px !important; padding: 0 8px !important; font-size: 12px !important; font-weight: 600 !important; line-height: 22px; height: 22px !important; border: 0 !important; background: #e3f1e6 !important; color: #1f7a45 !important; }
 html body[data-sq-page="employer"] .row--closed .pill:is(#_, *), html body[data-sq-page="employer"] .pill:is(.pill--closed, .is-closed):is(#_, *) { background: #eef0f4 !important; color: #545b75 !important; }
 html body[data-sq-page="employer"] .row__right:is(#_, *) { flex: none !important; gap: 20px !important; flex-wrap: nowrap; }
 html body[data-sq-page="employer"] .counts:is(#_, *) { display: flex; gap: 16px; }
@@ -492,9 +491,9 @@ html body[data-sq-page="employer"] .row__meta > span + span::before { content: "
 /* Listing actions: clear hierarchy - Applicants (main, navy), Edit (outline), Close (quiet, red on hover) */
 html body[data-sq-page="employer"] .acts > a.act[href*="Applicants"]:is(#_, *) { background: #0b1233 !important; color: #fff !important; border-color: #0b1233 !important; }
 html body[data-sq-page="employer"] .acts > a.act[href*="Applicants"]:is(#_, *):hover { background: #1d2a5e !important; }
-html body[data-sq-page="employer"] .acts > a.act[href*="Edit"]:is(#_, *) { background: #fff !important; color: #0b1233 !important; border: 1px solid #c9c4b8 !important; }
+html body[data-sq-page="employer"] .acts > a.act[href*="Edit"]:is(#_, *) { background: #fff !important; color: #0b1233 !important; border: 1px solid #dcdcdc !important; }
 html body[data-sq-page="employer"] .acts > a.act[href*="Edit"]:is(#_, *):hover { border-color: #0b1233 !important; background: #f6f3ec !important; }
-html body[data-sq-page="employer"] .acts form button:is(#_, *) { background: transparent !important; color: #b42318 !important; border: 1px solid transparent !important; font-weight: 600; }
+html body[data-sq-page="employer"] .acts form button:is(#_, *) { background: #fff !important; color: #b42318 !important; border: 1px solid #b42318 !important; font-weight: 600; }
 html body[data-sq-page="employer"] .acts form button:is(#_, *):hover { background: #fdecea !important; border-color: #f4c7c3 !important; }
 
 /* ===== Employer Applicants: JobStreet-style pipeline ===== */
@@ -530,14 +529,14 @@ body.app .page:has(.kanban) .acard__meta { font-size: 12.5px !important; color: 
 [data-sq-page="employer-profile"] .frame.page { padding: 0 0 32px !important; }
 [data-sq-page="employer-profile"] .frame.page > .phead { margin: 0 0 20px !important; }
 [data-sq-page="employer-profile"] .settings { max-width: 760px !important; margin: 0 auto !important; padding: 0 24px !important; display: block !important; }
-html body[data-sq-page="employer-profile"] #profile-form:is(#_, *) { padding: 0 !important; overflow: hidden; display: block !important; }
+html body[data-sq-page="employer-profile"] #profile-form:is(#_, *) { padding: 0 !important; overflow: hidden; display: grid !important; gap: 0 !important; }
 html body[data-sq-page="employer-profile"] #profile-form .fld:is(#_, *) { margin: 0 !important; padding: 0 !important; border: 0 !important; }
-html body[data-sq-page="employer-profile"] #profile-form .field:is(#_, *) { width: 100% !important; height: 40px !important; min-height: 40px !important; padding: 0 12px !important; border: 1px solid #c4c8cf !important; border-radius: 4px !important; background: #fff !important; box-shadow: none !important; }
+html body[data-sq-page="employer-profile"] #profile-form .input:is(#_, *) { width: 100% !important; height: 40px !important; min-height: 40px !important; padding: 0 12px !important; border: 1px solid #c4c8cf !important; border-radius: 4px !important; background: #fff !important; box-shadow: none !important; }
 html body[data-sq-page="employer-profile"] #profile-form textarea.field:is(#_, *) { height: auto !important; min-height: 110px !important; padding: 8px 12px !important; }
 html body[data-sq-page="employer-profile"] #profile-form .row:is(#_, *) { margin-bottom: 0 !important; }
 html body[data-sq-page="employer-profile"] #profile-form .label:is(#_, *) { margin: 0 0 6px !important; }
 html body[data-sq-page="employer-profile"] #profile-form .error { margin: 6px 0 0; font-size: 12.5px; color: #b42318; }
-html body[data-sq-page="employer-profile"] #profile-form .is-invalid .field { border-color: #b42318 !important; }
+html body[data-sq-page="employer-profile"] #profile-form .is-invalid .input { border-color: #b42318 !important; }
 @media (max-width: 760px) {
   [data-sq-page="employer-profile"] .frame.page > .phead { margin: 0 0 8px !important; }
   [data-sq-page="employer-profile"] .settings { padding: 0 !important; margin: 0 8px !important; }
@@ -822,6 +821,18 @@ html body.app .page:has(.kanban) :is(.btn--primary, .btn--dark):is(#_, *):not(.x
   html body main.page:has(.cojobs) .pfacts:is(#_, *) { grid-template-columns: 1fr 1fr !important; gap: 8px 12px !important; }
 }
 @media (max-width: 760px) { html body[data-sq-page="employer-profile"] main > .phead > button.btn:is(#_, *):not(.x) { display: none !important; } }
+/* Employer profile form (Figma 224:18351 / 224:18470): white, full width with 1px #DCDCDC top/bottom on desktop; 8px-inset card on phones */
+html body[data-sq-page="employer-profile"] #profile-form:is(#_, *):not(.x) { background: #fff !important; border: 0 !important; border-block: 1px solid #dcdcdc !important; }
+@media (max-width: 760px) { html body[data-sq-page="employer-profile"] #profile-form:is(#_, *):not(.x) { border: 1px solid #e3e0d8 !important; border-radius: 8px !important; box-shadow: 0 1px 3px rgba(11, 18, 51, .08) !important; } }
+html body[data-sq-page="employer-profile"] #profile-form .pf__cancel:is(#_, *) { font-weight: 400 !important; color: #0b1233 !important; border-color: #d9d3c4 !important; }
+html body[data-sq-page="employer-profile"] #profile-form .save:is(#_, *) { border: 1px solid #e0a800 !important; }
+@media (max-width: 760px) {
+  html body[data-sq-page="employer-profile"] #profile-form .pf__cancel:is(#_, *) { height: 40px !important; min-height: 40px !important; }
+}
+/* Phones: 16px form text everywhere, or iOS Safari zooms the page when a field gets focus */
+@media (max-width: 760px) {
+  html body :is(input:not([type="checkbox"], [type="radio"]), select, textarea):is(#_, *):not(.x):not(.y) { font-size: 16px !important; }
+}
 @media (max-width: 760px) { html body main.page:has(.cojobs) :is(.lip__main, .lip__side):is(#_, *):not(.x) { width: 100% !important; max-width: none !important; margin: 0 !important; } }
 /* Post a shift / Edit listing, phone + tablet: gap under header, padded footer, compact buttons */
 @media (max-width: 899px) {
@@ -837,13 +848,13 @@ html body[data-sq-page] .sched__card b:is(#_, *):not(.x) { font-size: 13.5px !im
 /* My Listings phone: no leading dot on wrapped meta, compact actions */
 @media (max-width: 760px) {
   html body[data-sq-page="employer"] .row :is(.t1 + span, .t1 + .t2)::before { content: none !important; display: none !important; }
-  html body[data-sq-page="employer"] .row .acts :is(a, button):is(#_, *):not(.x):not(.y):not(.z) { height: 32px !important; min-height: 0 !important; padding: 0 12px !important; font-size: 13px !important; }
+  html body[data-sq-page="employer"] .row .acts :is(a, button):is(#_, *):not(.x):not(.y):not(.z) { height: 32px !important; min-height: 0 !important; padding: 0 12px !important; font-size: 14px !important; }
 }
 /* schedule card description */
 html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) { font-size: 12px !important; color: #6b7390 !important; }
 html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) > :not(b), html body[data-sq-page] .sched__card { opacity: 1; }
 html body[data-sq-page] .sched__card b:is(#_, *):not(.x) { display: block; opacity: 1; }
-html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) { color: rgba(107,115,144,.6) !important; }
+html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) { font-size: 12.5px !important; color: #6b7390 !important; }
 /* My Listings phone: joined stats strip, counts beside actions, tighter rows */
 @media (max-width: 760px) {
   html body[data-sq-page="employer"] .stats:is(#_, *):not(.x):not(.y) { margin: 8px 8px 0 !important; gap: 0 !important; background: #fff; border: 1px solid #dcdcdc; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.08); overflow: hidden; }
@@ -856,7 +867,7 @@ html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) { color: rgba(107
   html body[data-sq-page="employer"] .row__right .count:is(#_, *):not(.x) { min-width: 0 !important; }
 }
 @media (max-width: 760px) { html body[data-sq-page="employer"] .row__right :is(.counts, .acts):is(#_, *):not(.x):not(.y):not(.z) { width: auto !important; flex: none !important; max-width: none !important; } }
-@media (max-width: 760px) { html body[data-sq-page="employer"] .row__right .counts:is(#_, *):not(.x):not(.y):not(.z) { gap: 6px !important; } html body[data-sq-page="employer"] .row__right .count:is(#_, *):not(.x):not(.y) { font-size: 10px !important; padding: 0 !important; } html body[data-sq-page="employer"] .row__right .acts > *:is(#_, *):not(.x):not(.y):not(.z) { padding: 0 10px !important; height: 32px !important; font-size: 13px !important; } }
+@media (max-width: 760px) { html body[data-sq-page="employer"] .row__right .counts:is(#_, *):not(.x):not(.y):not(.z) { gap: 6px !important; } html body[data-sq-page="employer"] .row__right .count:is(#_, *):not(.x):not(.y) { font-size: 10px !important; padding: 0 !important; } html body[data-sq-page="employer"] .row__right .acts > *:is(#_, *):not(.x):not(.y):not(.z) { padding: 0 10px !important; height: 32px !important; font-size: 14px !important; } }
 @media (max-width: 760px) { html body[data-sq-page="employer"] .row__right .count *:is(#_, *):not(.x):not(.y) { font-size: 9.5px !important; letter-spacing: 0 !important; } html body[data-sq-page="employer"] .row__right .count :first-child:is(#_, *):not(.x):not(.y):not(.z) { font-size: 14px !important; } html body[data-sq-page="employer"] .row__right .acts:is(#_, *):not(.x):not(.y):not(.z) { gap: 4px !important; } html body[data-sq-page="employer"] .row__right .acts form button:is(#_, *):not(.x):not(.y):not(.z):not(.w) { padding: 0 6px !important; } }
 @media (max-width: 760px) {
   /* listing card: counts top-right beside the details, buttons below */
@@ -879,3 +890,36 @@ html body .lane:has(.status--Hired) .lane__head > span:last-child:is(#_, *):not(
 html body .lane:has(.status--Declined) .lane__head > span:last-child:is(#_, *):not(.x):not(.y):not(.z) { background: #fdecea !important; color: #b42318 !important; }
 html body .lane:has(.status--Withdrawn) .lane__head > span:last-child:is(#_, *):not(.x):not(.y):not(.z) { background: #eef0f3 !important; color: #6b7390 !important; }
 html body .lane .lane__head:is(#_, *):not(.x):not(.y):not(.z) { border-top: 0 !important; }
+/* Post a shift / Edit listing on tablets (761-899px) uses the phone steps (sq-form-steps.js): one column in a card, same 32px inset as the header */
+@media (min-width: 761px) and (max-width: 899px) {
+  html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) main.page:is(#_, *) { background: #f3f2ef !important; }
+  html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) main.frame.page form.card:is(#_, *):not(.x):not(.y):not(.z):not(.w) { display: block !important; flex: none !important; max-width: none !important; border: 1px solid #dcdcdc !important; border-radius: 8px !important; width: calc(100% - 64px) !important; align-self: flex-start; margin: 20px 32px 32px !important; }
+  html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) main.frame.page form.card > .fpane:is(#_, *):not(.x):not(.y):not(.z) { width: auto !important; padding: 20px 24px 0 !important; border-left: 0 !important; }
+  html body[data-sq-page="listing"] main.frame.page form.card > .fpane:is(#_, *):not(.x):not(.y):not(.z) { padding-bottom: 20px !important; }
+  html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) main.frame.page form.card :is(.actions, .form-actions):is(#_, *):not(.x):not(.y):not(.z) { padding: 14px 24px !important; align-items: center !important; }
+  html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) main.frame.page form.card :is(.actions, .form-actions) > :is(a, button):is(#_, *):not(.x):not(.y):not(.z) { margin: 0 !important; }
+}
+/* Phone/tablet steps: each pane shows its own "Step N of 2" label; the remote checkbox row is a 24px tap target */
+@media (max-width: 899px) { html body[data-sq-page] form.is-stepped .fpane--b > .fpane__step:is(#_, *) { display: block !important; } }
+html body[data-sq-page] .fpane label.remote:is(#_, *) { min-height: 24px; display: flex; align-items: center; }
+/* "← My listings" back link: 24px tap target without moving the title */
+html body .phead__back:is(#_, *) { padding: 2px 0; line-height: 20px; margin: -2px 0 4px; }
+/* Shared components (Figma Button / Text field): 32px minimum for navy save buttons, #DCDCDC secondary border, bordered red Danger, red invalid and navy focus borders */
+html body[data-sq-page] :is(.save, .cta, .step-submit, .btn--primary):is(#_, *) { min-height: 32px !important; }
+html body[data-sq-page] .act:is(#_, *) { border-color: #dcdcdc !important; }
+html body[data-sq-page] .act:is(#_, *):hover { border-color: #0b1233 !important; }
+html body[data-sq-page] .act.act--del:is(#_, *) { background: #fff !important; color: #b42318 !important; border: 1px solid #f1c9ce !important; padding: 0 12px !important; }
+html body[data-sq-page] .act.act--del:is(#_, *):hover { background: #fdecea !important; text-decoration: none; }
+html body[data-sq-page]:not([data-sq-page="login"], [data-sq-page="signup"]) :is(.input, .textarea, .field):is(#_, *):focus { border-color: #0b1233 !important; }
+html body[data-sq-page] :is(.input, .textarea, .field, select, input).input-validation-error:is(#_, *) { border-color: #b42318 !important; }
+/* My Listings: one page colour to the bottom, no panel edge (Figma Nav / Employer) */
+html:has(body[data-sq-page="employer"]):is(#_, html) { background: #f3f2ef !important; }
+html body[data-sq-page="employer"]:is(#_, *) { background: #f3f2ef !important; }
+html body[data-sq-page="employer"] :is(.wrap, .col, main):is(#_, *) { border-radius: 0 !important; }
+html body[data-sq-page="employer"] main.frame.page:is(#_, *) { background: #f3f2ef !important; }
+html body[data-sq-page="employer"] .stats:is(#_, *) { background: #fff; }
+html body[data-sq-page="employer"] section.rows:is(#_, *) { border-radius: 0 !important; }
+
+/* Applications empty card (Figma 266:13178): title 14px/700, border #dcdcdc */
+html body .ap-empty h2:is(#_, *):not(.x) { font-size: 14px !important; font-weight: 700 !important; line-height: 21px !important; margin: 0 !important; }
+html body .ap-empty:is(#_, *):not(.x) { border-color: #dcdcdc; }

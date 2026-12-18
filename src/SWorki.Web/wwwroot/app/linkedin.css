@@ -30,6 +30,15 @@ body.app .page { max-width: 1128px; padding: 24px 16px 48px; }
   body.app { padding-bottom: calc(51px + env(safe-area-inset-bottom)); }
 }
 
+/* Nav base (.enav, used by the employer and student navs). The employer page CSS files carry their own copy. */
+.enav { background: #0b1233; }
+.enav__inner { position: relative; display: flex; align-items: stretch; max-width: 1440px; margin: 0 auto; }
+.enav__logo { display: flex; align-items: center; flex: none; color: #fff; text-decoration: none; }
+.enav__group { display: flex; }
+.enav__group--main { margin-left: auto; }
+.enav__item { position: relative; display: flex; align-items: center; white-space: nowrap; text-decoration: none; }
+.enav__item.is-active::after { content: ""; position: absolute; }
+.enav__divider { flex: none; }
 /* Employer pages on the sq layout: same nav height, text-only items, sharper corners */
 body[data-sq-page] .enav, body[data-sq-page] .enav__inner, body[data-sq-page] .enav__group { height: 52px; }
 body[data-sq-page] .enav__logo { height: 52px; }
@@ -37,13 +46,39 @@ body[data-sq-page] .enav__logo img { width: 30px; height: 32px; }
 body[data-sq-page] .enav__item { width: auto; height: 52px; padding: 0 12px; }
 body[data-sq-page] .enav__item span { position: static; font-size: 13px; font-weight: 600; }
 body[data-sq-page] .enav__divider { height: 28px; margin: 12px 6px 0; border-left: 1px solid rgba(255, 255, 255, .18); }
+/* Rebrand (Figma "Nav / Employer / Desktop" 230:9893): wordmark, text-only links, 3px gold bar under the active link */
+body[data-sq-page] .enav__logo { gap: 8px; width: auto; margin: 0 0 0 32px; }
+body[data-sq-page] .enav__inner { padding-right: 32px; } /* lines up with the 32px page gutter */
+body[data-sq-page] .enav__group--side { margin-right: 0; }
+body[data-sq-page] .enav :is(a, button):focus-visible { outline: 2px solid #f5c531; outline-offset: -2px; }
+body[data-sq-page] .enav__name { font: 600 20px/20px 'Montserrat Alternates', sans-serif; letter-spacing: .4px; color: #fff; }
+body[data-sq-page] .enav__item { flex-direction: row; align-items: center; justify-content: center; padding: 0 12px; color: #c9d1e6; }
+body[data-sq-page] .enav__item:hover { color: #fff; }
+body[data-sq-page] .enav__item span { top: 0; left: 0; line-height: 20px; letter-spacing: .26px; }
+body[data-sq-page] .enav__item.is-active { color: #f5c531; }
+body[data-sq-page] .enav__item.is-active::after { left: 0; right: 0; bottom: 0; width: auto; height: 3px; margin: 0; border-radius: 3px 3px 0 0; background: #f5c531; }
+body[data-sq-page] .enav__divider { width: 1px; height: 28px; margin: 12px 4px 0; border: 0; background: #fff; }
+@media (min-width: 761px) { body[data-sq-page] .enav__item img { display: none; } }
 :is([data-sq-page="employer"], [data-sq-page="listing"], [data-sq-page="post-shift"], [data-sq-page="employer-profile"], [data-sq-page="settings"]) :is(.card, .stat, .rows, .empty, .row, .counts) { border-radius: 8px; }
 :is([data-sq-page="employer"], [data-sq-page="listing"], [data-sq-page="post-shift"], [data-sq-page="employer-profile"], [data-sq-page="settings"]) :is(input, select, textarea) { border-radius: 4px; }
+/* Phones (Figma "Nav / Employer / Phone" 230:10373): top bar = logo + "More" menu; bottom bar = 4 equal tabs, gold bar on top of the active one */
+.enav__more, .enav__menu:not(:popover-open) { display: none; }
 @media (max-width: 760px) {
-  body[data-sq-page] .enav__items { height: calc(50px + env(safe-area-inset-bottom)); }
-  body[data-sq-page] .enav__items .enav__group, body[data-sq-page] .enav__items .enav__item { height: 50px; }
-  body[data-sq-page] .enav__items .enav__item { flex: 1 0 auto; min-width: 0; }
-  body:has(.enav__items) { padding-bottom: calc(51px + env(safe-area-inset-bottom)); }
+  body[data-sq-page] .enav__inner { padding: 0 12px 0 0; }
+  body[data-sq-page] .enav__logo { margin-left: 16px; }
+  body[data-sq-page] .enav__items { height: calc(58px + env(safe-area-inset-bottom)); border-top: 1px solid #fff; overflow: hidden; }
+  body[data-sq-page] .enav__items .enav__group { display: contents; }
+  body[data-sq-page] .enav__items .enav__item { flex: 1 1 0; min-width: 0; height: 58px; padding: 0; flex-direction: column; gap: 3px; }
+  body[data-sq-page] .enav__items .enav__item img { width: 22px; height: 22px; }
+  body[data-sq-page] .enav__items .enav__item span { font-size: 11px; line-height: 16px; letter-spacing: -.105px; }
+  body[data-sq-page] .enav__items .enav__item.is-active::after { top: 0; bottom: auto; left: 8px; right: 8px; border-radius: 0 0 3px 3px; }
+  body[data-sq-page] .enav__items :is(.enav__item--messages, .enav__item--signout) { display: none; }
+  body:has(.enav__items) { padding-bottom: calc(59px + env(safe-area-inset-bottom)); }
+  .enav__more { display: grid; place-items: center; flex: none; align-self: center; width: 40px; height: 40px; margin-left: auto; border-radius: 50%; }
+  .enav__more:hover, .enav__more:focus-visible { background: rgba(255, 255, 255, .1); }
+  .enav__menu { position: fixed; inset: 48px 12px auto auto; width: 190px; margin: 0; padding: 6px; background: #fff; border: 1px solid #e3e0d8; border-radius: 8px; box-shadow: 0 10px 14px rgba(11, 18, 51, .2); }
+  .enav__menu a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; font-size: 14px; line-height: 20px; color: #0b1233; }
+  .enav__menu a:hover, .enav__menu a:focus-visible { background: #f6f3ec; }
 }
 
 /* Student dashboard: LinkedIn three columns (225 | main | 300) */
