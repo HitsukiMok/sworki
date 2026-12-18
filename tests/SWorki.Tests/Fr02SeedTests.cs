@@ -14,7 +14,7 @@ namespace SWorki.Tests;
 // FR-02-AC4 and the BE-S1-01 schema check (FSD §7.2), run against a real SQL Server database.
 // Locally this uses LocalDB. CI sets SWORKI_TEST_CONNECTION to a SQL Server container.
 // Each test creates its own database and drops it afterwards.
-// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+// A new instance per test, so each test gets its own factory and database.
 [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 public sealed class Fr02SeedTests
 {

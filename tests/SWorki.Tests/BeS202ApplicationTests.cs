@@ -19,7 +19,7 @@ using System.Runtime.CompilerServices;
 namespace SWorki.Tests
 {
     // BE-S2-02: FR-06 applications and status changes, FR-05-AC10 recheck on Apply, NFR-02, NFR-05. Synthetic data only.
-    // xUnit made a new instance per test; keep that so each test gets its own factory and database.
+    // A new instance per test, so each test gets its own factory and database.
     [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
     public class BeS202ApplicationTests
     {

@@ -14,7 +14,7 @@ using SWorki.Web.Models;
 namespace SWorki.Tests;
 
 // FE-S2-02: the student application tracker and the employer applicant list (FR-06-AC3, FR-06-AC5, FR-06-AC6).
-// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+// A new instance per test, so each test gets its own factory and database.
 [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 public sealed class FeS202ApplicationViewTests
 {

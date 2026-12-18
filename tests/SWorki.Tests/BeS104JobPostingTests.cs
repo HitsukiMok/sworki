@@ -21,7 +21,7 @@ using SWorki.Web.Models;
 
 namespace SWorki.Tests
 {
-    // xUnit made a new instance per test; keep that so each test gets its own factory and database.
+    // A new instance per test, so each test gets its own factory and database.
     [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
     public class BeS104JobPostingTests
     {

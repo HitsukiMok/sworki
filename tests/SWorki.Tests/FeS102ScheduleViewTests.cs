@@ -15,7 +15,7 @@ using SWorki.Web.Models;
 namespace SWorki.Tests;
 
 // FE-S1-02: Student schedule & work preferences view, FullCalendar setup, overlap message, free time, and responsive viewport meta.
-// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+// A new instance per test, so each test gets its own factory and database.
 [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 public sealed class FeS102ScheduleViewTests
 {

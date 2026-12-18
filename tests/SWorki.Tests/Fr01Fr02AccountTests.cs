@@ -15,7 +15,7 @@ namespace SWorki.Tests;
 
 // FR-01, FR-02, NFR-02, NFR-05 (BE-S1-02): sign-up, login, lockout, onboarding and role checks over HTTP.
 // Same throwaway-database pattern as Fr02SeedTests. All data is synthetic.
-// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+// A new instance per test, so each test gets its own factory and database.
 [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 public sealed class Fr01Fr02AccountTests
 {

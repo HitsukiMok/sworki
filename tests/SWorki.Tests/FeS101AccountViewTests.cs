@@ -14,7 +14,7 @@ using SWorki.Web.Models;
 namespace SWorki.Tests;
 
 // FE-S1-01: Razor views, role choices, profile redirect, 360px viewport setup, and role access checks.
-// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+// A new instance per test, so each test gets its own factory and database.
 [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 public sealed class FeS101AccountViewTests
 {

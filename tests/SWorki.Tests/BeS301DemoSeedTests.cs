@@ -17,7 +17,7 @@ using System.Security.Claims;
 namespace SWorki.Tests;
 
 // BE-S3-01 / FSD §5 & §8.2: synthetic demo seed data with opt-in DemoSeed:Enabled switch.
-// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+// A new instance per test, so each test gets its own factory and database.
 [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 public sealed class BeS301DemoSeedTests
 {

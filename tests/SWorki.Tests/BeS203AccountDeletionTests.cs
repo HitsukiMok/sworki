@@ -19,7 +19,7 @@ using System.Security.Claims;
 namespace SWorki.Tests
 {
     // BE-S2-03: NFR-05 (RA 10173) student account and data deletion, NFR-02 ownership. Synthetic data only.
-    // xUnit made a new instance per test; keep that so each test gets its own factory and database.
+    // A new instance per test, so each test gets its own factory and database.
     [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
     public class BeS203AccountDeletionTests
     {

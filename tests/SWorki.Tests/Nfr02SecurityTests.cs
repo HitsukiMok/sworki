@@ -7,7 +7,7 @@ namespace SWorki.Tests;
 // NFR-02: HTTPS only, and every POST form is protected by an antiforgery token.
 public class Nfr02SecurityTests
 {
-    // One base factory per class (was an xUnit class fixture); each test gets its own configured copy.
+    // One base factory per class; each test gets its own configured copy.
     private WebApplicationFactory<Program> _baseFactory = null!;
     private WebApplicationFactory<Program> _factory = null!;
 
