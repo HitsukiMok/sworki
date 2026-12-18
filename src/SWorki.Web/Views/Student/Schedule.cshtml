@@ -102,8 +102,8 @@
                 start = $"{isoDate}T{slot.Start:hh\\:mm\\:ss}",
                 end = $"{isoDate}T{slot.End:hh\\:mm\\:ss}",
                 display = "background",
-                backgroundColor = "#dff3e4",
-                borderColor = "#7bc48d",
+                backgroundColor = "#fbf0cc",
+                borderColor = "#ecd486",
                 extendedProps = new { kind = "free", dayOfWeek = day }
             });
         }
@@ -119,8 +119,8 @@
                 title = $"{block.Course_Code} ({block.Start_Time:hh\\:mm}-{block.End_Time:hh\\:mm})",
                 start = $"{isoDate}T{block.Start_Time:hh\\:mm\\:ss}",
                 end = $"{isoDate}T{block.End_Time:hh\\:mm\\:ss}",
-                backgroundColor = "#181818",
-                borderColor = "#f4c418",
+                backgroundColor = "#0b1233",
+                borderColor = "#0b1233",
                 textColor = "#ffffff",
                 extendedProps = new
                 {
@@ -140,16 +140,59 @@
 
 <partial name="_SqStudentNav" />
 
-<section class="schedule-shell">
-    <div class="schedule-top-row">
+<main class="page sk">
+    <div class="phead">
         <div>
-            <h1 class="schedule-title">My class schedule</h1>
-            <p class="schedule-subtitle">We turn your timetable into free time blocks and only match you with shifts that fit inside them.</p>
+            <h1>My schedule</h1>
+            <p>Add your classes and when you can work. Jobs that clash with class never show up.</p>
         </div>
-        <a asp-controller="Student" asp-action="Matches" class="schedule-btn-primary">
-            Matched Jobs
-        </a>
+        <div class="sk-actions">
+            @* Button text stays "Matched Jobs" (FR-03-AC4 test); Figma says "See matching jobs" *@
+            <a asp-controller="Student" asp-action="Matches" class="btn">Matched Jobs</a>
+            <a href="#classes" class="btn">Edit schedule</a>
+            <button type="button" id="toggle-add-class-btn" class="btn btn--gold">Add class</button>
+        </div>
     </div>
+
+    <form id="schedule-preferences-form" action="/Schedule/SavePreferences" method="post" class="sk-prefs" aria-label="Work preferences">
+        @Html.AntiForgeryToken()
+        <button type="button" class="sk-prefs__toggle" id="sk-prefs-toggle" aria-expanded="false" aria-controls="sk-prefs-fields"><span>Work preferences</span><span class="sk-prefs__chev" aria-hidden="true">&#9662;</span></button>
+        <h2 class="sk-prefs__title">Work preferences</h2>
+        <div class="sk-prefs__fields" id="sk-prefs-fields">
+        <div class="sk-field">
+            <label for="EarliestWorkTime">Earliest start</label>
+            <input id="EarliestWorkTime" name="earliestWorkTime" type="time" required value="@earliestWork.ToString(@"hh\:mm")" />
+        </div>
+        <div class="sk-field">
+            <label for="LatestWorkTime">Latest end</label>
+            <input id="LatestWorkTime" name="latestWorkTime" type="time" required value="@latestWork.ToString(@"hh\:mm")" />
+        </div>
+        <fieldset class="sk-field">
+            <legend>Travel time around on-site shifts</legend>
+            <div class="sk-chips">
+                @foreach (var (mins, text) in new[] { (0, "None"), (30, "30 min"), (60, "60 min"), (90, "90 min") })
+                {
+                    <label class="sk-chip"><input type="radio" name="travelBufferMinutes" value="@mins" checked="@(travelBuffer == mins)" /><span>@text</span></label>
+                }
+            </div>
+        </fieldset>
+        <div class="sk-field">
+            <label for="MaxHoursPerWeek">Max hours a week</label>
+            <input id="MaxHoursPerWeek" name="maxHoursPerWeek" type="number" min="1" max="168" required class="sk-num" value="@maxHours" />
+        </div>
+        <fieldset class="sk-field">
+            <legend>Where you'd like to work</legend>
+            <div class="sk-chips">
+                @foreach (var mode in new[] { "On-site", "Remote", "Either" })
+                {
+                    var id = $"pref-mode-{mode.ToLowerInvariant().Replace("-", "")}";
+                    <label class="sk-chip" for="@id"><input type="radio" name="locationPreference" id="@id" value="@mode" checked="@(string.Equals(locationPref, mode, StringComparison.OrdinalIgnoreCase))" /><span>@mode</span></label>
+                }
+            </div>
+        </fieldset>
+        <button type="submit" class="btn btn--gold sk-prefs__save">Save</button>
+        </div>
+    </form>
 
     @if (!string.IsNullOrWhiteSpace(scheduleError))
     {
@@ -165,29 +208,29 @@
         </div>
     }
 
-    <div class="schedule-card">
-        <div class="schedule-card-banner"></div>
-        <div class="schedule-card-body">
-            <div class="schedule-legend-row">
-                <strong>Timetable (Mon-Sat)</strong>
-                <div class="schedule-pill-group">
-                    <span class="schedule-pill-class">Class</span>
-                    <span class="schedule-pill-free">Free time</span>
+    <div class="sk-body">
+        <div class="sk-main">
+            <section class="sk-card" aria-labelledby="sk-week">
+                <div class="sk-card__head">
+                    <div>
+                        <h2 id="sk-week">This week</h2>
+                        <p>Monday to Saturday</p>
+                    </div>
+                    <span class="sk-count">@classBlocks.Count @(classBlocks.Count == 1 ? "class" : "classes")</span>
                 </div>
-            </div>
-            <div class="schedule-calendar-scroll">
-                <div id="sworki-weekly-calendar" class="schedule-calendar-box" aria-label="Weekly class schedule"></div>
-            </div>
-        </div>
-    </div>
+                <div class="schedule-calendar-scroll">
+                    <div id="sworki-weekly-calendar" class="schedule-calendar-box" aria-label="Weekly class schedule"></div>
+                </div>
+                <div class="sk-legend"><span><i class="is-class"></i>Class</span><span><i class="is-free"></i>Free time</span></div>
+            </section>
 
-    <div class="schedule-card">
-        <div class="schedule-card-banner"></div>
-        <div class="schedule-card-body">
-            <div class="schedule-card-header">
-                <h2 class="schedule-card-title">Classes</h2>
-                <button type="button" id="toggle-add-class-btn" class="schedule-btn-primary">+ Add class</button>
-            </div>
+            <section class="sk-card" id="classes" aria-labelledby="sk-classes">
+                <div class="sk-card__head">
+                    <div>
+                        <h2 id="sk-classes">Classes</h2>
+                        <p>Add, change or remove a class.</p>
+                    </div>
+                </div>
 
             <div id="add-class-panel" class="schedule-subpanel">
                 <form action="/Schedule/AddClassBlock" method="post">
@@ -300,101 +343,39 @@
                     }
                 </div>
             }
+            </section>
         </div>
-    </div>
 
-    <div class="schedule-card">
-        <div class="schedule-card-banner"></div>
-        <div class="schedule-card-body">
-            <div class="schedule-card-header">
-                <div>
-                    <h2 class="schedule-card-title">Free blocks</h2>
-                    <p class="schedule-muted">Generated from your classes. Fine-tune them if your real availability differs.</p>
-                    @if (!(ViewBag.EarliestWorkTime is TimeSpan savedStart && savedStart > TimeSpan.Zero))
-                    {
-                        <p class="schedule-muted">Using the default 08:00-18:00 window until you save your preferences.</p>
-                    }
-                </div>
-                <button type="button" id="toggle-adjust-pref-btn" class="schedule-btn-secondary">+ Adjust</button>
-            </div>
-
-            <div class="schedule-free-grid">
+        <aside class="sk-free" aria-labelledby="sk-free">
+            <h2 id="sk-free">Free blocks</h2>
+            <p class="sk-free__sub">When shifts can be offered to you</p>
+            @if (!(ViewBag.EarliestWorkTime is TimeSpan savedStart && savedStart > TimeSpan.Zero))
+            {
+                <p class="sk-free__sub">Using the default 08:00-18:00 window until you save your preferences.</p>
+            }
+            <dl class="sk-free__list">
                 @foreach (var day in days)
                 {
                     var slots = freeSlotsByDay[day];
-                    <div class="schedule-free-day-box">
-                        <div class="schedule-free-day-title">@day</div>
-                        @if (slots.Count == 0)
-                        {
-                            <div class="schedule-muted">No free blocks yet. Save your schedule to generate them.</div>
-                        }
-                        else
-                        {
-                            <div class="schedule-pill-group">
-                                @foreach (var slot in slots)
-                                {
-                                    <span class="schedule-pill-free">
-                                        @slot.Start.ToString(@"hh\:mm")-@slot.End.ToString(@"hh\:mm")
-                                    </span>
-                                }
-                            </div>
-                        }
+                    <div class="sk-free__row">
+                        <dt>@day.Substring(0, 3)</dt>
+                        <dd>
+                            @if (slots.Count == 0)
+                            {
+                                <span class="schedule-muted">No free blocks</span>
+                            }
+                            @foreach (var slot in slots)
+                            {
+                                <span>@slot.Start.ToString(@"hh\:mm")-@slot.End.ToString(@"hh\:mm")</span>
+                            }
+                        </dd>
                     </div>
                 }
-            </div>
-
-            <form id="schedule-preferences-form" action="/Schedule/SavePreferences" method="post" class="schedule-pref-form">
-                @Html.AntiForgeryToken()
-
-                <div class="schedule-form-grid">
-                    <div class="schedule-field">
-                        <label for="EarliestWorkTime" class="schedule-label">Earliest work time</label>
-                        <input id="EarliestWorkTime" name="earliestWorkTime" type="time" required
-                               class="schedule-input" value="@earliestWork.ToString(@"hh\:mm")" />
-                    </div>
-                    <div class="schedule-field">
-                        <label for="LatestWorkTime" class="schedule-label">Latest work time</label>
-                        <input id="LatestWorkTime" name="latestWorkTime" type="time" required
-                               class="schedule-input" value="@latestWork.ToString(@"hh\:mm")" />
-                    </div>
-                    <div class="schedule-field">
-                        <label for="TravelBufferMinutes" class="schedule-label">Travel buffer</label>
-                        <select id="TravelBufferMinutes" name="travelBufferMinutes" class="schedule-select">
-                            <option value="0" selected="@(travelBuffer == 0)">No buffer</option>
-                            <option value="30" selected="@(travelBuffer == 30)">30 minutes</option>
-                            <option value="60" selected="@(travelBuffer == 60)">60 minutes</option>
-                            <option value="90" selected="@(travelBuffer == 90)">90 minutes</option>
-                        </select>
-                    </div>
-                    <div class="schedule-field">
-                        <label for="MaxHoursPerWeek" class="schedule-label">Max hours / week</label>
-                        <input id="MaxHoursPerWeek" name="maxHoursPerWeek" type="number" min="1" max="168" required
-                               class="schedule-input" value="@maxHours" />
-                    </div>
-                </div>
-
-                <div class="schedule-pref-footer">
-                    <fieldset class="schedule-fieldset">
-                        <legend class="schedule-label">Work setup</legend>
-                        <div class="schedule-radio-group">
-                            @foreach (var mode in new[] { "On-site", "Remote", "Either" })
-                            {
-                                var id = $"pref-mode-{mode.ToLowerInvariant().Replace("-", "")}";
-                                <label class="schedule-radio-pill" for="@id">
-                                    <input type="radio" name="locationPreference"
-                                           id="@id" value="@mode" checked="@(string.Equals(locationPref, mode, StringComparison.OrdinalIgnoreCase))" />
-                                    <span>@mode</span>
-                                </label>
-                            }
-                        </div>
-                    </fieldset>
-
-                    <button type="submit" class="schedule-btn-primary">Save &amp; find my free blocks</button>
-                </div>
-            </form>
-        </div>
+            </dl>
+            <button type="button" id="toggle-adjust-pref-btn" class="sk-free__link">Adjust work hours</button>
+        </aside>
     </div>
-</section>
+</main>
 
 @section Scripts {
     <script src="~/lib/fullcalendar/index.global.min.js"></script>
@@ -426,7 +407,10 @@
 
             if (toggleAddClassBtn && addClassPanel) {
                 toggleAddClassBtn.addEventListener("click", function () {
-                    addClassPanel.hidden = !addClassPanel.hidden;
+                    addClassPanel.hidden = false;
+                    addClassPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+                    const code = document.getElementById("AddCourseCode");
+                    if (code) code.focus({ preventScroll: true });
                 });
             }
 
