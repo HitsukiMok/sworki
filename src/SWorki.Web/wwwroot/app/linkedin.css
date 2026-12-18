@@ -42,7 +42,9 @@ body[data-sq-page] .enav__divider { height: 28px; margin: 12px 6px 0; border-lef
 @media (max-width: 760px) {
   body[data-sq-page] .enav__items { height: calc(50px + env(safe-area-inset-bottom)); }
   body[data-sq-page] .enav__items .enav__group, body[data-sq-page] .enav__items .enav__item { height: 50px; }
-  body[data-sq-page] .enav__items .enav__item { flex: 1 0 auto; min-width: 0; }
+  body[data-sq-page] .enav__items .enav__item { flex: 1 0 auto; min-width: 0; padding: 6px 4px 0; }
+  body[data-sq-page] .enav__items .enav__item span { font-size: 10.5px; }
+  body[data-sq-page] .enav__items .enav__item.is-active::after { left: 6px; right: 6px; width: auto; margin-left: 0; background-size: 100% 3px; }
   body:has(.enav__items) { padding-bottom: calc(51px + env(safe-area-inset-bottom)); }
 }
 

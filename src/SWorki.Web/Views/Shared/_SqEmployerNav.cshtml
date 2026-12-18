@@ -7,6 +7,8 @@
 <header class="enav">
     <nav class="enav__inner" aria-label="Employer">
       <a class="enav__logo" asp-controller="Employer" asp-action="Index" aria-label="SWorki home"><img src="~/sq/assets/app/logo.png" alt=""></a>
+      @* .enav__items: display: contents on desktop; the fixed bottom tab bar on phones (responsive.css, linkedin.css) *@
+      <div class="enav__items">
       <div class="enav__group enav__group--main">
         <a class="enav__item@(current == "post" ? " is-active" : "")" asp-controller="Employer" asp-action="Create" aria-current="@Cur("post")"><img src="~/sq/assets/app/nav-post.svg" alt=""><span>Post a shift</span></a>
         <a class="enav__item@(current == "listings" ? " is-active" : "")" asp-controller="Employer" asp-action="Index" aria-current="@Cur("listings")"><img src="~/sq/assets/app/nav-listings.svg" alt=""><span>My Listings</span></a>
@@ -18,6 +20,7 @@
         <a class="enav__item enav__item--settings" href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-settings.svg" alt=""><span>Settings</span></a>
         <a class="enav__item enav__item--signout" href="#" data-signout><img src="~/sq/assets/app/nav-signout.svg" alt=""><span>Sign Out</span></a>
         <a class="enav__item enav__item--profile@(current == "profile" ? " is-active" : "")" asp-controller="Employer" asp-action="Profile" aria-current="@Cur("profile")"><img src="~/sq/assets/app/nav-profile.svg" alt=""><span>Profile</span></a>
+      </div>
       </div>
     </nav>
   </header>
