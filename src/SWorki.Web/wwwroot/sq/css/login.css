@@ -19,7 +19,7 @@
 
 /* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
 :root {
-  --ink: #101a40;
+  --ink: #0b1233;
   --subtle: #665f55;
   --muted: #71695e;
   --quiet-dark: #c4bbaf;
@@ -37,7 +37,7 @@
   --green-wash: #e5f2e9;
   --red: #b82936;
   --blue: #465bce;
-  --black: #101a40;
+  --black: #0b1233;
 
   --space-8: 8px;
   --space-16: 16px;

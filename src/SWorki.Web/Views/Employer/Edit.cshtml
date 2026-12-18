@@ -3,7 +3,7 @@
 @using Microsoft.EntityFrameworkCore
 @{
     // FR-04 edit a job (FR-04-AC4, FE-S1-03). SideQuest design "listing" (Edit listing).
-    // Work mode offers On-site and Remote only, and shift days Monday to Saturday: BE-S1-04
+    // Work mode offers On-site and Remote only, and shift days Monday to Sunday (Sunday added on request; FSD still says Monday to Saturday): BE-S1-04
     // rejects the design's "Hybrid" and "Sunday". The design has no Min_Shifts field, so one is
     // added below the schedule type and shown only for Flexible jobs.
     Layout = "_SqLayout";
@@ -12,13 +12,13 @@
     ViewData["SqNav"] = "listings";
     var skills = await Db.SkillTags.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
     var chosen = skills.Where(s => Model.SkillTagIds.Contains(s.Skill_ID)).ToList();
-    var days = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    var days = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
     var isFlexible = string.Equals(Model.ScheduleType, "Flexible", StringComparison.OrdinalIgnoreCase);
     string Hm(TimeSpan t) => t.ToString(@"hh\:mm");
 }
 <partial name="_SqEmployerNav" />
 <main class="frame page">
-    <div class="phead"><div><a class="phead__back" asp-action="Index">← My listings</a><h1>Edit listing</h1></div><a class="btn btn--gold" asp-action="Create" aria-label="Post a shift">@SWorki.Web.Services.Icons.Mi("plus")<span class="btn__t">Post a shift</span></a></div>
+    <div class="phead"><div><a class="phead__back" asp-action="Index">← My listings</a><h1>Edit listing</h1></div><a class="btn btn--gold" asp-action="Create" aria-label="Post a shift">@Icons.Mi("plus")<span class="btn__t">Post a shift</span></a></div>
     <div class="wrap">
       <div class="content">
 
@@ -30,7 +30,7 @@
           <p class="fpane__step">Step 1 of 2 · The job</p>
           <h3 class="pf__legend">The job</h3>
           <label class="field">
-            <span class="label">Job Title</span>
+            <span class="label" style="margin-left:3px">Job Title</span>
             <input class="control" type="text" name="Title" value="@Model.Title">
           </label>
 

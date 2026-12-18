@@ -4,14 +4,14 @@
 @{
     // FR-04 post a job (FE-S1-03). SideQuest design "post-shift".
     // FR-04: shift rows (day + start/end) that can be added and removed, Fixed/Flexible and
-    // Min_Shifts, the same as Edit listing. Days are Monday to Saturday (BE-S1-04 rejects Sunday).
+    // Min_Shifts, the same as Edit listing. Days are Monday to Sunday (Sunday added on request; FSD FR-03 still says Monday to Saturday).
     Layout = "_SqLayout";
     ViewData["Title"] = "Post a shift";
     ViewData["SqPage"] = "post-shift";
     ViewData["SqNav"] = "post";
     var skills = await Db.SkillTags.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
     var chosen = skills.Where(s => Model.SkillTagIds.Contains(s.Skill_ID)).ToList();
-    var days = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    var days = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
     var isFlexible = string.Equals(Model.ScheduleType, "Flexible", StringComparison.OrdinalIgnoreCase);
     // A new form carries one blank shift (00:00 to 00:00): show its times empty.
     string Hm(SWorki.Web.Controllers.JobShiftInputModel sh, TimeSpan t) => sh.StartTime == TimeSpan.Zero && sh.EndTime == TimeSpan.Zero ? "" : t.ToString(@"hh\:mm");
@@ -24,6 +24,7 @@
     <div class="wrap">
 
       <form class="card" id="shift-form" asp-action="Create" method="post" novalidate>
+        <div class="pf__head"><h2>Shift details</h2><p>Short, predictable shifts get matched with more students. All fields are needed to publish.</p></div>
         <partial name="_SqJobErrors" />
         <input type="hidden" name="WorkMode" value="@(isRemote ? "Remote" : "On-site")" id="work-mode">
 
@@ -235,10 +236,10 @@
     });
   })();
 </script>
+}
 <script>
-  // Summary box beside the form (desktop): mirrors the title, shifts, schedule, pay and openings
   (function () {
-    var f = document.getElementById('shift-form');
+    var f = document.getElementById('shift-form'); if (!f) return;
     function v(id) { var e = document.getElementById(id); return e && e.value.trim(); }
     function set(k, t) { var e = f.querySelector('[data-sum="' + k + '"]'); if (e) e.textContent = t; }
     function upd() {
@@ -251,4 +252,3 @@
     f.addEventListener('input', upd); f.addEventListener('change', upd); f.addEventListener('click', function () { setTimeout(upd, 0); }); upd();
   })();
 </script>
-}
