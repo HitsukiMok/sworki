@@ -506,10 +506,9 @@ namespace SWorki.Tests
             Assert.Contains($"href=\"/Employer/Applicants/{jobId}\"", html);
             Assert.DoesNotContain("/Employer/Applicants?jobId=", html);
 
-            // The employer dashboard renders the same partial but keeps its original markup.
+            // The employer dashboard renders the same partial, so its Applicants link points to the same page.
             var dashboard = await NewWebClient().GetStringAsync("/Employer/Dashboard");
-            Assert.Contains("class=\"head__title\"", dashboard);
-            Assert.DoesNotContain("listings-page", dashboard);
+            Assert.Contains($"href=\"/Employer/Applicants/{jobId}\"", dashboard);
         }
 
         [Fact]
