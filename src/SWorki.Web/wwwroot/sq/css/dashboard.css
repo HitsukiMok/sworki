@@ -354,16 +354,16 @@ main .nd__sub { margin: 2px 0 0; font-size: 15px; line-height: 22px; color: #6b7
 main .nd__overview { flex: 0 1 440px; }
 main .nd__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
 main .nd__stat { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; padding: 10px 14px; border-radius: 4px; text-decoration: none; }
-main .nd__stat b { font-size: 20px; font-weight: 600; line-height: 28px; }
+main .nd__stat b { font-size: 20px; font-weight: 600; line-height: 22px; }
 main .nd__stat span { margin-top: 2px; font-size: 12px; line-height: 18px; opacity: 1; }
 main .nd__stat--dark { background: #0b1233; color: #fff; }
 main .nd__stat--light { background: #f6f3ec; color: #0b1233; }
 main .nd__stat:hover { box-shadow: inset 0 0 0 1px #c9c4b8; }
 main .nd__stat:focus-visible, main .nd__tabs a:focus-visible, main .nd__more:focus-visible { outline: 2px solid #0b1233; outline-offset: 2px; }
-main .nd__grid { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "week side" "jobs side"; gap: 28px; padding: 24px 40px 0; }
+main .nd__grid { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "week side" "jobs side"; gap: 28px; padding: 28px 40px 0; }
 html body .nd__bar:is(#_, *) { margin: 0; padding: 6px 10px; border-radius: 4px; background: #f6f3ec; color: #0b1233; font-size: 20px !important; font-weight: 600 !important; line-height: 25px !important; letter-spacing: 0 !important; text-transform: uppercase; }
 main .nd__tabs { display: flex; align-items: center; gap: 16px; margin: 10px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #ece8e0; font-size: 13px; line-height: 20px; color: #6b7390; }
-main .nd__tabs--plain { margin-top: 0; }
+main .nd__tabs--plain { margin-top: 16px; }
 main .nd__tabs [aria-current] { color: #0b1233; font-weight: 600; }
 main .nd__tabs a { margin-left: auto; color: #6b7390; text-decoration: none; }
 main .nd__tabs a:hover { color: #0b1233; }
@@ -381,7 +381,7 @@ main .nd__checks li { display: flex; align-items: center; gap: 10px; }
 main .nd__checks i { width: 14px; height: 14px; flex: none; border: 1.5px solid #6b7390; border-radius: 3px; }
 main .nd__checks .is-done i { background: #0b1233; border-color: #0b1233; box-shadow: inset 0 0 0 3px #fff; }
 main .nd__checks .is-done span { color: #6b7390; text-decoration: line-through; }
-main .nd__more { display: inline-block; margin: 6px 12px 12px; padding: 2px 0; font-size: 13px; font-weight: 600; color: #0b1233; }
+main .nd__more { display: inline-flex; align-items: center; min-height: 24px; margin: 6px 12px 12px; padding: 2px 0; font-size: 13px; font-weight: 600; color: #0b1233; }
 @media (max-width: 1080px) {
   main .nd__head { flex-direction: column; align-items: stretch; gap: 16px; }
   main .nd__overview { flex: none; }
@@ -392,7 +392,7 @@ main .nd__more { display: inline-block; margin: 6px 12px 12px; padding: 2px 0; f
   main .nd { min-height: 0; padding-bottom: 24px; }
   main .nd__cover { height: 150px; }
   main .nd__head, main .nd__grid { padding-left: 16px; padding-right: 16px; }
-  main .nd__tiles { gap: 8px; }
+  main .nd__tiles { gap: 10px; padding: 0 9px; }
   main .nd__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "jobs" "week" "side"; gap: 24px; }
   main .nd__days { padding-left: 0; }
   main .nd__days span { padding: 0 4px; }
@@ -406,3 +406,9 @@ main .nd__side .empty { margin: 0; font-size: 13px; color: #6b7390; }
   html body main .nd__grid:is(#_, *) { padding-left: 16px !important; padding-right: 16px !important; gap: 24px !important; }
 }
 html body main .nd__stat:is(#_, *) { align-items: flex-start; text-align: left; }
+@media (max-width: 760px) {
+  html body main .nd__stat:is(#_, *) { align-items: center; text-align: center; justify-content: center; padding: 8px 6px; min-height: 75px; }
+  main .nd__stat b { line-height: 20px; }
+  main .nd__stat span { line-height: 16px; }
+  main .nd__tabs--plain { margin-top: 0; }
+}
