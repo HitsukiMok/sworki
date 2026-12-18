@@ -30,6 +30,15 @@ body.app .page { max-width: 1128px; padding: 24px 16px 48px; }
   body.app { padding-bottom: calc(51px + env(safe-area-inset-bottom)); }
 }
 
+/* Nav base (.enav, used by the employer and student navs). The employer page CSS files carry their own copy. */
+.enav { background: #0b1233; }
+.enav__inner { position: relative; display: flex; align-items: stretch; max-width: 1440px; margin: 0 auto; }
+.enav__logo { display: flex; align-items: center; flex: none; color: #fff; text-decoration: none; }
+.enav__group { display: flex; }
+.enav__group--main { margin-left: auto; }
+.enav__item { position: relative; display: flex; align-items: center; white-space: nowrap; text-decoration: none; }
+.enav__item.is-active::after { content: ""; position: absolute; }
+.enav__divider { flex: none; }
 /* Employer pages on the sq layout: same nav height, text-only items, sharper corners */
 body[data-sq-page] .enav, body[data-sq-page] .enav__inner, body[data-sq-page] .enav__group { height: 52px; }
 body[data-sq-page] .enav__logo { height: 52px; }
