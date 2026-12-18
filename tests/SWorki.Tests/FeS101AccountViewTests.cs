@@ -14,7 +14,9 @@ using SWorki.Web.Models;
 namespace SWorki.Tests;
 
 // FE-S1-01: Razor views, role choices, profile redirect, 360px viewport setup, and role access checks.
-public sealed class FeS101AccountViewTests : IAsyncLifetime
+// A new instance per test, so each test gets its own factory and database.
+[FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+public sealed class FeS101AccountViewTests
 {
     private const string SyntheticAdminPassword = "Synthetic-Test-Pw-1!";
     private const string Password = "Synthetic-Pw-123!";
@@ -44,6 +46,7 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
         });
     }
 
+    [SetUp]
     public async Task InitializeAsync()
     {
         using var scope = _factory.Services.CreateScope();
@@ -57,6 +60,7 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
             sp.GetRequiredService<ILogger<FeS101AccountViewTests>>());
     }
 
+    [TearDown]
     public async Task DisposeAsync()
     {
         using (var scope = _factory.Services.CreateScope())
@@ -76,7 +80,7 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
     {
         var html = await client.GetStringAsync(url);
         var input = TokenInput.Match(html);
-        Assert.True(input.Success, $"No antiforgery token on {url}");
+        Assert.That(input.Success, Is.True, $"No antiforgery token on {url}");
         return ValueAttr.Match(input.Value).Groups[1].Value;
     }
 
@@ -87,7 +91,7 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
             fields.Append(new KeyValuePair<string, string>("__RequestVerificationToken", token))));
     }
 
-    [Fact]
+    [Test]
     public async Task FR01_AC3_NonApprovedStudentEmail_ShowsErrorMessageOnRegisterForm()
     {
         var client = NewClient();
@@ -101,12 +105,12 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
             ["Consent"] = "true",
         });
 
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         var html = await res.Content.ReadAsStringAsync();
-        Assert.Contains("Students must sign up with an approved school email.", html);
+        Assert.That(html, Does.Contain("Students must sign up with an approved school email."));
     }
 
-    [Fact]
+    [Test]
     public async Task FR01_Login_EmptySubmit_ShowsFieldErrors()
     {
         // BE-S1-02's field errors (Required) must show on the login view, not reload it silently.
@@ -116,23 +120,23 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
             ["Password"] = "",
         });
 
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         var html = await res.Content.ReadAsStringAsync();
-        Assert.Contains("The Email field is required.", html);
-        Assert.Contains("The Password field is required.", html);
+        Assert.That(html, Does.Contain("The Email field is required."));
+        Assert.That(html, Does.Contain("The Password field is required."));
     }
 
-    [Fact]
+    [Test]
     public async Task FR02_AC1_RegisterForm_OffersOnlyStudentAndEmployerRoles()
     {
         var html = await NewClient().GetStringAsync("/Account/Register");
 
-        Assert.Contains("value=\"Student\"", html);
-        Assert.Contains("value=\"Employer\"", html);
-        Assert.DoesNotContain("value=\"Admin\"", html);
+        Assert.That(html, Does.Contain("value=\"Student\""));
+        Assert.That(html, Does.Contain("value=\"Employer\""));
+        Assert.That(html, Does.Not.Contain("value=\"Admin\""));
     }
 
-    [Fact]
+    [Test]
     public async Task FR02_AC2_SubmitStudentProfile_RedirectsToScheduleScreen()
     {
         var client = NewClient();
@@ -145,8 +149,8 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
             ["Role"] = "Student",
             ["Consent"] = "true",
         });
-        Assert.Equal(HttpStatusCode.Redirect, reg.StatusCode);
-        Assert.Equal("/Student/Profile", reg.Headers.Location?.OriginalString);
+        Assert.That(reg.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
+        Assert.That(reg.Headers.Location?.OriginalString, Is.EqualTo("/Student/Profile"));
 
         var prof = await PostFormAsync(client, "/Student/Profile", new Dictionary<string, string>
         {
@@ -154,29 +158,28 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
             ["College"] = "College of Synthetic Studies",
             ["YearLevel"] = "2",
         });
-        Assert.Equal(HttpStatusCode.Redirect, prof.StatusCode);
-        Assert.Equal("/Schedule", prof.Headers.Location?.OriginalString);
+        Assert.That(prof.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
+        Assert.That(prof.Headers.Location?.OriginalString, Is.EqualTo("/Schedule"));
     }
 
-    [Theory]
-    [InlineData("/Account/Register")]
-    [InlineData("/Account/Login")]
-    [InlineData("/Account/AccessDenied")]
+    [TestCase("/Account/Register")]
+    [TestCase("/Account/Login")]
+    [TestCase("/Account/AccessDenied")]
     public async Task S1_360pxMobileViewport_AccountViewsRenderResponsiveMetaAndThemeClasses(string route)
     {
         var res = await NewClient().GetAsync(route);
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
         var html = await res.Content.ReadAsStringAsync();
-        Assert.Contains("width=device-width, initial-scale=1.0", html);
+        Assert.That(html, Does.Contain("width=device-width, initial-scale=1.0"));
         if (html.Contains("<form"))
         {
-            Assert.Contains("__RequestVerificationToken", html);
-            Assert.Contains("sworki-btn-primary", html);
+            Assert.That(html, Does.Contain("__RequestVerificationToken"));
+            Assert.That(html, Does.Contain("sworki-btn-primary"));
         }
     }
 
-    [Fact]
+    [Test]
     public async Task FR02_AC5_EmployerAccessingStudentProfile_IsDenied()
     {
         var client = NewClient();
@@ -191,6 +194,6 @@ public sealed class FeS101AccountViewTests : IAsyncLifetime
         });
 
         var res = await client.GetAsync("/Student/Profile");
-        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
     }
 }

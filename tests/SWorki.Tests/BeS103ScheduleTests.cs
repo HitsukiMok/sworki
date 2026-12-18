@@ -16,11 +16,12 @@ using SWorki.Web.Data;
 using SWorki.Web.Models;
 using SWorki.Web.Models.ViewModels;
 using SWorki.Web.Services;
-using Xunit;
 
 namespace SWorki.Tests
 {
-    public class BeS103ScheduleTests : IAsyncLifetime
+    // A new instance per test, so each test gets its own factory and database.
+    [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+    public class BeS103ScheduleTests
     {
         private readonly string _dbName = $"SWorki_BeS103_{Guid.NewGuid():N}";
         private readonly string _connectionString;
@@ -76,6 +77,7 @@ namespace SWorki.Tests
             });
         }
 
+        [SetUp]
         public async Task InitializeAsync()
         {
             using var scope = _factory.Services.CreateScope();
@@ -83,6 +85,7 @@ namespace SWorki.Tests
             await db.Database.MigrateAsync();
         }
 
+        [TearDown]
         public async Task DisposeAsync()
         {
             try
@@ -97,7 +100,7 @@ namespace SWorki.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public void TouchingClassBlocks_OnSameDay_AreAllowed()
         {
             var existing = new[]
@@ -123,10 +126,10 @@ namespace SWorki.Tests
 
             var error = ClassBlockValidator.Validate(touchingNext, existing);
 
-            Assert.Null(error);
+            Assert.That(error, Is.Null);
         }
 
-        [Fact]
+        [Test]
         public void EqualStartAndEndTime_IsRejected()
         {
             var input = new ClassBlockInputModel
@@ -139,10 +142,10 @@ namespace SWorki.Tests
 
             var error = ClassBlockValidator.Validate(input, Array.Empty<ClassBlock>());
 
-            Assert.NotNull(error);
+            Assert.That(error, Is.Not.Null);
         }
 
-        [Fact]
+        [Test]
         public void OverlappingClassBlock_OnSameDay_IsRejected()
         {
             var existing = new[]
@@ -168,10 +171,10 @@ namespace SWorki.Tests
 
             var error = ClassBlockValidator.Validate(overlapping, existing);
 
-            Assert.NotNull(error);
+            Assert.That(error, Is.Not.Null);
         }
 
-        [Fact]
+        [Test]
         public void SameTimeOnDifferentDay_IsAllowed()
         {
             var existing = new[]
@@ -197,18 +200,18 @@ namespace SWorki.Tests
 
             var error = ClassBlockValidator.Validate(tuesdaySameTime, existing);
 
-            Assert.Null(error);
+            Assert.That(error, Is.Null);
         }
 
-        [Fact]
+        [Test]
         public void NormalizeDay_MondayThroughSaturday_NormalizesCasing_AndRejectsSunday()
         {
-            Assert.Equal("Monday", ClassBlockValidator.NormalizeDay("  monday "));
-            Assert.Equal("Saturday", ClassBlockValidator.NormalizeDay("SATURDAY"));
-            Assert.Null(ClassBlockValidator.NormalizeDay("Sunday"));
+            Assert.That(ClassBlockValidator.NormalizeDay("  monday "), Is.EqualTo("Monday"));
+            Assert.That(ClassBlockValidator.NormalizeDay("SATURDAY"), Is.EqualTo("Saturday"));
+            Assert.That(ClassBlockValidator.NormalizeDay("Sunday"), Is.Null);
         }
 
-        [Fact]
+        [Test]
         public void ClassBlockValidator_IgnoresSelfWhenEditingBlock()
         {
             var existing = new[]
@@ -235,10 +238,10 @@ namespace SWorki.Tests
 
             var error = ClassBlockValidator.Validate(editedSameSlot, existing, ignoreBlockId: 5);
 
-            Assert.Null(error);
+            Assert.That(error, Is.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task FR03_AC3_TravelBuffer45_IsRefused()
         {
             var (_, profileId) = await SeedStudentAsync("ac3-45", "2023-00045-MN-0", travelBuffer: 60);
@@ -258,15 +261,15 @@ namespace SWorki.Tests
             };
 
             var response = await client.PostAsync("/Schedule/SavePreferences", new FormUrlEncodedContent(form));
-            Assert.True(response.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.Found);
+            Assert.That(response.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.Found, Is.True);
 
             using var scope = _factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var saved = await db.StudentProfiles.FirstAsync(p => p.StudentId == profileId);
-            Assert.Equal(60, saved.Travel_Buffer_Minutes);
+            Assert.That(saved.Travel_Buffer_Minutes, Is.EqualTo(60));
         }
 
-        [Fact]
+        [Test]
         public async Task FR03_AC3_TravelBuffer30WithPreferences_StoresAll()
         {
             var (_, profileId) = await SeedStudentAsync("ac3-30", "2023-00030-MN-0", travelBuffer: 0);
@@ -286,19 +289,19 @@ namespace SWorki.Tests
             };
 
             var response = await client.PostAsync("/Schedule/SavePreferences", new FormUrlEncodedContent(form));
-            Assert.True(response.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.Found);
+            Assert.That(response.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.Found, Is.True);
 
             using var scope = _factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var saved = await db.StudentProfiles.FirstAsync(p => p.StudentId == profileId);
-            Assert.Equal(new TimeSpan(7, 30, 0), saved.Earliest_Work_Time);
-            Assert.Equal(new TimeSpan(18, 30, 0), saved.Latest_Work_Time);
-            Assert.Equal(30, saved.Travel_Buffer_Minutes);
-            Assert.Equal(24, saved.Max_Hours_Per_Week);
-            Assert.Equal("Either", saved.Location_Preference);
+            Assert.That(saved.Earliest_Work_Time, Is.EqualTo(new TimeSpan(7, 30, 0)));
+            Assert.That(saved.Latest_Work_Time, Is.EqualTo(new TimeSpan(18, 30, 0)));
+            Assert.That(saved.Travel_Buffer_Minutes, Is.EqualTo(30));
+            Assert.That(saved.Max_Hours_Per_Week, Is.EqualTo(24));
+            Assert.That(saved.Location_Preference, Is.EqualTo("Either"));
         }
 
-        [Fact]
+        [Test]
         public async Task FR03_AC3_CrossStudentEditClassBlock_IsRefusedAndTargetBlockUnchanged()
         {
             var (_, profileAId) = await SeedStudentAsync("student-a", "2023-0000A-MN-0", travelBuffer: 30);
@@ -336,16 +339,16 @@ namespace SWorki.Tests
             };
 
             var response = await client.PostAsync("/Schedule/EditClassBlock", new FormUrlEncodedContent(form));
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
 
             using var verifyScope = _factory.Services.CreateScope();
             var verifyDb = verifyScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var unchanged = await verifyDb.ClassBlocks.FirstAsync(b => b.Block_ID == targetBlockId);
-            Assert.Equal("INTE 201", unchanged.Course_Code);
-            Assert.Equal("Monday", unchanged.Day_Of_Week);
-            Assert.Equal(new TimeSpan(9, 0, 0), unchanged.Start_Time);
-            Assert.Equal(new TimeSpan(10, 30, 0), unchanged.End_Time);
-            Assert.Equal(profileAId, unchanged.Student_ID);
+            Assert.That(unchanged.Course_Code, Is.EqualTo("INTE 201"));
+            Assert.That(unchanged.Day_Of_Week, Is.EqualTo("Monday"));
+            Assert.That(unchanged.Start_Time, Is.EqualTo(new TimeSpan(9, 0, 0)));
+            Assert.That(unchanged.End_Time, Is.EqualTo(new TimeSpan(10, 30, 0)));
+            Assert.That(unchanged.Student_ID, Is.EqualTo(profileAId));
         }
 
         private HttpClient CreateClient() =>
@@ -363,7 +366,7 @@ namespace SWorki.Tests
                 html,
                 @"name=""__RequestVerificationToken""\s+type=""hidden""\s+value=""([^""]+)""",
                 RegexOptions.IgnoreCase);
-            Assert.True(match.Success, "Could not locate __RequestVerificationToken on /Account/Login.");
+            Assert.That(match.Success, Is.True, "Could not locate __RequestVerificationToken on /Account/Login.");
             return WebUtility.HtmlDecode(match.Groups[1].Value);
         }
 

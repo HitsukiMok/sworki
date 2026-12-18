@@ -13,7 +13,6 @@ using SWorki.Web.Data;
 using SWorki.Web.Models;
 using SWorki.Web.Models.ViewModels;
 using SWorki.Web.Services;
-using Xunit;
 using System.Runtime.CompilerServices;
 
 namespace SWorki.Tests
@@ -169,7 +168,7 @@ namespace SWorki.Tests
             return controller;
         }
 
-        [Fact]
+        [Test]
         public void T01_OnsiteMon0900To1200_With30MinBufferBefore1300Class_Shown()
         {
             var sut = new MatchingService();
@@ -178,11 +177,11 @@ namespace SWorki.Tests
 
             var matches = sut.RankMatches(student, [job]);
 
-            Assert.Single(matches);
-            Assert.Equal(1, matches[0].JobId);
+            Assert.That(matches, Has.Exactly(1).Items);
+            Assert.That(matches[0].JobId, Is.EqualTo(1));
         }
 
-        [Fact]
+        [Test]
         public void T02_OnsiteMon1000To1245_With30MinBufferBefore1300Class_Hidden()
         {
             var sut = new MatchingService();
@@ -191,10 +190,10 @@ namespace SWorki.Tests
 
             var matches = sut.RankMatches(student, [job]);
 
-            Assert.Empty(matches);
+            Assert.That(matches, Is.Empty);
         }
 
-        [Fact]
+        [Test]
         public void T03_OnsiteMon1600To2000_After1600ClassWith30MinBuffer_Hidden()
         {
             var sut = new MatchingService();
@@ -203,10 +202,10 @@ namespace SWorki.Tests
 
             var matches = sut.RankMatches(student, [job]);
 
-            Assert.Empty(matches);
+            Assert.That(matches, Is.Empty);
         }
 
-        [Fact]
+        [Test]
         public void T04_RemoteMon1600To2000_After1600ClassWith30MinBuffer_Shown()
         {
             var sut = new MatchingService();
@@ -215,11 +214,11 @@ namespace SWorki.Tests
 
             var matches = sut.RankMatches(student, [job]);
 
-            Assert.Single(matches);
-            Assert.Equal(4, matches[0].JobId);
+            Assert.That(matches, Has.Exactly(1).Items);
+            Assert.That(matches[0].JobId, Is.EqualTo(4));
         }
 
-        [Fact]
+        [Test]
         public void T05_OnsiteMon1259To1301_ZeroBuffer_OneMinuteOverlap_Hidden()
         {
             var sut = new MatchingService();
@@ -228,10 +227,10 @@ namespace SWorki.Tests
 
             var matches = sut.RankMatches(student, [job]);
 
-            Assert.Empty(matches);
+            Assert.That(matches, Is.Empty);
         }
 
-        [Fact]
+        [Test]
         public void T06_FixedJobWithOneConflictingShift_Hidden()
         {
             var sut = new MatchingService();
@@ -247,10 +246,10 @@ namespace SWorki.Tests
 
             var matches = sut.RankMatches(student, [job]);
 
-            Assert.Empty(matches);
+            Assert.That(matches, Is.Empty);
         }
 
-        [Fact]
+        [Test]
         public void T07_FlexibleJobWithOneConflictingShift_MinShifts1_ShownWithHalfShiftFit()
         {
             var sut = new MatchingService();
@@ -269,15 +268,15 @@ namespace SWorki.Tests
 
             var matches = sut.RankMatches(student, [job]);
 
-            Assert.Single(matches);
-            Assert.Equal(1, matches[0].FittingShiftsCount);
-            Assert.Equal(2, matches[0].TotalShiftsCount);
+            Assert.That(matches, Has.Exactly(1).Items);
+            Assert.That(matches[0].FittingShiftsCount, Is.EqualTo(1));
+            Assert.That(matches[0].TotalShiftsCount, Is.EqualTo(2));
             // FSD T-07: shown with shift fit 0.5
-            Assert.Equal(0.5, (double)matches[0].FittingShiftsCount / matches[0].TotalShiftsCount);
-            Assert.Equal(88, matches[0].Score);
+            Assert.That((double)matches[0].FittingShiftsCount / matches[0].TotalShiftsCount, Is.EqualTo(0.5));
+            Assert.That(matches[0].Score, Is.EqualTo(88));
         }
 
-        [Fact]
+        [Test]
         public void T08_ExceedsWeeklyHoursIncludingAlreadyHired_Hidden()
         {
             var sut = new MatchingService();
@@ -286,10 +285,10 @@ namespace SWorki.Tests
 
             var matches = sut.RankMatches(student, [job]);
 
-            Assert.Empty(matches);
+            Assert.That(matches, Is.Empty);
         }
 
-        [Fact]
+        [Test]
         public void T09_JobWithNoRequiredSkillTags_SkillFactorIsOne()
         {
             var sut = new MatchingService();
@@ -299,12 +298,12 @@ namespace SWorki.Tests
 
             var matches = sut.RankMatches(student, [job]);
 
-            Assert.Single(matches);
-            Assert.Equal(100, matches[0].Score);
-            Assert.Contains("No required skills", matches[0].Reason);
+            Assert.That(matches, Has.Exactly(1).Items);
+            Assert.That(matches[0].Score, Is.EqualTo(100));
+            Assert.That(matches[0].Reason, Does.Contain("No required skills"));
         }
 
-        [Fact]
+        [Test]
         public void T10_ShiftStartsBeforeEarliestWorkTime_Hidden()
         {
             var sut = new MatchingService();
@@ -313,10 +312,10 @@ namespace SWorki.Tests
 
             var matches = sut.RankMatches(student, [job]);
 
-            Assert.Empty(matches);
+            Assert.That(matches, Is.Empty);
         }
 
-        [Fact]
+        [Test]
         public void T11_EvaluateForApply_RefusesWhenNewlyAddedClassConflicts()
         {
             var sut = new MatchingService();
@@ -324,7 +323,7 @@ namespace SWorki.Tests
 
             var beforeClass = DefaultStudent(travelBufferMinutes: 30, classBlocks: []);
             var eligibleBefore = sut.EvaluateForApply(beforeClass, job);
-            Assert.True(eligibleBefore.CanApply);
+            Assert.That(eligibleBefore.CanApply, Is.True);
 
             var afterClassAdded = DefaultStudent(
                 travelBufferMinutes: 30,
@@ -339,10 +338,10 @@ namespace SWorki.Tests
                 ]);
 
             var eligibleAfter = sut.EvaluateForApply(afterClassAdded, job);
-            Assert.False(eligibleAfter.CanApply);
+            Assert.That(eligibleAfter.CanApply, Is.False);
         }
 
-        [Fact]
+        [Test]
         public void FR05_AC9_TieBreaker_NewerCreatedAtListedFirst()
         {
             var sut = new MatchingService();
@@ -368,12 +367,12 @@ namespace SWorki.Tests
 
             var ranked = sut.RankMatches(student, [older, newer]);
 
-            Assert.Equal(2, ranked.Count);
-            Assert.Equal(102, ranked[0].JobId);
-            Assert.Equal(101, ranked[1].JobId);
+            Assert.That(ranked.Count, Is.EqualTo(2));
+            Assert.That(ranked[0].JobId, Is.EqualTo(102));
+            Assert.That(ranked[1].JobId, Is.EqualTo(101));
         }
 
-        [Fact]
+        [Test]
         public void FR04_AC5_ClosedJobOrZeroOpenings_ExcludedFromMatches()
         {
             var sut = new MatchingService();
@@ -385,11 +384,12 @@ namespace SWorki.Tests
 
             var ranked = sut.RankMatches(student, [closedJob, fullJob, validJob]);
 
-            var item = Assert.Single(ranked);
-            Assert.Equal(203, item.JobId);
+            Assert.That(ranked, Has.Exactly(1).Items);
+            var item = ranked.Single();
+            Assert.That(item.JobId, Is.EqualTo(203));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC5_JobWithNoRemainingOpeningsAfterHired_ExcludedFromMatches()
         {
             var dbName = $"SWorki_BeS201_Openings_{Guid.NewGuid():N}";
@@ -542,12 +542,14 @@ namespace SWorki.Tests
                 var controller = CreateStudentController(db, targetStuUserId);
                 var actionResult = await controller.Matches();
 
-                var viewResult = Assert.IsType<ViewResult>(actionResult);
-                var matches = Assert.IsAssignableFrom<IReadOnlyList<MatchedJobItem>>(viewResult.Model);
+                Assert.That(actionResult, Is.TypeOf<ViewResult>());
+                var viewResult = (ViewResult)actionResult;
+                Assert.That(viewResult.Model, Is.InstanceOf<IReadOnlyList<MatchedJobItem>>());
+                var matches = (IReadOnlyList<MatchedJobItem>)viewResult.Model!;
 
-                Assert.Single(matches);
-                Assert.Equal(availableJob.Job_ID, matches[0].JobId);
-                Assert.DoesNotContain(matches, m => m.JobId == fullJob.Job_ID);
+                Assert.That(matches, Has.Exactly(1).Items);
+                Assert.That(matches[0].JobId, Is.EqualTo(availableJob.Job_ID));
+                Assert.That(matches, Has.None.Matches<MatchedJobItem>(m => m?.JobId == fullJob.Job_ID));
             }
             finally
             {
@@ -555,7 +557,7 @@ namespace SWorki.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public async Task NFR01_500ActiveSyntheticJobsOnLocalDb_ReturnsInUnderThreeSeconds()
         {
             var dbName = $"SWorki_BeS201_Perf_{Guid.NewGuid():N}";
@@ -677,11 +679,13 @@ namespace SWorki.Tests
                 var actionResult = await controller.Matches();
                 sw.Stop();
 
-                var viewResult = Assert.IsType<ViewResult>(actionResult);
-                var matches = Assert.IsAssignableFrom<IReadOnlyList<MatchedJobItem>>(viewResult.Model);
+                Assert.That(actionResult, Is.TypeOf<ViewResult>());
+                var viewResult = (ViewResult)actionResult;
+                Assert.That(viewResult.Model, Is.InstanceOf<IReadOnlyList<MatchedJobItem>>());
+                var matches = (IReadOnlyList<MatchedJobItem>)viewResult.Model!;
 
-                Assert.Equal(500, matches.Count);
-                Assert.True(sw.Elapsed < TimeSpan.FromSeconds(3), $"Expected < 3s, took {sw.Elapsed.TotalSeconds:F2}s.");
+                Assert.That(matches.Count, Is.EqualTo(500));
+                Assert.That(sw.Elapsed < TimeSpan.FromSeconds(3), Is.True, $"Expected < 3s, took {sw.Elapsed.TotalSeconds:F2}s.");
             }
             finally
             {

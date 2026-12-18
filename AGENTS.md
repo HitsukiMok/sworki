@@ -21,7 +21,7 @@ If two sources disagree, stop and ask. Never pick one silently.
 
 ## Stack (fixed)
 ASP.NET Core MVC (.NET 10), Razor views, custom CSS (no Bootstrap), ASP.NET Core Identity,
-EF Core with Azure SQL (LocalDB in development), xUnit, GitHub Actions to Azure
+EF Core with Azure SQL (LocalDB in development), NUnit, GitHub Actions to Azure
 App Service. Adding or swapping a framework or NuGet package needs the project
 manager's approval and a `ref.md` update first.
 

@@ -19,7 +19,9 @@ using System.Security.Claims;
 namespace SWorki.Tests
 {
     // BE-S2-03: NFR-05 (RA 10173) student account and data deletion, NFR-02 ownership. Synthetic data only.
-    public class BeS203AccountDeletionTests : IAsyncLifetime
+    // A new instance per test, so each test gets its own factory and database.
+    [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+    public class BeS203AccountDeletionTests
     {
         private const string StuUserId = "synthetic-stu-delete";
         private const string OtherStuUserId = "synthetic-stu-other";
@@ -32,6 +34,7 @@ namespace SWorki.Tests
         private int _otherStudentId;
         private int _employerId;
 
+        [SetUp]
         public async Task InitializeAsync()
         {
             var dbName = $"SWorki_BeS203_{Guid.NewGuid():N}";
@@ -101,6 +104,7 @@ namespace SWorki.Tests
             _employerId = empProfile.Employer_ID;
         }
 
+        [TearDown]
         public async Task DisposeAsync()
         {
             await _db.Database.EnsureDeletedAsync();
@@ -232,7 +236,7 @@ namespace SWorki.Tests
             public void SaveTempData(HttpContext context, IDictionary<string, object?> values) { }
         }
 
-        [Fact]
+        [Test]
         public async Task NFR05_DeleteAccount_RemovesAllStudentRowsAndRole_SignsOutAndPreventsLogin()
         {
             var skill = new SkillTags { Name = "C#" };
@@ -264,38 +268,39 @@ namespace SWorki.Tests
             var (controller, signInManager, userManager) = CreateStudentController(StuUserId);
             var result = await controller.DeleteAccountConfirmed();
 
-            Assert.IsType<RedirectToActionResult>(result);
-            Assert.True(signInManager.SignedOut);
-            Assert.Empty(await _db.ClassBlocks.Where(c => c.Student_ID == _studentId).ToListAsync());
-            Assert.Empty(await _db.JobApplications.Where(a => a.Student_ID == _studentId).ToListAsync());
-            Assert.Empty(await _db.ApplicationShifts.Where(s => s.Application_ID == app1.Application_ID || s.Application_ID == app2.Application_ID).ToListAsync());
-            Assert.Empty(await _db.StudentSkills.Where(s => s.Student_ID == _studentId).ToListAsync());
-            Assert.Empty(await _db.UserRoles.Where(r => r.UserId == StuUserId).ToListAsync());
-            Assert.Null(await _db.StudentProfiles.FirstOrDefaultAsync(p => p.StudentId == _studentId));
-            Assert.Null(await userManager.FindByIdAsync(StuUserId));
+            Assert.That(result, Is.TypeOf<RedirectToActionResult>());
+            Assert.That(signInManager.SignedOut, Is.True);
+            Assert.That(await _db.ClassBlocks.Where(c => c.Student_ID == _studentId).ToListAsync(), Is.Empty);
+            Assert.That(await _db.JobApplications.Where(a => a.Student_ID == _studentId).ToListAsync(), Is.Empty);
+            Assert.That(await _db.ApplicationShifts.Where(s => s.Application_ID == app1.Application_ID || s.Application_ID == app2.Application_ID).ToListAsync(), Is.Empty);
+            Assert.That(await _db.StudentSkills.Where(s => s.Student_ID == _studentId).ToListAsync(), Is.Empty);
+            Assert.That(await _db.UserRoles.Where(r => r.UserId == StuUserId).ToListAsync(), Is.Empty);
+            Assert.That(await _db.StudentProfiles.FirstOrDefaultAsync(p => p.StudentId == _studentId), Is.Null);
+            Assert.That(await userManager.FindByIdAsync(StuUserId), Is.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task NFR02_DeleteAccount_ScopedToLoggedInStudent_DoesNotDeleteOtherStudent()
         {
             var (controller, _, userManager) = CreateStudentController(StuUserId);
             await controller.DeleteAccountConfirmed();
 
-            Assert.NotNull(await _db.StudentProfiles.FirstOrDefaultAsync(p => p.StudentId == _otherStudentId));
-            Assert.NotNull(await userManager.FindByIdAsync(OtherStuUserId));
+            Assert.That(await _db.StudentProfiles.FirstOrDefaultAsync(p => p.StudentId == _otherStudentId), Is.Not.Null);
+            Assert.That(await userManager.FindByIdAsync(OtherStuUserId), Is.Not.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task NFR05_DeleteAccountGet_DisplaysWarningBeforeConfirming()
         {
             var (controller, _, _) = CreateStudentController(StuUserId);
             var result = await controller.DeleteAccount();
 
-            var viewResult = Assert.IsType<ViewResult>(result);
-            Assert.Equal(ExpectedDeletionWarning, viewResult.ViewData["DeletionWarning"]);
+            Assert.That(result, Is.TypeOf<ViewResult>());
+            var viewResult = (ViewResult)result;
+            Assert.That(viewResult.ViewData["DeletionWarning"], Is.EqualTo(ExpectedDeletionWarning));
         }
 
-        [Fact]
+        [Test]
         public async Task NFR05_DeleteAccount_RemovesStudentFromEmployerApplicantListAndCount()
         {
             var job = new JobListing { Employer_ID = _employerId, Title = "Campus Assistant", Hourly_Rate = 110m, Work_Mode = "Remote", Openings = 3, Schedule_Type = "Fixed", Min_Shifts = 1, Status = "Active" };
@@ -311,15 +316,23 @@ namespace SWorki.Tests
             await studentController.DeleteAccountConfirmed();
 
             var employerController = CreateEmployerController(EmpUserId);
-            var indexResult = Assert.IsType<ViewResult>(await employerController.Index());
-            var summaries = Assert.IsAssignableFrom<IReadOnlyList<EmployerJobSummaryItem>>(indexResult.Model);
-            var jobSummary = Assert.Single(summaries, s => s.JobId == job.Job_ID);
-            Assert.Equal(1, jobSummary.ApplicantCount);
+            var indexActionResult = await employerController.Index();
+            Assert.That(indexActionResult, Is.TypeOf<ViewResult>());
+            var indexResult = (ViewResult)indexActionResult;
+            Assert.That(indexResult.Model, Is.InstanceOf<IReadOnlyList<EmployerJobSummaryItem>>());
+            var summaries = (IReadOnlyList<EmployerJobSummaryItem>)indexResult.Model!;
+            Assert.That(summaries, Has.Exactly(1).Matches<EmployerJobSummaryItem>(s => s?.JobId == job.Job_ID));
+            var jobSummary = summaries.Single(s => s.JobId == job.Job_ID);
+            Assert.That(jobSummary.ApplicantCount, Is.EqualTo(1));
 
-            var applicantsResult = Assert.IsType<ViewResult>(await employerController.Applicants(job.Job_ID));
-            var applicantsVm = Assert.IsType<EmployerApplicantsViewModel>(applicantsResult.Model);
-            var applicant = Assert.Single(applicantsVm.Applicants);
-            Assert.Equal("Synthetic synthetic-stu-other", applicant.StudentName);
+            var applicantsActionResult = await employerController.Applicants(job.Job_ID);
+            Assert.That(applicantsActionResult, Is.TypeOf<ViewResult>());
+            var applicantsResult = (ViewResult)applicantsActionResult;
+            Assert.That(applicantsResult.Model, Is.TypeOf<EmployerApplicantsViewModel>());
+            var applicantsVm = (EmployerApplicantsViewModel)applicantsResult.Model;
+            Assert.That(applicantsVm.Applicants, Has.Exactly(1).Items);
+            var applicant = applicantsVm.Applicants.Single();
+            Assert.That(applicant.StudentName, Is.EqualTo("Synthetic synthetic-stu-other"));
         }
     }
 }
