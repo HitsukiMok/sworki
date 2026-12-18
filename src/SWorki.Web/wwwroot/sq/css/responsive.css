@@ -775,9 +775,16 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
 /* Applicant cards stack (details over buttons) and tap targets grow on phones (NFR-03) */
 @media (max-width: 600px) {
   [data-sq-page="applicants"] .ap-back { margin-top: 0; }
-  [data-sq-page="applicants"] .ap { flex-direction: column; align-items: stretch; padding: 16px; }
+  [data-sq-page="applicants"] .ap { flex-direction: column; align-items: stretch; padding: 14px 16px; }
   [data-sq-page="applicants"] .ap .act { min-height: 36px; }
   [data-sq-page="applicants"] .ap-empty { padding: 40px 16px; font-size: 17px; }
+}
+
+/* Student application tracker (dashboard and My Applications): job details over the status and Withdraw on phones (NFR-03) */
+@media (max-width: 480px) {
+  [data-sq-page="applications"] .trk__row, [data-sq-page="dashboard"] .trk__row { flex-wrap: wrap; padding: 12px 16px; gap: 8px; }
+  [data-sq-page="applications"] .trk__main, [data-sq-page="dashboard"] .trk__main { flex-basis: 100%; }
+  [data-sq-page="applications"] .trk__act, [data-sq-page="dashboard"] .trk__act { margin-left: auto; }
 }
 
 /* Student Matched Jobs, My Applications (dashboard-based) and Delete Account (settings-based) */
@@ -789,7 +796,7 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
 }
 @media (max-width: 600px) {
   [data-sq-page="matches"] .page-head h1, [data-sq-page="applications"] .page-head h1 { font-size: 28px; line-height: 34px; }
-  [data-sq-page="matches"] .job, [data-sq-page="applications"] .job { padding: 16px; }
+  [data-sq-page="matches"] .job { padding: 16px; }
   [data-sq-page="delete-account"] .page-title { font-size: 32px; line-height: 40px; }
   [data-sq-page="delete-account"] .page-sub { font-size: 16px; }
   [data-sq-page="delete-account"] .card.danger { padding: 24px 16px; }
