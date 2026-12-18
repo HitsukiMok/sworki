@@ -230,13 +230,13 @@
   "OP-S2-02": {
     "number": 20,
     "url": "https://github.com/HitsukiMok/sworki/issues/20",
-    "hash": "3c61b9698e88a1f0",
+    "hash": "4c8500219f508639",
     "labels": [
       "lane:devops",
       "size:S"
     ],
     "assignees": [
-      "JudhBryceLbrb"
+      "HitsukiMok"
     ]
   },
   "OP-S3-01": {
