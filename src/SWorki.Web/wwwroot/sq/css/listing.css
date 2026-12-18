@@ -643,11 +643,10 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   [data-sq-page="listing"] main.frame.page > .wrap > .content { flex: 1; display: flex; flex-direction: column; }
   [data-sq-page="listing"] main.frame.page :is(.content > form.card) { flex: 1; }
   [data-sq-page="listing"] main > .phead,
-  [data-sq-page="listing"] .page > .phead { box-sizing: border-box; height: 96px; min-height: 96px; max-height: 96px; padding: 0 32px; display: flex; align-items: center; margin-top: 0; }
+  [data-sq-page="listing"] .page > .phead { box-sizing: border-box; min-height: 96px; padding: 0 32px; display: flex; align-items: center; margin-top: 0; }
   [data-sq-page="listing"] main.page:has(> .phead) { padding-top: 0; }
   [data-sq-page="listing"] main.page:has(> .phead) > .phead { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: 0; }
 }
-/* Top bar labels sit flush under their icons */
 /* Field labels and schedule cards match the Post a shift form */
 [data-sq-page="listing"] .field > .label { font-weight: 700; font-size: 13.4px; }
 [data-sq-page="listing"] .sched__opt input:checked + .sched__card { box-shadow: none; background: none; }

@@ -518,7 +518,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   [data-sq-page="post-shift"] main.frame.page { min-height: calc(100vh - 52px); display: flex; flex-direction: column; }
   [data-sq-page="post-shift"] main.frame.page > .wrap { flex: 1; display: flex; flex-direction: column; }
   [data-sq-page="post-shift"] main > .phead,
-  [data-sq-page="post-shift"] .page > .phead { box-sizing: border-box; height: 96px; min-height: 96px; max-height: 96px; padding: 0 32px; display: flex; align-items: center; margin-top: 0; }
+  [data-sq-page="post-shift"] .page > .phead { box-sizing: border-box; min-height: 96px; padding: 0 32px; display: flex; align-items: center; margin-top: 0; }
   [data-sq-page="post-shift"] main.page:has(> .phead) { padding-top: 0; }
   [data-sq-page="post-shift"] main.page:has(> .phead) > .phead { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: 0; }
 }
