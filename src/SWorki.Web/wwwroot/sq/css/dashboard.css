@@ -1,3 +1,4 @@
+@import url("tracker.css");
 
 @font-face {
   font-family: 'Instrument Sans';
@@ -341,3 +342,67 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .legend i.free { background: var(--free); border: 1px solid var(--free-edge); }
 /* SWorki addition: unticked checklist items (the design only shows a complete profile) */
 .checklist .tick.off { background: var(--line); }
+
+/* ===== Rebrand (Figma 224:11666 desktop, 224:12053 phone): notebook layout from app/linkedin.css (.nd) ===== */
+main.page:has(.nd) { display: block; max-width: none; margin: 0; padding: 0; gap: 0; }
+main .nd { background: #fff; border-radius: 0; box-shadow: none; padding-bottom: 40px; min-height: calc(100vh - 52px); font-family: var(--font-li, "Inter", sans-serif); color: #0b1233; }
+main .nd__cover { height: 150px; background: linear-gradient(174deg, #0b1233 0%, #1d2a5e 55%, #2b3a72 100%); }
+main .nd__head { align-items: flex-end; padding: 0 40px; }
+main .nd__tile { margin-top: -38px; border-radius: 8px; background: #0b1233; color: #f5c531; font-size: 26px; font-weight: 700; box-shadow: 0 0 0 3px #fff; }
+html body .nd__title:is(#_, *) { margin: 14px 0 0; font-size: 24px !important; font-weight: 600 !important; line-height: 30px !important; text-transform: uppercase; color: #0b1233; }
+main .nd__sub { margin: 2px 0 0; font-size: 15px; line-height: 22px; color: #6b7390; }
+main .nd__overview { flex: 0 1 440px; }
+main .nd__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+main .nd__stat { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; padding: 10px 14px; border-radius: 4px; text-decoration: none; }
+main .nd__stat b { font-size: 20px; font-weight: 600; line-height: 28px; }
+main .nd__stat span { margin-top: 2px; font-size: 12px; line-height: 18px; opacity: 1; }
+main .nd__stat--dark { background: #0b1233; color: #fff; }
+main .nd__stat--light { background: #f6f3ec; color: #0b1233; }
+main .nd__stat:hover { box-shadow: inset 0 0 0 1px #c9c4b8; }
+main .nd__stat:focus-visible, main .nd__tabs a:focus-visible, main .nd__more:focus-visible { outline: 2px solid #0b1233; outline-offset: 2px; }
+main .nd__grid { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "week side" "jobs side"; gap: 28px; padding: 24px 40px 0; }
+html body .nd__bar:is(#_, *) { margin: 0; padding: 6px 10px; border-radius: 4px; background: #f6f3ec; color: #0b1233; font-size: 20px !important; font-weight: 600 !important; line-height: 25px !important; letter-spacing: 0 !important; text-transform: uppercase; }
+main .nd__tabs { display: flex; align-items: center; gap: 16px; margin: 10px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #ece8e0; font-size: 13px; line-height: 20px; color: #6b7390; }
+main .nd__tabs--plain { margin-top: 0; }
+main .nd__tabs [aria-current] { color: #0b1233; font-weight: 600; }
+main .nd__tabs a { margin-left: auto; color: #6b7390; text-decoration: none; }
+main .nd__tabs a:hover { color: #0b1233; }
+main .nd__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-left: 48px; text-align: center; font-size: 13px; line-height: 22px; color: #6b7390; }
+main .nd__days span { justify-self: center; padding: 0 9px; border-radius: 11px; }
+main .nd__days .is-today { background: #f5c531; color: #0b1233; font-weight: 600; }
+main .nd__empty { margin: 12px 0 0; padding: 18px 12px; border: 1px dashed #ecd486; border-radius: 4px; background: #fbf0cc; font-size: 13px; line-height: 20px; color: #6b7390; text-align: center; }
+main .nd__jobs .nd__empty, main .nd__side .nd__empty { background: #f6f3ec; border-color: #e3e0d8; }
+main .nd__side { display: grid; gap: 28px; align-content: start; }
+main .nd__box { border: 1px solid #ece8e0; border-radius: 8px; overflow: hidden; }
+main .nd__box .nd__bar { border-radius: 0; }
+main .nd__box .nd__checks { padding: 14px 12px 4px; }
+main .nd__checks { list-style: none; margin: 0; display: grid; gap: 8px; font-size: 13px; }
+main .nd__checks li { display: flex; align-items: center; gap: 10px; }
+main .nd__checks i { width: 14px; height: 14px; flex: none; border: 1.5px solid #6b7390; border-radius: 3px; }
+main .nd__checks .is-done i { background: #0b1233; border-color: #0b1233; box-shadow: inset 0 0 0 3px #fff; }
+main .nd__checks .is-done span { color: #6b7390; text-decoration: line-through; }
+main .nd__more { display: inline-block; margin: 6px 12px 12px; padding: 2px 0; font-size: 13px; font-weight: 600; color: #0b1233; }
+@media (max-width: 1080px) {
+  main .nd__head { flex-direction: column; align-items: stretch; gap: 16px; }
+  main .nd__overview { flex: none; }
+  main .nd__grid { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "week week" "jobs side"; }
+}
+/* Phones: Recommended, Calendar, then Applications (Figma 224:12053) */
+@media (max-width: 760px) {
+  main .nd { min-height: 0; padding-bottom: 24px; }
+  main .nd__cover { height: 150px; }
+  main .nd__head, main .nd__grid { padding-left: 16px; padding-right: 16px; }
+  main .nd__tiles { gap: 8px; }
+  main .nd__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "jobs" "week" "side"; gap: 24px; }
+  main .nd__days { padding-left: 0; }
+  main .nd__days span { padding: 0 4px; }
+}
+
+/* Application tracker inside the side column: compact rows, no side padding */
+main .nd__side .trk__row { padding: 10px 0; border-top-color: #ece8e0; flex-wrap: wrap; }
+main .nd__side .empty { margin: 0; font-size: 13px; color: #6b7390; }
+/* mobile.css makes phone sections full-bleed; Figma keeps 16px sides on the dashboard */
+@media (max-width: 760px) {
+  html body main .nd__grid:is(#_, *) { padding-left: 16px !important; padding-right: 16px !important; gap: 24px !important; }
+}
+html body main .nd__stat:is(#_, *) { align-items: flex-start; text-align: left; }
