@@ -393,7 +393,6 @@ html body[data-sq-page] :is(.form-actions, .actions) > a:is(*, .x) { display: in
 :is([data-sq-page="post-shift"], [data-sq-page="listing"]) .frame.page > .phead { margin: 0 0 20px !important; }
 :is([data-sq-page="post-shift"], [data-sq-page="listing"]) .wrap { max-width: 1128px !important; margin: 0 auto !important; padding: 0 24px !important; }
 html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) form.card:is(*, .x) { margin: 0 !important; padding: 24px !important; gap: 16px 32px !important; }
-html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) :is(*, .x) { font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; }
 .fpane { display: flex !important; flex-direction: column; gap: 14px !important; }
 .fpane > *, .fpane .f-row3, .fpane .f-row2 { margin: 0 !important; }
 .fpane .label { margin: 0 0 6px !important; }
