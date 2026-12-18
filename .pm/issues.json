@@ -230,13 +230,13 @@
   "OP-S2-02": {
     "number": 20,
     "url": "https://github.com/HitsukiMok/sworki/issues/20",
-    "hash": "3c61b9698e88a1f0",
+    "hash": "4c8500219f508639",
     "labels": [
       "lane:devops",
       "size:S"
     ],
     "assignees": [
-      "JudhBryceLbrb"
+      "HitsukiMok"
     ]
   },
   "OP-S3-01": {
@@ -254,25 +254,25 @@
   "OP-S3-02": {
     "number": 22,
     "url": "https://github.com/HitsukiMok/sworki/issues/22",
-    "hash": "042387bc74f1ee48",
+    "hash": "7fbfab77a559cb12",
     "labels": [
       "lane:devops",
       "size:S"
     ],
     "assignees": [
-      "JudhBryceLbrb"
+      "HitsukiMok"
     ]
   },
   "UX-S3-01": {
     "number": 23,
     "url": "https://github.com/HitsukiMok/sworki/issues/23",
-    "hash": "1190b18c00239c29",
+    "hash": "6d862a0c2e0d6d49",
     "labels": [
       "lane:design",
       "size:S"
     ],
     "assignees": [
-      "nicole-partible"
+      "HitsukiMok"
     ]
   },
   "FE-S3-01": {
