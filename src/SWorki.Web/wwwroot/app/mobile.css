@@ -896,3 +896,6 @@ html body .lane .lane__head:is(#_, *):not(.x):not(.y):not(.z) { border-top: 0 !i
   html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) main.frame.page form.card:is(#_, *):not(.x):not(.y):not(.z):not(.w) { display: block !important; flex: none !important; max-width: none !important; border: 1px solid #dcdcdc !important; border-radius: 8px !important; width: calc(100% - 64px) !important; align-self: flex-start; margin: 20px 32px 32px !important; }
   html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) main.frame.page form.card > .fpane:is(#_, *):not(.x):not(.y):not(.z) { width: auto !important; padding: 20px 24px 0 !important; border-left: 0 !important; }
 }
+/* Phone/tablet steps: each pane shows its own "Step N of 2" label; the remote checkbox row is a 24px tap target */
+@media (max-width: 899px) { html body[data-sq-page] form.is-stepped .fpane--b > .fpane__step:is(#_, *) { display: block !important; } }
+html body[data-sq-page] .fpane label.remote:is(#_, *) { min-height: 24px; display: flex; align-items: center; }
