@@ -13,7 +13,7 @@
         <span>Dashboard</span>
         @if (current == "dashboard") { <img class="underline" src="~/sq/assets/app/nav-underline-gold.svg" alt=""> }
       </a>
-      <a class="nav-item@(current == "schedule" ? " active" : "")" href="/Schedule" aria-current="@Cur("schedule")">
+      <a class="nav-item@(current == "schedule" ? " active" : "")" asp-controller="Student" asp-action="Schedule" aria-current="@Cur("schedule")">
         <div class="ico"><img src="~/sq/assets/app/nav-schedule.svg" width="35" height="32" alt=""></div>
         <span>My Schedule</span>
         @if (current == "schedule") { <img class="underline" src="~/sq/assets/app/nav-underline-gold.svg" alt=""> }
