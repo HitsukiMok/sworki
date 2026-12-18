@@ -37,3 +37,361 @@
 .job-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .shifts-hint { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 18px; color: var(--subtle); }
 
+
+
+/* ===== Rebrand: Job board (Figma 224:14500 desktop, 224:14691 phone) ===== */
+html body main.page.jb:is(#_, *) {
+  display: block !important;
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 0 40px !important;
+  background: #f6f3ec !important;
+  min-height: calc(100vh - 52px);
+  font-family: var(--font-li, "Inter", sans-serif);
+  color: #0b1233;
+  height: auto !important;
+  overflow: visible !important;
+}
+html body .jb .phead:is(#_, *) {
+  background: #0b1233 !important;
+  color: #fff !important;
+  min-height: 96px;
+  padding: 20px 32px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.jb .phead h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 30px;
+  color: #fff;
+}
+.jb .phead p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #c9cde0;
+}
+
+/* Filter strip: Search 502 : Work setup / Min pay / Skill 251 each, 12px gaps, Filter 73x32 */
+.jb-filters {
+  background: #fff;
+  border-bottom: 1px solid #ece8e0;
+  padding: 14px 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 502fr) minmax(0, 251fr) minmax(0, 251fr) minmax(0, 251fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.jb-filters__searchrow,
+.jb-filters__more { display: contents; }
+.jb-f {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.jb-f label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #5f6573;
+}
+.jb-f input,
+.jb-f select {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #d9d3c4;
+  border-radius: 4px;
+  background: #fff;
+  color: #0b1233;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+  opacity: 1;
+  -webkit-text-fill-color: #0b1233;
+}
+.jb-f input::placeholder { color: #6b7390; opacity: 1; -webkit-text-fill-color: #6b7390; }
+.jb-f select:disabled { color: #0b1233; }
+.jb-fbtn {
+  height: 32px;
+  min-width: 73px;
+  margin-bottom: 2px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #0b1233;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 1;
+}
+.jb-fbtn:disabled { background: #0b1233; color: #fff; opacity: 1; cursor: default; }
+.jb-ftoggle { display: none; }
+
+.jb-alert { margin: 16px 32px 0; }
+
+/* Grid: 24px (+18px) 32px, 4 x 332px cards, 16px gap */
+.jb-wrap { padding: 42px 32px 24px; }
+.jb-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.job.jb-card {
+  background: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 18px;
+  box-shadow: 0 0 0 1px rgba(140, 140, 140, 0.2), 0 2px 3px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  text-align: left;
+}
+.jb-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 52px;
+}
+.jb-card__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.jb-card .jb-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+  color: #0b1233;
+}
+.jb-place {
+  display: block;
+  font-size: 13px;
+  line-height: 20px;
+  color: #6b7390;
+}
+.jb-ring {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: conic-gradient(#f5c531 calc(var(--pct, 0) * 1%), #ece8e0 0);
+  display: grid;
+  place-items: center;
+}
+.jb-ring span {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0b1233;
+}
+.jb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jb-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 16px;
+  background: #f6f3ec;
+  color: #0b1233;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.jb-fit {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: #4d4a4a;
+}
+.job form.jb-form {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 12px;
+}
+.jb-shifts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.jb-shifts .shifts-hint {
+  margin: 0 0 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #6b7390;
+}
+.jb-shift {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  min-height: 24px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: #0b1233;
+  cursor: pointer;
+  white-space: normal;
+}
+.jb-shift input { width: 16px; height: 16px; margin: 0; accent-color: #0b1233; }
+.jb-shift em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f7a4d;
+}
+.jb-foot {
+  border-top: 1px solid #efebe4;
+  padding-top: 12px;
+  min-height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.jb-rate b {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0b1233;
+}
+.jb-rate span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7390;
+}
+.jb-apply {
+  min-height: 28px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #7a5c00;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.jb-apply:hover { text-decoration: underline; }
+.jb-apply:focus-visible,
+.jb-ftoggle:focus-visible,
+.jb-shift input:focus-visible {
+  outline: 2px solid #0b1233;
+  outline-offset: 2px;
+}
+
+/* Empty state (Figma 266:13540 "No jobs") */
+.jb-empty {
+  background: #fff;
+  border-radius: 8px;
+  padding: 28px 22px;
+  box-shadow: 0 0 0 1px rgba(140, 140, 140, 0.2), 0 2px 3px rgba(0, 0, 0, 0.05);
+  color: #6b7390;
+  font-size: 14px;
+}
+.jb-empty h2 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 600;
+  color: #0b1233;
+}
+.jb-empty p { margin: 0; line-height: 21px; }
+
+@media (max-width: 1280px) {
+  .jb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .jb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body .jb .phead:is(#_, *) { padding-left: 24px !important; padding-right: 24px !important; }
+  .jb-filters { padding-left: 24px; padding-right: 24px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .jb-wrap { padding-left: 24px; padding-right: 24px; }
+}
+@media (max-width: 760px) {
+  html body main.page.jb:is(#_, *) { padding-bottom: 88px !important; }
+  html body .jb .phead:is(#_, *) {
+    padding: 14px 16px !important;
+    min-height: 73px;
+  }
+  .jb .phead h1 { font-size: 20px; line-height: 25px; }
+  .jb .phead p { font-size: 13px; line-height: 18px; margin-top: 2px; }
+
+  .jb-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px !important;
+  }
+  .jb-filters__searchrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+  .jb-f--search { flex: 1 1 auto; }
+  .jb-f--search label { display: none; }
+  .jb-f--search input { height: 40px; font-size: 14px; }
+  .jb-ftoggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid #d9d3c4;
+    background: #fff;
+    color: #0b1233;
+    cursor: pointer;
+  }
+  .jb-filters__more { display: none; width: 100%; }
+  .jb-filters.is-open .jb-filters__more {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .jb-filters.is-open .jb-fbtn { grid-column: 1 / -1; width: 100%; margin: 0; height: 36px; }
+
+  .jb-alert { margin: 12px 8px 0; }
+  .jb-wrap { padding: 26px 8px 16px !important; }
+  .jb-grid { grid-template-columns: 1fr; gap: 16px; }
+  .job.jb-card { padding: 18px; }
+}
