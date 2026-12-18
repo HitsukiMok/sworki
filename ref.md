@@ -58,11 +58,11 @@ rename this heading to "Sprints".
 
 - ASP.NET Core MVC on .NET 10 with Razor views and custom CSS (the SideQuest design in `wwwroot/sq/css`); Bootstrap 5 dropped (approved by the PM, 2026-12-14)
 - FullCalendar (free edition) for the weekly schedule grid (approved by the PM, 2026-11-06)
-- Microsoft.AspNetCore.Mvc.Testing, test project only, for xUnit integration tests (approved by the PM, 2026-11-06)
+- Microsoft.AspNetCore.Mvc.Testing, test project only, for NUnit integration tests (approved by the PM, 2026-11-06)
 - System.Security.Cryptography.Pkcs pinned to 10.0.14 to patch GHSA-846f-f764-76mx, pulled in through EF Core SqlServer (approved by the PM, 2026-11-06)
 - ASP.NET Core Identity
 - Entity Framework Core with Azure SQL Database (SQL Server LocalDB in development)
-- xUnit
+- NUnit (with NUnit3TestAdapter) (approved by the PM, 2026-12-19)
 - GitHub Actions deploying to Azure App Service
 
 ## Spec documents
