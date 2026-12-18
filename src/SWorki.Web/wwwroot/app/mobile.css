@@ -854,7 +854,7 @@ html body[data-sq-page] .sched__card b:is(#_, *):not(.x) { font-size: 13.5px !im
 html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) { font-size: 12px !important; color: #6b7390 !important; }
 html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) > :not(b), html body[data-sq-page] .sched__card { opacity: 1; }
 html body[data-sq-page] .sched__card b:is(#_, *):not(.x) { display: block; opacity: 1; }
-html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) { color: rgba(107,115,144,.6) !important; }
+html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) { font-size: 12.5px !important; color: #6b7390 !important; }
 /* My Listings phone: joined stats strip, counts beside actions, tighter rows */
 @media (max-width: 760px) {
   html body[data-sq-page="employer"] .stats:is(#_, *):not(.x):not(.y) { margin: 8px 8px 0 !important; gap: 0 !important; background: #fff; border: 1px solid #dcdcdc; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.08); overflow: hidden; }
@@ -890,9 +890,9 @@ html body .lane:has(.status--Hired) .lane__head > span:last-child:is(#_, *):not(
 html body .lane:has(.status--Declined) .lane__head > span:last-child:is(#_, *):not(.x):not(.y):not(.z) { background: #fdecea !important; color: #b42318 !important; }
 html body .lane:has(.status--Withdrawn) .lane__head > span:last-child:is(#_, *):not(.x):not(.y):not(.z) { background: #eef0f3 !important; color: #6b7390 !important; }
 html body .lane .lane__head:is(#_, *):not(.x):not(.y):not(.z) { border-top: 0 !important; }
-/* Post a shift on tablets (761-899px) uses the phone steps (sq-form-steps.js): one column in a card, same 32px inset as the header */
+/* Post a shift / Edit listing on tablets (761-899px) uses the phone steps (sq-form-steps.js): one column in a card, same 32px inset as the header */
 @media (min-width: 761px) and (max-width: 899px) {
-  html body[data-sq-page="post-shift"] main.page:is(#_, *) { background: #f3f2ef !important; }
-  html body[data-sq-page="post-shift"] main.frame.page form.card:is(#_, *):not(.x):not(.y):not(.z):not(.w) { display: block !important; border: 1px solid #dcdcdc !important; border-radius: 8px !important; width: auto !important; margin: 20px 32px 32px !important; }
-  html body[data-sq-page="post-shift"] main.frame.page form.card > .fpane:is(#_, *):not(.x):not(.y):not(.z) { width: auto !important; padding: 20px 24px 0 !important; border-left: 0 !important; }
+  html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) main.page:is(#_, *) { background: #f3f2ef !important; }
+  html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) main.frame.page form.card:is(#_, *):not(.x):not(.y):not(.z):not(.w) { display: block !important; flex: none !important; max-width: none !important; border: 1px solid #dcdcdc !important; border-radius: 8px !important; width: calc(100% - 64px) !important; align-self: flex-start; margin: 20px 32px 32px !important; }
+  html body:is([data-sq-page="post-shift"], [data-sq-page="listing"]) main.frame.page form.card > .fpane:is(#_, *):not(.x):not(.y):not(.z) { width: auto !important; padding: 20px 24px 0 !important; border-left: 0 !important; }
 }
