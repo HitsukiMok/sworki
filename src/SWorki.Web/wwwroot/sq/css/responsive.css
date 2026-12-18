@@ -801,20 +801,13 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .row__title,
   [data-sq-page="employer"]:has(:where(.listings-page)) .row__meta { white-space: normal; }
 }
-
 @media (max-width: 600px) {
   [data-sq-page="listing"] .cancel { margin-top: 0; }
   [data-sq-page="employer"]:has(:where(.listings-page)) :is(.rows, .empty) { margin-top: 12px; }
-  [data-sq-page="post-shift"] .enav__logo,
-  [data-sq-page="listing"] .enav__logo,
-  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__logo { margin-left: 12px; gap: 6px; }
 }
-
 @media (max-width: 899px) {
   [data-sq-page="post-shift"] .fpane__step,
   [data-sq-page="listing"] .fpane__step { display: block; }
-  [data-sq-page="post-shift"] .shifts,
-  [data-sq-page="listing"] .shifts { max-height: 36vh; }
   [data-sq-page="post-shift"] .fpane--b > .fpane__step,
   [data-sq-page="listing"] .fpane--b > .fpane__step { display: none; }
   [data-sq-page="post-shift"] form.is-stepped .is-off,
@@ -836,7 +829,7 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
   [data-sq-page="post-shift"] form.card,
   [data-sq-page="listing"] form.card { margin-top: 8px; }
   [data-sq-page="post-shift"] .actions,
-  [data-sq-page="listing"] .form-actions { padding: 12px 16px 14px; margin: 0; gap: 8px; justify-content: flex-end; border-top: 1px solid #e6e8ec; }
+  [data-sq-page="listing"] .form-actions { padding: 12px 16px 14px; margin: 0; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--line); }
   [data-sq-page="post-shift"] .actions > :is(a, button),
   [data-sq-page="listing"] .form-actions > :is(a, button) { height: 36px; min-height: 0; padding: 0 16px; font-size: 14px; }
   [data-sq-page="post-shift"] :is(.add-shift, .skill--add),
@@ -844,14 +837,7 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
   [data-sq-page="post-shift"] .fpane,
   [data-sq-page="listing"] .fpane { padding: 14px 16px; gap: 12px; }
 }
-
 @media (max-width: 760px) {
-  [data-sq-page="post-shift"] .enav,
-  [data-sq-page="post-shift"] .enav__inner,
-  [data-sq-page="listing"] .enav,
-  [data-sq-page="listing"] .enav__inner,
-  [data-sq-page="employer"]:has(:where(.listings-page)) .enav,
-  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__inner { overflow: visible; }
   [data-sq-page="post-shift"] .page > .phead p,
   [data-sq-page="employer"]:has(:where(.listings-page)) .page > .phead p { overflow-wrap: anywhere; }
   [data-sq-page="post-shift"] .page > .phead,
@@ -866,8 +852,6 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .phead .btn .btn__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   [data-sq-page="listing"] .phead .btn svg,
   [data-sq-page="employer"]:has(:where(.listings-page)) .phead .btn svg { width: 18px; height: 18px; }
-  [data-sq-page="listing"] .phead .btn:has(.btn__t),
-  [data-sq-page="employer"]:has(:where(.listings-page)) .phead .btn:has(.btn__t) { display: inline-grid; }
   [data-sq-page="listing"] .phead .btn:has(.btn__t),
   [data-sq-page="employer"]:has(:where(.listings-page)) .phead .btn:has(.btn__t) { min-width: 40px; }
   [data-sq-page="post-shift"] main.page,
@@ -940,12 +924,12 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
   [data-sq-page="post-shift"] main.page > .phead > div:first-child,
   [data-sq-page="listing"] main.page > .phead > div:first-child,
   [data-sq-page="employer"]:has(:where(.listings-page)) main.page > .phead > div:first-child { min-width: 0; flex: 1 1 auto; }
-  [data-sq-page="listing"] main.page > .phead > :is(a).btn,
-  [data-sq-page="employer"]:has(:where(.listings-page)) main.page > .phead > :is(a).btn { flex: none; white-space: nowrap; height: 36px; padding: 0 12px; font-size: 13px; }
+  [data-sq-page="listing"] main.page > .phead > a.btn,
+  [data-sq-page="employer"]:has(:where(.listings-page)) main.page > .phead > a.btn { flex: none; white-space: nowrap; height: 36px; padding: 0 12px; font-size: 13px; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .row :is(.t1 + span, .t1 + .t2)::before { content: none; display: none; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .row .acts :is(a, button) { height: 32px; min-height: 0; padding: 0 12px; font-size: 13px; }
-  [data-sq-page="employer"]:has(:where(.listings-page)) .stats { gap: 0; background: #fff; border-bottom: 1px solid #dcdcdc; overflow: hidden; }
-  [data-sq-page="employer"]:has(:where(.listings-page)) .stats > .stat { border: 0; border-right: 1px solid #ececec; border-radius: 0; box-shadow: none; margin: 0; padding: 10px 12px; }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stats { gap: 0; background: var(--surface); border-bottom: 1px solid var(--line); }
+  [data-sq-page="employer"]:has(:where(.listings-page)) .stats > .stat { border: 0; border-right: 1px solid var(--line); border-radius: 0; box-shadow: none; margin: 0; padding: 10px 12px; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .stats > .stat:last-child { border-right: 0; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .wrap .row { padding: 12px; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .row__right { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; margin-top: 8px; width: 100%; }
@@ -968,22 +952,6 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .stats { border-radius: 0; border-left: 0; border-right: 0; border-top: 0; box-shadow: none; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .stats { margin: 0 -8px 8px; width: auto; }
 }
-
-@media (max-width: 860px) {
-  [data-sq-page="post-shift"] .enav__inner,
-  [data-sq-page="listing"] .enav__inner,
-  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__inner { overflow-x: auto; scrollbar-width: none; }
-  [data-sq-page="post-shift"] .enav__group,
-  [data-sq-page="post-shift"] .enav__divider,
-  [data-sq-page="listing"] .enav__group,
-  [data-sq-page="listing"] .enav__divider,
-  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__group,
-  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__divider { flex: none; }
-  [data-sq-page="post-shift"] .enav__group--main,
-  [data-sq-page="listing"] .enav__group--main,
-  [data-sq-page="employer"]:has(:where(.listings-page)) .enav__group--main { margin-left: 8px; }
-}
-
 /* Job pages: keep the restyle values where the shared phone rules above would replace them */
 @media (max-width: 1023px) {
   [data-sq-page="employer"]:has(:where(.listings-page)) .row .row__main { padding-right: 0; }
@@ -1000,8 +968,8 @@ body[data-sq-page="signup"] .actions .btn { padding: 0; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .wrap { max-width: 1128px; }
   [data-sq-page="post-shift"] .f-desc textarea,
   [data-sq-page="listing"] .f-desc textarea { min-height: 96px; }
-  [data-sq-page="post-shift"] form.card :is(input[type="text"], input[type="number"], input[type="time"], input.input, input.control),
-  [data-sq-page="listing"] form.card :is(input[type="text"], input[type="number"], input[type="time"], input.input, input.control) { min-height: 40px; }
+  [data-sq-page="post-shift"] form.card :is(input[type="text"], input[type="number"], input[type="time"], input.input),
+  [data-sq-page="listing"] form.card :is(input[type="text"], input[type="number"], input[type="time"], input.control) { min-height: 40px; }
   [data-sq-page="employer"]:has(:where(.listings-page)) .frame.page > .phead .btn:has(.btn__t),
   [data-sq-page="listing"] .frame.page > .phead .btn:has(.btn__t) { display: inline-grid; }
 }
