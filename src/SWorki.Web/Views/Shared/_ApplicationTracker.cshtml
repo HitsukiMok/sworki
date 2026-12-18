@@ -1,0 +1,32 @@
+@model IReadOnlyList<SWorki.Web.Models.ViewModels.StudentApplicationItem>
+@{
+    // FR-06-AC6: the student's application tracker (job, status, and Withdraw only while Pending, FR-06-AC4).
+    // Used on the student dashboard and on My Applications.
+    var limit = ViewData["TrackerLimit"] as int?;
+    var rows = limit is int n ? Model.Take(n).ToList() : Model.ToList();
+}
+@if (rows.Count == 0)
+{
+    <p class="empty">No applications yet.</p>
+}
+else
+{
+    <ul class="trk" aria-label="Applications">
+      @foreach (var app in rows)
+      {
+          <li class="trk__row" data-status="@app.Status">
+            <div class="trk__main">
+              <strong class="trk__job">@app.JobTitle</strong>
+              <span class="trk__meta">@app.CompanyName · updated @app.UpdatedAt.ToString("MMM d, yyyy")</span>
+            </div>
+            <span class="trk__status trk__status--@app.Status.ToLowerInvariant()">@app.Status</span>
+            @if (app.Status == SWorki.Web.Services.ApplicationStatus.Pending)
+            {
+                <form class="trk__act" asp-controller="Student" asp-action="Withdraw" asp-route-id="@app.ApplicationId" method="post">
+                  <button type="submit" class="trk__withdraw" aria-label="Withdraw application for @app.JobTitle">Withdraw</button>
+                </form>
+            }
+          </li>
+      }
+    </ul>
+}
