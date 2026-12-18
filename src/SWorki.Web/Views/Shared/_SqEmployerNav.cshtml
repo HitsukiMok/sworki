@@ -19,7 +19,7 @@
       <div class="enav__group enav__group--main">
         <a class="enav__item@(current == "post" ? " is-active" : "")" asp-controller="Employer" asp-action="Create" aria-current="@Cur("post")"><img src="~/sq/assets/app/@Icon("post")" width="22" height="22" alt=""><span>Post a shift</span></a>
         <a class="enav__item@(current == "listings" ? " is-active" : "")" asp-controller="Employer" asp-action="Index" aria-current="@Cur("listings")"><img src="~/sq/assets/app/@Icon("listings")" width="22" height="22" alt=""><span>My Listings</span></a>
-        <a class="enav__item" href="#" aria-disabled="true" title="Coming soon"><img src="~/sq/assets/app/nav-e-applicants.svg" width="22" height="22" alt=""><span>Applicants</span></a>
+        <a class="enav__item@(current == "applicants" ? " is-active" : "")" href="#" aria-disabled="true" title="Coming soon" aria-current="@Cur("applicants")"><img src="~/sq/assets/app/@Icon("applicants")" width="22" height="22" alt=""><span>Applicants</span></a>
         <a class="enav__item enav__item--messages" href="#" aria-disabled="true" title="Coming soon"><span>Messages</span></a>
       </div>
       <div class="enav__divider" aria-hidden="true"></div>

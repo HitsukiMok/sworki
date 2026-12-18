@@ -491,9 +491,9 @@ html body[data-sq-page="employer"] .row__meta > span + span::before { content: "
 /* Listing actions: clear hierarchy - Applicants (main, navy), Edit (outline), Close (quiet, red on hover) */
 html body[data-sq-page="employer"] .acts > a.act[href*="Applicants"]:is(#_, *) { background: #0b1233 !important; color: #fff !important; border-color: #0b1233 !important; }
 html body[data-sq-page="employer"] .acts > a.act[href*="Applicants"]:is(#_, *):hover { background: #1d2a5e !important; }
-html body[data-sq-page="employer"] .acts > a.act[href*="Edit"]:is(#_, *) { background: #fff !important; color: #0b1233 !important; border: 1px solid #c9c4b8 !important; }
+html body[data-sq-page="employer"] .acts > a.act[href*="Edit"]:is(#_, *) { background: #fff !important; color: #0b1233 !important; border: 1px solid #dcdcdc !important; }
 html body[data-sq-page="employer"] .acts > a.act[href*="Edit"]:is(#_, *):hover { border-color: #0b1233 !important; background: #f6f3ec !important; }
-html body[data-sq-page="employer"] .acts form button:is(#_, *) { background: transparent !important; color: #b42318 !important; border: 1px solid transparent !important; font-weight: 600; }
+html body[data-sq-page="employer"] .acts form button:is(#_, *) { background: #fff !important; color: #b42318 !important; border: 1px solid #b42318 !important; font-weight: 600; }
 html body[data-sq-page="employer"] .acts form button:is(#_, *):hover { background: #fdecea !important; border-color: #f4c7c3 !important; }
 
 /* ===== Employer Applicants: JobStreet-style pipeline ===== */
@@ -919,3 +919,7 @@ html body[data-sq-page="employer"] :is(.wrap, .col, main):is(#_, *) { border-rad
 html body[data-sq-page="employer"] main.frame.page:is(#_, *) { background: #f3f2ef !important; }
 html body[data-sq-page="employer"] .stats:is(#_, *) { background: #fff; }
 html body[data-sq-page="employer"] section.rows:is(#_, *) { border-radius: 0 !important; }
+
+/* Applications empty card (Figma 266:13178): title 14px/700, border #dcdcdc */
+html body .ap-empty h2:is(#_, *):not(.x) { font-size: 14px !important; font-weight: 700 !important; line-height: 21px !important; margin: 0 !important; }
+html body .ap-empty:is(#_, *):not(.x) { border-color: #dcdcdc; }
