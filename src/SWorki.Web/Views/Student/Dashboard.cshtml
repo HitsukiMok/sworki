@@ -32,7 +32,7 @@
                 UpdatedAt = a.Updated_At
             })
             .ToListAsync();
-    var openApplications = applications.Count(a => a.Status is "Pending" or "Shortlisted");
+    var openApplications = applications.Count(a => a.Status is SWorki.Web.Services.ApplicationStatus.Pending or SWorki.Web.Services.ApplicationStatus.Shortlisted);
 
     var now = DateTime.Now;
     var greeting = now.Hour < 12 ? "Good morning" : now.Hour < 18 ? "Good afternoon" : "Good evening";

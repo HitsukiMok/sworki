@@ -5,7 +5,6 @@
     var limit = ViewData["TrackerLimit"] as int?;
     var rows = limit is int n ? Model.Take(n).ToList() : Model.ToList();
 }
-<link rel="stylesheet" href="~/sq/css/tracker.css" asp-append-version="true">
 @if (rows.Count == 0)
 {
     <p class="empty">No applications yet.</p>

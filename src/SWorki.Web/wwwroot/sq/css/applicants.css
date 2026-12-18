@@ -43,59 +43,48 @@
   color: #4d4a4a;
 }
 
-.ap-list { list-style: none; margin: 23px 0 0; padding: 0; display: flex; flex-direction: column; gap: 23px; }
+.ap-list { list-style: none; margin: 23px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+/* FE-S2-02: card matches the restyled employer pages (thin grey border, 8px corners, light shadow) */
 .ap {
   display: flex;
   align-items: center;
   gap: 16px 24px;
-  padding: 20px 28px;
+  padding: 16px 20px;
   background: #fff;
-  border: 0.5px solid #101a40;
-  border-radius: 12px;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
 }
 .ap__main { flex: 1 1 auto; min-width: 0; }
 .ap__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; }
 .ap__name { margin: 0; font-weight: 600; font-size: 15px; line-height: 18px; overflow-wrap: anywhere; }
+/* FE-S2-02: one colour per FR-06 status, the same tags as the student tracker (tracker.css) */
 .ap__status {
   display: inline-flex;
   align-items: center;
-  height: 19px;
-  padding: 0 10px 1px;
-  border: 1px solid #a9a9a9;
-  border-radius: 12px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
   background: #e4e4e4;
   font-size: 12px;
+  font-weight: 600;
   line-height: 15px;
   color: #4d4a4a;
 }
-.ap__status--pending { background: var(--free); border-color: var(--free-edge); color: #6b4f00; }
-.ap__status--shortlisted { background: #e3e7fa; border-color: var(--blue); color: #2f3f99; }
-.ap__status--hired { background: #b1ccb1; border-color: #508049; color: #1f5d1e; }
-.ap__meta { margin-top: 6px; font-size: 15px; line-height: 18px; color: #71695e; overflow-wrap: anywhere; }
-
-.ap__acts { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
-.ap__acts form { margin: 0; }
-.ap .act { width: auto; margin: 0; padding: 0 12px 1px; }
-.ap .act--decline { border-color: #e11d48; color: #e11d48; }
-
-/* FE-S2-02: applicant list polish. Status tags per FR-06 status, the next step as the main button,
-   Decline as a secondary red button, and a stacked card at phone width (NFR-03, 360px). */
-.ap { border: 1px solid #dcdcdc; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 16px 20px; }
-.ap-list { gap: 12px; }
-.ap__status { height: 22px; padding: 0 8px; border: 0; border-radius: 4px; font-weight: 600; }
 .ap__status--pending { background: #fbf0cc; color: #8a6500; }
 .ap__status--shortlisted { background: #e6edfa; color: #2f5bb7; }
 .ap__status--hired { background: #e3f1e6; color: #1f7a45; }
 .ap__status--declined { background: #fdecea; color: #b42318; }
 .ap__status--withdrawn { background: #eef0f3; color: #6b7390; }
-.ap__meta { margin-top: 4px; font-size: 13px; line-height: 18px; color: #6b7390; }
-.ap .act { height: 34px; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.ap__meta { margin-top: 4px; font-size: 13px; line-height: 18px; color: #6b7390; overflow-wrap: anywhere; }
+
+.ap__acts { flex: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.ap__acts form { margin: 0; }
+/* FE-S2-02: the next step (Shortlist or Hire) is the main button, Decline is a secondary red button */
+.ap .act { width: auto; height: 34px; margin: 0; padding: 0 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.ap .act:focus-visible { outline: 2px solid #101a40; outline-offset: 2px; }
 .ap .act--go { background: #f5c531; border: 1px solid #e0a800; color: #101a40; }
 .ap .act--go:hover { background: #e9b820; }
 .ap .act--decline { background: #fff; border: 1px solid #b42318; color: #b42318; }
 .ap .act--decline:hover { background: #fdecea; }
-.ap .act:focus-visible { outline: 2px solid #101a40; outline-offset: 2px; }
-@media (max-width: 600px) {
-  .ap { flex-direction: column; align-items: stretch; padding: 14px 16px; }
-  .ap__acts { justify-content: flex-start; }
-}
