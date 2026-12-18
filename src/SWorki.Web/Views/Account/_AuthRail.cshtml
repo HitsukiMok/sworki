@@ -1,0 +1,7 @@
+@* FR-01: left rail of the Log in and Sign up split card (logo and page tabs). The logo must stay the first link: the phone CSS places the tabs by :nth-of-type. *@
+@{ var onSignup = (string?)ViewData["SqPage"] == "signup"; }
+<nav class="auth2__rail" aria-label="Account">
+  <a class="auth2__logo" asp-controller="Home" asp-action="Index"><img src="~/sq/assets/app/logo.png" alt="">SWorki</a>
+  <a class="auth2__tab" asp-controller="Account" asp-action="Login" aria-current="@(onSignup ? null : "page")">Log in</a>
+  <a class="auth2__tab" asp-controller="Account" asp-action="Register" aria-current="@(onSignup ? "page" : null)">Sign up</a>
+</nav>

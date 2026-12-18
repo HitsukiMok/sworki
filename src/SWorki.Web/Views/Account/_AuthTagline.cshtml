@@ -1,0 +1,16 @@
+@* FR-01: white side of the Log in and Sign up split card (tagline and the choice between the two pages). *@
+@{ var onSignup = (string?)ViewData["SqPage"] == "signup"; }
+<section class="auth2__login auth2__tag" aria-label="About SWorki">
+  <p class="auth2__eyebrow">For working students and employers</p>
+  <h2 class="auth2__title">Earn without<br>missing class.</h2>
+  <p class="auth2__sub">SWorki shows students only the shifts that fit around their classes, and helps employers reach students who are free when they need help.</p>
+  <ul class="auth2__points">
+    <li>No clashes with your class schedule</li>
+    <li>Jobs ranked by how well they fit you</li>
+    <li>Apply in one click and track every application</li>
+  </ul>
+  <div class="auth2__choice">
+    <a class="auth2__opt" asp-controller="Account" asp-action="Register" aria-current="@(onSignup ? "page" : null)"><b>Create an account</b><span>I'm new to SWorki</span></a>
+    <a class="auth2__opt" asp-controller="Account" asp-action="Login" aria-current="@(onSignup ? null : "page")"><b>Log in</b><span>I already have an account</span></a>
+  </div>
+</section>
