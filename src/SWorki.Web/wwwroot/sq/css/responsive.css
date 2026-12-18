@@ -596,7 +596,7 @@
 /* ===== Auth (login + sign-up on one screen): rail | raised midnight sign-up | white log in ===== */
 :is(body[data-sq-page="login"], body[data-sq-page="signup"]) { background: linear-gradient(135deg, #efebe4, #dcd6ca); color: #0b1233; }
 .auth2 { --ink: #0b1233; --gold: #f5c531; --muted: #6b7390; height: 100vh; height: 100dvh; display: grid; place-items: center; padding: 3vh 24px; overflow: hidden; }
-.auth2__card { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1.05fr) minmax(0, 1fr); width: min(1080px, 100%); height: min(600px, 82vh); background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(11, 18, 51, .15); }
+.auth2__card { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1.05fr) minmax(0, 1fr); width: min(1080px, 100%); height: min(600px, 82vh); background: #fff; border-radius: 14px; box-shadow: 0 20px 30px rgba(11, 18, 51, .15); }
 .auth2__rail { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 0; border-right: 1px solid #eef0f4; }
 .auth2__logo { display: grid; justify-items: center; gap: 6px; margin-bottom: 28px; font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
 .auth2__logo img { width: 44px; height: 44px; object-fit: contain; }
@@ -684,17 +684,17 @@
 .auth2 .role input { position: static; opacity: 1; pointer-events: auto; }
 /* Both pages: the form sits in the midnight panel, the white side is the tagline and the choice */
 .auth2__panel .auth2__sub b { color: #fff; }
-.auth2__panel .submit { background: var(--gold); color: var(--ink); }
+.auth2__panel .submit { background: var(--gold); color: var(--ink); letter-spacing: -0.64px; }
 .auth2__panel .auth2__swap { color: #c9d1e6; }
 .auth2__panel .auth2__swap a { color: var(--gold); }
 .auth2__steps { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8f9ac0; }
 .auth2__eyebrow { margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8a6a00; }
 .auth2__choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .auth2__opt { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid #d6dae6; border-radius: 10px; color: var(--ink); text-decoration: none; transition: border-color .15s, background .15s; }
-.auth2__opt b { font-size: 14px; }
-.auth2__opt span { font-size: 12px; color: var(--muted); }
+.auth2__opt b { font-size: 14px; line-height: 23px; }
+.auth2__opt span { font-size: 12px; line-height: 21px; color: var(--muted); }
 .auth2__opt:hover { border-color: var(--ink); }
-.auth2__opt[aria-current="page"] { border-color: var(--gold); background: rgba(245, 197, 49, .12); }
+.auth2__opt[aria-current="page"] { border-color: var(--gold); background: var(--gold); }
 .auth2__opt:focus-visible, .auth2__tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media (max-width: 760px) {
   .auth2[data-active] .auth2__panel { display: flex; }
