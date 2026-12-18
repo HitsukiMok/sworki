@@ -30,13 +30,21 @@
               <li class="job">
                 <div class="job-main">
                   <strong class="job-title">@job.Title</strong>
-                  <span class="job-meta"><span class="pill">Score: @job.Score</span> @job.Reason</span>
+                  <span class="job-meta">
+                    <span class="pill">Score: @job.Score</span>
+                    <span class="pill">@job.ScheduleType</span>
+                    <span>&#8369;@job.HourlyRate.ToString("0.##")/hr</span>
+                    <span>@job.WorkMode@(string.IsNullOrWhiteSpace(job.Address) ? "" : $" · {job.Address}")</span>
+                    <span>@job.FittingShiftsCount/@job.TotalShiftsCount shifts fit</span>
+                    <span>@job.Reason</span>
+                  </span>
                 </div>
                 <form asp-action="Apply" method="post">
                   <input type="hidden" name="jobId" value="@job.JobId" />
                   @if (job.ScheduleType == "Flexible")
                   {
                       @* FR-06-AC2: pick at least Min_Shifts of the shifts that fit *@
+                      <p class="shifts-hint">Select at least @job.MinShifts fitting @(job.MinShifts == 1 ? "shift" : "shifts").</p>
                       @foreach (var shiftId in job.FittingShiftIds)
                       {
                           <label class="shift"><input type="checkbox" name="shiftIds" value="@shiftId" /> Shift @shiftId</label>
