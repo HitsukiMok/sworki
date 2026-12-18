@@ -1,3 +1,6 @@
+/* SWorki: My class schedule (FR-03). No SideQuest design for this page yet, so it reuses the dashboard's nav and base styles. */
+@import url(dashboard.css);
+
 .schedule-shell {
   max-width: 1200px;
   margin: 0 auto;
