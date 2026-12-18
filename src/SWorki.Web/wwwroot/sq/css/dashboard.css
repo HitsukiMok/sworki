@@ -1,5 +1,3 @@
-/* Student application tracker (FR-06-AC6) */
-@import url("tracker.css");
 
 @font-face {
   font-family: 'Instrument Sans';
@@ -69,7 +67,7 @@
 
 /* SideQuest design tokens — copied from the Figma variables (file 8qzha6qqN1S3jBBQr7IcKB) */
 :root {
-  --ink: #101a40;
+  --ink: #0b1233;
   --subtle: #665f55;
   --muted: #71695e;
   --quiet-dark: #c4bbaf;
@@ -87,7 +85,7 @@
   --green-wash: #e5f2e9;
   --red: #b82936;
   --blue: #465bce;
-  --black: #101a40;
+  --black: #0b1233;
 
   --space-8: 8px;
   --space-16: 16px;
@@ -126,7 +124,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   /* ---------- Top nav ---------- */
   .topnav {
     height: 80px;
-    background: #101a40 url(../assets/app/nav-bg.svg) 0 0 / 100% 100% no-repeat;
+    background: #0b1233 url(../assets/app/nav-bg.svg) 0 0 / 100% 100% no-repeat;
     position: relative;
     z-index: 2;
   }
@@ -303,5 +301,43 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .msg-preview { font-size: 12px; line-height: 16px; color: var(--subtle); white-space: nowrap; overflow: hidden; }
   .msg.unread .msg-preview { font-weight: 500; }
 
+  /* weekly schedule */
+  .sched-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .cal-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-tile); }
+  .calendar {
+    --hour: 40px;
+    display: grid; grid-template-columns: 64px repeat(7, minmax(0, 1fr));
+    min-width: 860px;
+  }
+  .cal-col { display: flex; flex-direction: column; min-width: 0; }
+  .cal-head {
+    height: 40px; background: var(--wash); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; line-height: 16px; font-weight: 600;
+  }
+  .cal-col:last-child .cal-head, .cal-col:last-child .cal-grid { border-right: 0; }
+  .ruler { border-right: 1px solid var(--line); }
+  .ruler div { height: var(--hour); display: flex; justify-content: flex-end; padding-right: 8px; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+  .cal-grid { position: relative; height: calc(var(--hour) * 15); border-right: 1px solid var(--line); }
+  .cal-grid::before {
+    content: ""; position: absolute; inset: 0 0 1px 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--hour) - 1px), var(--line) calc(var(--hour) - 1px) var(--hour));
+  }
+  /* --s: start (hours after 7:00 AM), --d: duration in hours */
+  .blk {
+    position: absolute; left: 4px; right: 3px;
+    top: calc(var(--s) * var(--hour) + 1px);
+    height: max(18px, calc(var(--d) * var(--hour) - 4px));
+    border-radius: var(--radius-tile); padding: 6px 8px 0;
+    display: flex; flex-direction: column; font-size: 11px; line-height: 13px; white-space: nowrap; overflow: hidden;
+  }
+  .blk.class { background: var(--ink); }
+  .blk.class b { font-weight: 600; color: var(--on-dark); }
+  .blk.class span { font-weight: 400; color: var(--quiet-dark); }
+  .blk.free { background: var(--free); border: 1px solid var(--free-edge); padding-top: 4px; font-weight: 600; color: var(--ink); }
+  .legend { display: flex; gap: 16px; align-items: center; }
+  .legend span { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--subtle); }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; background: var(--ink); }
+  .legend i.free { background: var(--free); border: 1px solid var(--free-edge); }
 /* SWorki addition: unticked checklist items (the design only shows a complete profile) */
 .checklist .tick.off { background: var(--line); }

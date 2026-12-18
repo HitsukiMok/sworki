@@ -1,0 +1,36 @@
+@* Page notices (saved, errors, flash) show as toasts at the bottom of the screen instead of in the page.
+   Success/info fade after 5 s; errors stay until closed. *@
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<style>
+  .toasts { position: fixed; left: 50%; bottom: 24px; z-index: 95; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(480px, calc(100vw - 32px)); transform: translateX(-50%); pointer-events: none; }
+  @@media (max-width: 760px) { .toasts { bottom: calc(51px + 16px + env(safe-area-inset-bottom)); } }
+  .toast { display: flex; align-items: flex-start; gap: 10px; width: 100%; margin: 0 !important; padding: 12px 12px 12px 14px !important; box-sizing: border-box; background: #fff !important; color: #0b1233 !important; border: 1px solid #dfe1e6 !important; border-left: 4px solid #0b1233 !important; border-radius: 8px !important; box-shadow: 0 8px 24px rgba(11,18,51,.18) !important; font-size: 14px !important; line-height: 1.45; pointer-events: auto; transition: opacity .25s, transform .25s; }
+  .toast svg { display: none; }
+  .toast--ok { border-left-color: #1f7a45 !important; }
+  .toast--bad { border-left-color: #b42330 !important; }
+  .toast--info { border-left-color: #f5c531 !important; }
+  .toast__msg { flex: 1; }
+  .toast__x { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; color: #6b7390; font-size: 18px; line-height: 1; cursor: pointer; }
+  .toast__x:hover { background: #f3f4f6; color: #0b1233; }
+  .toast.is-out { opacity: 0; transform: translateY(8px); }
+</style>
+<script>
+  (function () {
+    var box = document.getElementById('toasts');
+    var found = document.querySelectorAll('main.page > .alert, .vpage__err, .pcard__saved, [data-toast]');
+    found.forEach(function (el) {
+      var cls = el.className;
+      var kind = /bad|err/.test(cls) ? 'bad' : /ok|saved/.test(cls) ? 'ok' : 'info';
+      var t = document.createElement('div');
+      t.className = 'toast toast--' + kind;
+      t.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
+      var m = document.createElement('span'); m.className = 'toast__msg'; m.textContent = el.textContent.trim();
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'toast__x'; x.setAttribute('aria-label', 'Dismiss'); x.textContent = '×';
+      function close() { t.classList.add('is-out'); setTimeout(function () { t.remove(); }, 250); }
+      x.addEventListener('click', close);
+      t.appendChild(m); t.appendChild(x); box.appendChild(t);
+      el.remove();
+      if (kind !== 'bad') setTimeout(close, 5000);
+    });
+  })();
+</script>

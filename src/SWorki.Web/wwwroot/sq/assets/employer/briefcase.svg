@@ -1,8 +1,8 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="47" height="46" viewBox="0 0 47 46" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Frame">
-<path id="Vector" d="M23.5 23H23.5192" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#101a40"/>
-<path id="Vector_2" d="M31.3333 11.5V7.66667C31.3333 6.65 30.9207 5.67498 30.1862 4.95609C29.4517 4.2372 28.4554 3.83333 27.4167 3.83333H19.5833C18.5446 3.83333 17.5484 4.2372 16.8138 4.95609C16.0793 5.67498 15.6667 6.65 15.6667 7.66667V11.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#101a40"/>
-<path id="Vector_3" d="M43.0833 24.9167C37.2726 28.6714 30.463 30.673 23.5 30.673C16.5371 30.673 9.72745 28.6714 3.91667 24.9167" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#101a40"/>
-<path id="Vector_4" d="M7.83333 11.5H39.1667C41.3298 11.5 43.0833 13.2162 43.0833 15.3333V34.5C43.0833 36.6171 41.3298 38.3333 39.1667 38.3333H7.83333C5.67022 38.3333 3.91667 36.6171 3.91667 34.5V15.3333C3.91667 13.2162 5.67022 11.5 7.83333 11.5Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#101a40"/>
+<path id="Vector" d="M23.5 23H23.5192" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#0b1233"/>
+<path id="Vector_2" d="M31.3333 11.5V7.66667C31.3333 6.65 30.9207 5.67498 30.1862 4.95609C29.4517 4.2372 28.4554 3.83333 27.4167 3.83333H19.5833C18.5446 3.83333 17.5484 4.2372 16.8138 4.95609C16.0793 5.67498 15.6667 6.65 15.6667 7.66667V11.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#0b1233"/>
+<path id="Vector_3" d="M43.0833 24.9167C37.2726 28.6714 30.463 30.673 23.5 30.673C16.5371 30.673 9.72745 28.6714 3.91667 24.9167" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#0b1233"/>
+<path id="Vector_4" d="M7.83333 11.5H39.1667C41.3298 11.5 43.0833 13.2162 43.0833 15.3333V34.5C43.0833 36.6171 41.3298 38.3333 39.1667 38.3333H7.83333C5.67022 38.3333 3.91667 36.6171 3.91667 34.5V15.3333C3.91667 13.2162 5.67022 11.5 7.83333 11.5Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#0b1233"/>
 </g>
 </svg>

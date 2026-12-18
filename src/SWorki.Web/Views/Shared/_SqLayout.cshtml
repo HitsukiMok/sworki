@@ -14,8 +14,12 @@
     <link rel="stylesheet" href="~/sq/css/@(sqPage).css" asp-append-version="true">
     @* Phone and tablet rules for the desktop-only design (NFR-03). Desktop (1200px+) is untouched. *@
     <link rel="stylesheet" href="~/sq/css/responsive.css" asp-append-version="true">
+    @if (sqPage is not ("index" or "login" or "signup")) { <link rel="stylesheet" href="~/app/nav.css" asp-append-version="true"> }
+    <link rel="stylesheet" href="~/app/font-linkedin.css" asp-append-version="true">
+    @if (sqPage is not ("index" or "login" or "signup")) { <link rel="stylesheet" href="~/app/linkedin.css" asp-append-version="true"><link rel="stylesheet" href="~/app/mobile.css" asp-append-version="true"> }
 </head>
 <body data-sq-page="@sqPage">
+    @if (TempData["Flash"] is string flash) { <div class="alert alert--info" data-toast hidden>@flash</div> }
     @RenderBody()
 
     @if (User.Identity?.IsAuthenticated == true)
@@ -29,5 +33,6 @@
         </script>
     }
     @await RenderSectionAsync("Scripts", required: false)
+    <partial name="_Toasts" />
 </body>
 </html>
