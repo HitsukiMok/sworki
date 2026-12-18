@@ -46,17 +46,26 @@ body[data-sq-page] .enav__item span { top: 0; left: 0; line-height: 20px; letter
 body[data-sq-page] .enav__item.is-active { color: #f5c531; }
 body[data-sq-page] .enav__item.is-active::after { left: 0; right: 0; bottom: 0; width: auto; height: 3px; margin: 0; border-radius: 3px 3px 0 0; background: #f5c531; }
 body[data-sq-page] .enav__divider { width: 1px; height: 28px; margin: 12px 4px 0; border: 0; background: #fff; }
-body[data-sq-page] .enav__divider img { display: none; }
 @media (min-width: 761px) { body[data-sq-page] .enav__item img { display: none; } }
 :is([data-sq-page="employer"], [data-sq-page="listing"], [data-sq-page="post-shift"], [data-sq-page="employer-profile"], [data-sq-page="settings"]) :is(.card, .stat, .rows, .empty, .row, .counts) { border-radius: 8px; }
 :is([data-sq-page="employer"], [data-sq-page="listing"], [data-sq-page="post-shift"], [data-sq-page="employer-profile"], [data-sq-page="settings"]) :is(input, select, textarea) { border-radius: 4px; }
+/* Phones (Figma "Nav / Employer / Phone" 230:10373): top bar = logo + "More" menu; bottom bar = 4 equal tabs, gold bar on top of the active one */
+.enav__more, .enav__menu:not(:popover-open) { display: none; }
 @media (max-width: 760px) {
-  body[data-sq-page] .enav__items { height: calc(50px + env(safe-area-inset-bottom)); }
-  body[data-sq-page] .enav__items .enav__group, body[data-sq-page] .enav__items .enav__item { height: 50px; }
-  body[data-sq-page] .enav__items .enav__item { flex: 1 0 auto; min-width: 0; padding: 6px 4px 0; }
-  body[data-sq-page] .enav__items .enav__item span { font-size: 10.5px; }
-  body[data-sq-page] .enav__items .enav__item.is-active::after { left: 6px; right: 6px; width: auto; margin-left: 0; background-size: 100% 3px; }
-  body:has(.enav__items) { padding-bottom: calc(51px + env(safe-area-inset-bottom)); }
+  body[data-sq-page] .enav__inner { padding: 0 12px 0 0; }
+  body[data-sq-page] .enav__items { height: calc(58px + env(safe-area-inset-bottom)); border-top: 1px solid #fff; overflow: hidden; }
+  body[data-sq-page] .enav__items .enav__group { display: contents; }
+  body[data-sq-page] .enav__items .enav__item { flex: 1 1 0; min-width: 0; height: 58px; padding: 0; flex-direction: column; gap: 3px; }
+  body[data-sq-page] .enav__items .enav__item img { width: 22px; height: 22px; }
+  body[data-sq-page] .enav__items .enav__item span { font-size: 11px; line-height: 16px; letter-spacing: -.105px; }
+  body[data-sq-page] .enav__items .enav__item.is-active::after { top: 0; bottom: auto; left: 8px; right: 8px; border-radius: 0 0 3px 3px; }
+  body[data-sq-page] .enav__items :is(.enav__item--messages, .enav__item--signout) { display: none; }
+  body:has(.enav__items) { padding-bottom: calc(59px + env(safe-area-inset-bottom)); }
+  .enav__more { display: grid; place-items: center; flex: none; align-self: center; width: 40px; height: 40px; margin-left: auto; border-radius: 50%; }
+  .enav__more:hover, .enav__more:focus-visible { background: rgba(255, 255, 255, .1); }
+  .enav__menu { position: fixed; inset: 48px 12px auto auto; width: 190px; margin: 0; padding: 6px; background: #fff; border: 1px solid #e3e0d8; border-radius: 8px; box-shadow: 0 10px 14px rgba(11, 18, 51, .2); }
+  .enav__menu a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; font-size: 14px; line-height: 20px; color: #0b1233; }
+  .enav__menu a:hover, .enav__menu a:focus-visible { background: #f6f3ec; }
 }
 
 /* Student dashboard: LinkedIn three columns (225 | main | 300) */
