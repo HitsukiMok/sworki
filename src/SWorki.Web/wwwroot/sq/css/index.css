@@ -658,3 +658,74 @@ body, .brand__name { font-family: var(--font-sans); }
 
 /* Hero facts strip removed from the landing page (all widths) */
 .hero__facts { display: none !important; }
+
+/* ===== Rebrand: Landing (Figma 224:12696 desktop, 224:13269 phone) E27, E28 ===== */
+/* "Evenings are for side quests": the dark card sits on the light page background (no full-width midnight band) */
+[data-sq-page="index"] .evening {
+  box-shadow: 0 24px 60px rgba(11, 18, 51, .18) !important;
+  clip-path: none !important;
+}
+[data-sq-page="index"] .quests { background: var(--wash, #f6f3ec); }
+
+/* Hero secondary button "Post a shift": white fill, midnight label */
+[data-sq-page="index"] .hero__alt { background: #fff !important; color: #0b1233 !important; box-shadow: none !important; }
+
+/* How-it-works: static final state, all four cards solid with midnight numbered circles and the gold connector */
+@media (min-width: 768px) {
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) { opacity: 1 !important; transform: none !important; filter: none !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .qcard__num { background: #0b1233 !important; color: var(--gold) !important; box-shadow: 0 0 0 3px var(--gold) !important; }
+  [data-sq-page="index"] .quests.qprog { --fill: 1 !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached):nth-child(n)::after {
+    background: radial-gradient(circle, var(--ink) 4px, var(--gold) 4.5px 8px, transparent 8.5px) var(--node-x) 50% / 18px 18px no-repeat, linear-gradient(var(--gold), var(--gold)) var(--line-x) 50% / 46px 2px no-repeat !important;
+  }
+  [data-sq-page="index"] .qflow__track::before { background: var(--gold) !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-b { transform: none !important; opacity: 1 !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-pref span { opacity: 1 !important; transform: none !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-ring { --k: 1 !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-job { opacity: 1 !important; transform: none !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-ok { transform: none !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-steps .is-done::after { transform: none !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-steps li::before { transform: none !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-app em { transform: none !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-file { opacity: 1 !important; transform: none !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-arrow { opacity: 1 !important; }
+  [data-sq-page="index"] .qprog .qcard:not(.is-reached) .cp-badge { opacity: 1 !important; transform: none !important; }
+}
+
+/* FAQ toggle: filled midnight circle with a white + (minus when open) */
+[data-sq-page="index"] .faq__item summary::after {
+  width: 22px !important; height: 22px !important; border-radius: 50% !important;
+  background:
+    linear-gradient(#fff, #fff) center / 10px 2px no-repeat,
+    linear-gradient(#fff, #fff) center / 2px 10px no-repeat,
+    #0b1233 !important;
+  transform: none !important;
+}
+[data-sq-page="index"] .faq__item[open] summary::after {
+  background:
+    linear-gradient(#fff, #fff) center / 10px 2px no-repeat,
+    #0b1233 !important;
+  transform: none !important;
+}
+
+/* Phone: the four steps as a simple stacked list (no sticky scroll runway, no faded cards, no empty gap) */
+@media (max-width: 767px) {
+  [data-sq-page="index"] .qflow.is-live { height: auto !important; margin: 0 !important; }
+  [data-sq-page="index"] .qflow.is-live .qflow__view {
+    position: static !important; height: auto !important; padding: 0 !important; overflow: visible !important;
+    -webkit-mask-image: none !important; mask-image: none !important;
+  }
+  [data-sq-page="index"] .qflow.is-live .qflow__track { transform: none !important; gap: 8px !important; }
+  [data-sq-page="index"] .qflow.is-live .qcard,
+  [data-sq-page="index"] .qflow.is-live .qcard.is-near,
+  [data-sq-page="index"] .qflow.is-live .qcard.is-active {
+    opacity: 1 !important; transform: none !important; cursor: default;
+    background: var(--surface) !important; border-color: var(--line) !important; box-shadow: 0 8px 24px rgba(28, 28, 30, .06) !important;
+  }
+  [data-sq-page="index"] .qflow.is-live .qcard.is-active .qcard__label { color: var(--ink) !important; }
+  [data-sq-page="index"] .qflow.is-live .qcard.is-active .qcard__body { color: var(--subtle) !important; }
+  [data-sq-page="index"] .qflow.is-live .qcard .qcard__num,
+  [data-sq-page="index"] .qflow.is-live .qcard.is-active .qcard__num { background: #0b1233 !important; color: var(--gold) !important; box-shadow: 0 0 0 3px var(--gold) !important; }
+  [data-sq-page="index"] .qflow.is-live .qcard + .qcard::before { content: none !important; }
+}
+
