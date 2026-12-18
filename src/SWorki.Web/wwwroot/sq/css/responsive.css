@@ -1054,6 +1054,21 @@ body[data-sq-page="employer"] > * { min-width: 0; max-width: 100%; }
   .auth2 .auth2__pill { margin-bottom: 16px; }
 }
 
+/* Phones: rebrand sizes (Figma "Log in (phone)" 224:12487): 100px logo band, white pill track, 42px controls */
+@media (max-width: 760px) {
+  .auth2 .auth2__card { grid-template-rows: 100px minmax(0, 1fr); }
+  .auth2 .auth2__logo { gap: 6px; font-size: 13px; letter-spacing: 1.56px; }
+  .auth2 .auth2__logo img { width: 40px; height: 40px; }
+  .auth2 .auth2__panel { padding: 20px 26px 18px; }
+  .auth2 .auth2__pill { width: min(270px, 100%); margin: 0 auto 16px; background: #fff; }
+  .auth2 .auth2__pill a { height: 34px; letter-spacing: .52px; }
+  .auth2 .auth2__panel .auth2__sub { font-size: 13px; line-height: 18.85px; }
+  .auth2 .auth2__panel form { margin-top: 16px; }
+  .auth2 .auth2__panel .field, .auth2 .auth2__panel .pw-row .field { margin-top: 12px; }
+  .auth2 .auth2__panel .field__input { height: 42px; }
+  .auth2 .auth2__panel .btn, .auth2 .auth2__panel .submit { height: 42px; }
+}
+
 /* ===== Phones: employer nav items move to a bar fixed to the bottom; the logo stays on top ===== */
 .enav__items { display: contents; }
 @media (max-width: 760px) {
