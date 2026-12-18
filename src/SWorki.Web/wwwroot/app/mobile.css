@@ -848,7 +848,7 @@ html body[data-sq-page] .sched__card b:is(#_, *):not(.x) { font-size: 13.5px !im
 /* My Listings phone: no leading dot on wrapped meta, compact actions */
 @media (max-width: 760px) {
   html body[data-sq-page="employer"] .row :is(.t1 + span, .t1 + .t2)::before { content: none !important; display: none !important; }
-  html body[data-sq-page="employer"] .row .acts :is(a, button):is(#_, *):not(.x):not(.y):not(.z) { height: 32px !important; min-height: 0 !important; padding: 0 12px !important; font-size: 13px !important; }
+  html body[data-sq-page="employer"] .row .acts :is(a, button):is(#_, *):not(.x):not(.y):not(.z) { height: 32px !important; min-height: 0 !important; padding: 0 12px !important; font-size: 14px !important; }
 }
 /* schedule card description */
 html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) { font-size: 12px !important; color: #6b7390 !important; }
@@ -867,7 +867,7 @@ html body[data-sq-page] .sched__card:is(#_, *):not(.x):not(.y) { font-size: 12.5
   html body[data-sq-page="employer"] .row__right .count:is(#_, *):not(.x) { min-width: 0 !important; }
 }
 @media (max-width: 760px) { html body[data-sq-page="employer"] .row__right :is(.counts, .acts):is(#_, *):not(.x):not(.y):not(.z) { width: auto !important; flex: none !important; max-width: none !important; } }
-@media (max-width: 760px) { html body[data-sq-page="employer"] .row__right .counts:is(#_, *):not(.x):not(.y):not(.z) { gap: 6px !important; } html body[data-sq-page="employer"] .row__right .count:is(#_, *):not(.x):not(.y) { font-size: 10px !important; padding: 0 !important; } html body[data-sq-page="employer"] .row__right .acts > *:is(#_, *):not(.x):not(.y):not(.z) { padding: 0 10px !important; height: 32px !important; font-size: 13px !important; } }
+@media (max-width: 760px) { html body[data-sq-page="employer"] .row__right .counts:is(#_, *):not(.x):not(.y):not(.z) { gap: 6px !important; } html body[data-sq-page="employer"] .row__right .count:is(#_, *):not(.x):not(.y) { font-size: 10px !important; padding: 0 !important; } html body[data-sq-page="employer"] .row__right .acts > *:is(#_, *):not(.x):not(.y):not(.z) { padding: 0 10px !important; height: 32px !important; font-size: 14px !important; } }
 @media (max-width: 760px) { html body[data-sq-page="employer"] .row__right .count *:is(#_, *):not(.x):not(.y) { font-size: 9.5px !important; letter-spacing: 0 !important; } html body[data-sq-page="employer"] .row__right .count :first-child:is(#_, *):not(.x):not(.y):not(.z) { font-size: 14px !important; } html body[data-sq-page="employer"] .row__right .acts:is(#_, *):not(.x):not(.y):not(.z) { gap: 4px !important; } html body[data-sq-page="employer"] .row__right .acts form button:is(#_, *):not(.x):not(.y):not(.z):not(.w) { padding: 0 6px !important; } }
 @media (max-width: 760px) {
   /* listing card: counts top-right beside the details, buttons below */
