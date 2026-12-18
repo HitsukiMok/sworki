@@ -15,7 +15,9 @@ namespace SWorki.Tests;
 
 // FR-01, FR-02, NFR-02, NFR-05 (BE-S1-02): sign-up, login, lockout, onboarding and role checks over HTTP.
 // Same throwaway-database pattern as Fr02SeedTests. All data is synthetic.
-public sealed class Fr01Fr02AccountTests : IAsyncLifetime
+// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+[FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+public sealed class Fr01Fr02AccountTests
 {
     private const string SyntheticAdminPassword = "Synthetic-Test-Pw-1!"; // test-only
     private const string Password = "Synthetic-Pw-123!";
@@ -45,6 +47,7 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
         });
     }
 
+    [SetUp]
     public async Task InitializeAsync()
     {
         using var scope = _factory.Services.CreateScope();
@@ -58,6 +61,7 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
             sp.GetRequiredService<ILogger<Fr01Fr02AccountTests>>());
     }
 
+    [TearDown]
     public async Task DisposeAsync()
     {
         using (var scope = _factory.Services.CreateScope())
@@ -79,7 +83,7 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
     {
         var html = await client.GetStringAsync(url);
         var input = TokenInput.Match(html);
-        Assert.True(input.Success, $"No antiforgery token on {url}");
+        Assert.That(input.Success, Is.True, $"No antiforgery token on {url}");
         return ValueAttr.Match(input.Value).Groups[1].Value;
     }
 
@@ -125,13 +129,13 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
 
     private static void AssertRedirect(HttpResponseMessage res, string location)
     {
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Equal(location, res.Headers.Location?.OriginalString);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
+        Assert.That(res.Headers.Location?.OriginalString, Is.EqualTo(location));
     }
 
     // ---------- FR-01 ----------
 
-    [Fact]
+    [Test]
     public async Task FR01_AC1_StudentWithApprovedDomain_SignsUpAndLogsIn_SeesStudentDashboard()
     {
         var signup = NewClient();
@@ -147,11 +151,11 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
         AssertRedirect(await LoginAsync(client, StudentEmail, Password), "/Student/Dashboard");
 
         var dash = await client.GetAsync("/Student/Dashboard");
-        Assert.Equal(HttpStatusCode.OK, dash.StatusCode);
-        Assert.Contains("Student dashboard", await dash.Content.ReadAsStringAsync());
+        Assert.That(dash.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await dash.Content.ReadAsStringAsync(), Does.Contain("Student dashboard"));
     }
 
-    [Fact]
+    [Test]
     public async Task FR01_AC2_Employer_SignsUpAndLogsIn_SeesEmployerDashboard()
     {
         var signup = NewClient();
@@ -168,27 +172,25 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
         AssertRedirect(await LoginAsync(client, EmployerEmail, Password), "/Employer/Dashboard");
 
         var dash = await client.GetAsync("/Employer/Dashboard");
-        Assert.Equal(HttpStatusCode.OK, dash.StatusCode);
-        Assert.Contains("Employer dashboard", await dash.Content.ReadAsStringAsync());
+        Assert.That(dash.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await dash.Content.ReadAsStringAsync(), Does.Contain("Employer dashboard"));
     }
 
-    [Theory]
-    [InlineData("synthetic.student1@gmail.com")]
-    [InlineData("synthetic.student1@evil.iskolarngbayan.pup.edu.ph")]
-    [InlineData("synthetic.student1@iskolarngbayan.pup.edu.ph.evil.com")]
-    [InlineData("synthetic.student1@notiskolarngbayan.pup.edu.ph")]
+    [TestCase("synthetic.student1@gmail.com")]
+    [TestCase("synthetic.student1@evil.iskolarngbayan.pup.edu.ph")]
+    [TestCase("synthetic.student1@iskolarngbayan.pup.edu.ph.evil.com")]
+    [TestCase("synthetic.student1@notiskolarngbayan.pup.edu.ph")]
     public async Task FR01_AC3_StudentEmailOutsideApprovedDomains_IsRefused(string email)
     {
         var res = await RegisterAsync(NewClient(), "Juan Synthetic", email, Password, "Student", true);
 
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("Students must sign up with an approved school email.", await res.Content.ReadAsStringAsync());
-        Assert.Null(await FindUserAsync(email));
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await res.Content.ReadAsStringAsync(), Does.Contain("Students must sign up with an approved school email."));
+        Assert.That(await FindUserAsync(email), Is.Null);
     }
 
-    [Theory]
-    [InlineData("Student", StudentEmail, "/Student/Profile")]
-    [InlineData("Employer", EmployerEmail, "/Employer/Profile")]
+    [TestCase("Student", StudentEmail, "/Student/Profile")]
+    [TestCase("Employer", EmployerEmail, "/Employer/Profile")]
     public async Task FR02_AC2_AC3_LoginBeforeProfileIsComplete_SendsUserToProfile(string role, string email, string profile)
     {
         AssertRedirect(await RegisterAsync(NewClient(), "Synthetic User", email, Password, role, true), profile);
@@ -196,31 +198,31 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
         AssertRedirect(await LoginAsync(NewClient(), email, Password), profile);
     }
 
-    [Fact]
+    [Test]
     public async Task FR01_AC3_EmailAlreadyInUse_IsRefused()
     {
         AssertRedirect(await RegisterAsync(NewClient(), "Juan Synthetic", StudentEmail, Password, "Student", true), "/Student/Profile");
 
         var res = await RegisterAsync(NewClient(), "Juan Synthetic Two", StudentEmail, Password, "Student", true);
 
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         var count = await WithScopeAsync(sp => sp.GetRequiredService<UserManager<ApplicationUser>>()
             .Users.CountAsync(u => u.Email == StudentEmail));
-        Assert.Equal(1, count);
+        Assert.That(count, Is.EqualTo(1));
     }
 
-    [Fact]
+    [Test]
     public async Task FR01_AC3_WrongPassword_ShowsError()
     {
         AssertRedirect(await RegisterAsync(NewClient(), "Juan Synthetic", StudentEmail, Password, "Student", true), "/Student/Profile");
 
         var res = await LoginAsync(NewClient(), StudentEmail, "Wrong-Synthetic-Pw-9!");
 
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("Invalid email or password.", await res.Content.ReadAsStringAsync());
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await res.Content.ReadAsStringAsync(), Does.Contain("Invalid email or password."));
     }
 
-    [Fact]
+    [Test]
     public async Task FR01_AC4_FiveFailedLogins_LocksAccountForFiveMinutes()
     {
         AssertRedirect(await RegisterAsync(NewClient(), "Juan Synthetic", StudentEmail, Password, "Student", true), "/Student/Profile");
@@ -232,26 +234,26 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
         }
 
         var res = await LoginAsync(client, StudentEmail, Password); // correct password, still locked
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("locked", await res.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await res.Content.ReadAsStringAsync(), Does.Contain("locked").IgnoreCase);
 
         await WithScopeAsync<bool>(async sp =>
         {
             var um = sp.GetRequiredService<UserManager<ApplicationUser>>();
             var user = await um.FindByEmailAsync(StudentEmail);
-            Assert.NotNull(user);
-            Assert.True(await um.IsLockedOutAsync(user));
+            Assert.That(user, Is.Not.Null);
+            Assert.That(await um.IsLockedOutAsync(user), Is.True);
             var end = await um.GetLockoutEndDateAsync(user);
-            Assert.NotNull(end);
+            Assert.That(end, Is.Not.Null);
             var remaining = end.Value - DateTimeOffset.UtcNow;
-            Assert.InRange(remaining, TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(6));
+            Assert.That(remaining, Is.InRange(TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(6)));
             return true;
         });
     }
 
     // ---------- FR-02 / NFR-05 ----------
 
-    [Fact]
+    [Test]
     public async Task FR02_AC1_SignUpWithAdminRole_IsRefused()
     {
         const string email = "synthetic.wannabe.admin@example.com";
@@ -260,16 +262,15 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
 
         var res = await RegisterAsync(NewClient(), "Admin Synthetic", email, Password, "Admin", true);
 
-        Assert.NotEqual(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Null(await FindUserAsync(email));
+        Assert.That(res.StatusCode, Is.Not.EqualTo(HttpStatusCode.Redirect));
+        Assert.That(await FindUserAsync(email), Is.Null);
         var adminsAfter = await WithScopeAsync(async sp =>
             (await sp.GetRequiredService<UserManager<ApplicationUser>>().GetUsersInRoleAsync("Admin")).Count);
-        Assert.Equal(adminsBefore, adminsAfter);
+        Assert.That(adminsAfter, Is.EqualTo(adminsBefore));
     }
 
-    [Theory]
-    [InlineData("Student", StudentEmail, "/Student/Profile")]
-    [InlineData("Employer", EmployerEmail, "/Employer/Profile")]
+    [TestCase("Student", StudentEmail, "/Student/Profile")]
+    [TestCase("Employer", EmployerEmail, "/Employer/Profile")]
     public async Task FR02_AC1_SignUpWithStudentOrEmployer_IsAccepted(string role, string email, string location)
     {
         AssertRedirect(await RegisterAsync(NewClient(), "Juan Synthetic", email, Password, role, true), location);
@@ -280,22 +281,22 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
             var user = await um.FindByEmailAsync(email);
             return user is not null && await um.IsInRoleAsync(user, role);
         });
-        Assert.True(inRole);
+        Assert.That(inRole, Is.True);
     }
 
-    [Fact]
+    [Test]
     public async Task NFR05_SignUpWithoutConsent_IsRefused()
     {
         var before = await UserCountAsync();
 
         var res = await RegisterAsync(NewClient(), "Juan Synthetic", StudentEmail, Password, "Student", consent: false);
 
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Null(await FindUserAsync(StudentEmail));
-        Assert.Equal(before, await UserCountAsync());
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await FindUserAsync(StudentEmail), Is.Null);
+        Assert.That(await UserCountAsync(), Is.EqualTo(before));
     }
 
-    [Fact]
+    [Test]
     public async Task FR02_AC2_CompleteStudentProfile_SavesFieldsAndRedirectsToSchedule()
     {
         var skillIds = await WithScopeAsync(async sp =>
@@ -326,22 +327,22 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
             var db = sp.GetRequiredService<ApplicationDbContext>();
             var um = sp.GetRequiredService<UserManager<ApplicationUser>>();
             var user = await um.FindByEmailAsync(StudentEmail);
-            Assert.NotNull(user);
-            Assert.True(await um.IsInRoleAsync(user, "Student"));
+            Assert.That(user, Is.Not.Null);
+            Assert.That(await um.IsInRoleAsync(user, "Student"), Is.True);
 
             var profile = await db.StudentProfiles.SingleAsync(p => p.UserId == user.Id);
-            Assert.Equal("2099-00001-SY-0", profile.Student_ID_Number);
-            Assert.Equal("College of Synthetic Studies", profile.College);
-            Assert.Equal("3", profile.Year_Level);
+            Assert.That(profile.Student_ID_Number, Is.EqualTo("2099-00001-SY-0"));
+            Assert.That(profile.College, Is.EqualTo("College of Synthetic Studies"));
+            Assert.That(profile.Year_Level, Is.EqualTo("3"));
 
             var saved = await db.StudentSkills.Where(s => s.Student_ID == profile.StudentId)
                 .Select(s => s.Skill_ID).OrderBy(id => id).ToListAsync();
-            Assert.Equal(skillIds.OrderBy(id => id), saved);
+            Assert.That(saved, Is.EqualTo(skillIds.OrderBy(id => id)));
             return true;
         });
     }
 
-    [Fact]
+    [Test]
     public async Task FR02_AC3_CompleteEmployerProfile_SavesFieldsWithEmployerRole()
     {
         var client = NewClient();
@@ -360,19 +361,19 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
             var db = sp.GetRequiredService<ApplicationDbContext>();
             var um = sp.GetRequiredService<UserManager<ApplicationUser>>();
             var user = await um.FindByEmailAsync(EmployerEmail);
-            Assert.NotNull(user);
-            Assert.True(await um.IsInRoleAsync(user, "Employer"));
+            Assert.That(user, Is.Not.Null);
+            Assert.That(await um.IsInRoleAsync(user, "Employer"), Is.True);
 
             var profile = await db.EmployerProfiles.SingleAsync(p => p.UserId == user.Id);
-            Assert.Equal("Synthetic Cafe Co.", profile.Company_Name);
-            Assert.Equal("Food Service", profile.Business_Type);
-            Assert.Equal("09000000000", profile.Contact_Number);
-            Assert.Equal("1 Synthetic St., Example City", profile.Business_Address);
+            Assert.That(profile.Company_Name, Is.EqualTo("Synthetic Cafe Co."));
+            Assert.That(profile.Business_Type, Is.EqualTo("Food Service"));
+            Assert.That(profile.Contact_Number, Is.EqualTo("09000000000"));
+            Assert.That(profile.Business_Address, Is.EqualTo("1 Synthetic St., Example City"));
             return true;
         });
     }
 
-    [Fact]
+    [Test]
     public async Task FR02_AC5_StudentPostsEmployerProfile_Returns403AndNothingChanges()
     {
         var client = NewClient();
@@ -388,11 +389,11 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
             ["BusinessAddress"] = "2 Synthetic St., Example City",
         }, token);
 
-        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
-        Assert.Equal(before, await WithScopeAsync(sp => sp.GetRequiredService<ApplicationDbContext>().EmployerProfiles.CountAsync()));
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+        Assert.That(await WithScopeAsync(sp => sp.GetRequiredService<ApplicationDbContext>().EmployerProfiles.CountAsync()), Is.EqualTo(before));
     }
 
-    [Fact]
+    [Test]
     public async Task FR02_AC5_EmployerRequestsStudentDashboard_Returns403()
     {
         var client = NewClient();
@@ -400,28 +401,28 @@ public sealed class Fr01Fr02AccountTests : IAsyncLifetime
 
         var res = await client.GetAsync("/Student/Dashboard");
 
-        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
     }
 
     // ---------- NFR-02 ----------
 
-    [Fact]
+    [Test]
     public async Task NFR02_AnonymousRequestsStudentDashboard_RedirectsToLogin()
     {
         var res = await NewClient().GetAsync("/Student/Dashboard");
 
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         var location = res.Headers.Location;
-        Assert.NotNull(location);
+        Assert.That(location, Is.Not.Null);
         var path = location.IsAbsoluteUri ? location.PathAndQuery : location.OriginalString;
-        Assert.StartsWith("/Account/Login", path);
+        Assert.That(path, Does.StartWith("/Account/Login"));
     }
 
-    [Fact]
+    [Test]
     public async Task NFR02_DefaultIdentityRegisterPage_IsNotServed()
     {
         var res = await NewClient().GetAsync("/Identity/Account/Register");
 
-        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
     }
 }

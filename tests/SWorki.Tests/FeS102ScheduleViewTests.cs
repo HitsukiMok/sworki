@@ -15,7 +15,9 @@ using SWorki.Web.Models;
 namespace SWorki.Tests;
 
 // FE-S1-02: Student schedule & work preferences view, FullCalendar setup, overlap message, free time, and responsive viewport meta.
-public sealed class FeS102ScheduleViewTests : IAsyncLifetime
+// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+[FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+public sealed class FeS102ScheduleViewTests
 {
     private const string SyntheticAdminPassword = "Synthetic-Test-Pw-1!";
     private const string Password = "Synthetic-Pw-123!";
@@ -44,6 +46,7 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
         });
     }
 
+    [SetUp]
     public async Task InitializeAsync()
     {
         using var scope = _factory.Services.CreateScope();
@@ -57,6 +60,7 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
             sp.GetRequiredService<ILogger<FeS102ScheduleViewTests>>());
     }
 
+    [TearDown]
     public async Task DisposeAsync()
     {
         using (var scope = _factory.Services.CreateScope())
@@ -77,7 +81,7 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
     {
         var html = await client.GetStringAsync(url);
         var input = TokenInput.Match(html);
-        Assert.True(input.Success, $"No antiforgery token on {url}");
+        Assert.That(input.Success, Is.True, $"No antiforgery token on {url}");
         return ValueAttr.Match(input.Value).Groups[1].Value;
     }
 
@@ -105,7 +109,7 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
             ["Role"] = "Student",
             ["Consent"] = "true",
         });
-        Assert.Equal(HttpStatusCode.Redirect, reg.StatusCode);
+        Assert.That(reg.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
 
         var prof = await PostFormAsync(client, "/Student/Profile", "/Student/Profile", new Dictionary<string, string>
         {
@@ -113,13 +117,13 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
             ["College"] = "College of Computer and Information Sciences",
             ["YearLevel"] = "2",
         });
-        Assert.Equal(HttpStatusCode.Redirect, prof.StatusCode);
-        Assert.Equal("/Schedule", prof.Headers.Location?.OriginalString);
+        Assert.That(prof.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
+        Assert.That(prof.Headers.Location?.OriginalString, Is.EqualTo("/Schedule"));
 
         return client;
     }
 
-    [Fact]
+    [Test]
     public async Task FR03_AC2_Web_AddOverlappingClass_ShowsMessageAndLeavesGridUnchanged()
     {
         var client = await RegisterAndCompleteStudentProfileAsync(StudentEmail);
@@ -131,7 +135,7 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
             ["StartTime"] = "09:00",
             ["EndTime"] = "11:00",
         });
-        Assert.Equal(HttpStatusCode.Redirect, firstAdd.StatusCode);
+        Assert.That(firstAdd.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
 
         var overlapAdd = await PostFormAsync(client, "/Schedule", "/Schedule/AddClassBlock", new Dictionary<string, string>
         {
@@ -140,15 +144,15 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
             ["StartTime"] = "10:00",
             ["EndTime"] = "12:00",
         });
-        Assert.Equal(HttpStatusCode.Redirect, overlapAdd.StatusCode);
+        Assert.That(overlapAdd.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
 
         var scheduleHtml = await client.GetStringAsync("/Schedule");
-        Assert.Contains("Class overlaps with COMP 201 on Monday.", scheduleHtml);
-        Assert.Contains("COMP 201", scheduleHtml);
-        Assert.DoesNotContain("MATH 202", scheduleHtml);
+        Assert.That(scheduleHtml, Does.Contain("Class overlaps with COMP 201 on Monday."));
+        Assert.That(scheduleHtml, Does.Contain("COMP 201"));
+        Assert.That(scheduleHtml, Does.Not.Contain("MATH 202"));
     }
 
-    [Fact]
+    [Test]
     public async Task FR03_AC4_WithClassesAndPreferencesSaved_CalendarShowsClassesFreeTimeAndMatchedJobsLink()
     {
         var client = await RegisterAndCompleteStudentProfileAsync("synthetic.fe102.ac4@iskolarngbayan.pup.edu.ph");
@@ -160,7 +164,7 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
             ["StartTime"] = "10:00",
             ["EndTime"] = "12:00",
         });
-        Assert.Equal(HttpStatusCode.Redirect, addRes.StatusCode);
+        Assert.That(addRes.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
 
         var prefRes = await PostFormAsync(client, "/Schedule", "/Schedule/SavePreferences", new Dictionary<string, string>
         {
@@ -170,20 +174,20 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
             ["maxHoursPerWeek"] = "20",
             ["locationPreference"] = "Remote",
         });
-        Assert.Equal(HttpStatusCode.Redirect, prefRes.StatusCode);
+        Assert.That(prefRes.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
 
         var html = await client.GetStringAsync("/Schedule");
-        Assert.Contains("fullcalendar", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("hiddenDays: [0]", html);
-        Assert.Contains("INTE 301", html);
-        Assert.Contains("Free time", html);
-        Assert.Contains("08:00-09:30", html);
-        Assert.Contains("12:30-17:00", html);
-        Assert.Contains("/Student/Matches", html);
-        Assert.Contains("Matched Jobs", html);
+        Assert.That(html, Does.Contain("fullcalendar").IgnoreCase);
+        Assert.That(html, Does.Contain("hiddenDays: [0]"));
+        Assert.That(html, Does.Contain("INTE 301"));
+        Assert.That(html, Does.Contain("Free time"));
+        Assert.That(html, Does.Contain("08:00-09:30"));
+        Assert.That(html, Does.Contain("12:30-17:00"));
+        Assert.That(html, Does.Contain("/Student/Matches"));
+        Assert.That(html, Does.Contain("Matched Jobs"));
     }
 
-    [Fact]
+    [Test]
     public async Task NFR03_SixClassWeekPostsClassesAndRendersViewportMetaTag()
     {
         var stopwatch = Stopwatch.StartNew();
@@ -208,17 +212,17 @@ public sealed class FeS102ScheduleViewTests : IAsyncLifetime
                 ["StartTime"] = start,
                 ["EndTime"] = end,
             });
-            Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+            Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         }
 
         var html = await client.GetStringAsync("/Schedule");
         stopwatch.Stop();
 
-        Assert.True(stopwatch.Elapsed < TimeSpan.FromMinutes(5));
-        Assert.Contains("width=device-width, initial-scale=1.0", html);
+        Assert.That(stopwatch.Elapsed < TimeSpan.FromMinutes(5), Is.True);
+        Assert.That(html, Does.Contain("width=device-width, initial-scale=1.0"));
         foreach (var (code, _, _, _) in weeklyClasses)
         {
-            Assert.Contains(code, html);
+            Assert.That(html, Does.Contain(code));
         }
     }
 }

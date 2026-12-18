@@ -14,7 +14,9 @@ using SWorki.Web.Models;
 namespace SWorki.Tests;
 
 // FE-S2-02: the student application tracker and the employer applicant list (FR-06-AC3, FR-06-AC5, FR-06-AC6).
-public sealed class FeS202ApplicationViewTests : IAsyncLifetime
+// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+[FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+public sealed class FeS202ApplicationViewTests
 {
     private const string SyntheticAdminPassword = "Synthetic-Test-Pw-1!";
     private const string Password = "Synthetic-Pw-123!";
@@ -46,6 +48,7 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
         });
     }
 
+    [SetUp]
     public async Task InitializeAsync()
     {
         using var scope = _factory.Services.CreateScope();
@@ -91,6 +94,7 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
         await db.SaveChangesAsync();
     }
 
+    [TearDown]
     public async Task DisposeAsync()
     {
         using (var scope = _factory.Services.CreateScope())
@@ -104,7 +108,7 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
     {
         var user = new ApplicationUser { UserName = email, Email = email, Full_Name = name, EmailConfirmed = true, Is_Active = true };
         var result = await users.CreateAsync(user, Password);
-        Assert.True(result.Succeeded, string.Join("; ", result.Errors.Select(e => e.Description)));
+        Assert.That(result.Succeeded, Is.True, string.Join("; ", result.Errors.Select(e => e.Description)));
         await users.AddToRoleAsync(user, role);
         return user;
     }
@@ -143,7 +147,7 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
     {
         var html = await client.GetStringAsync(url);
         var input = TokenInput.Match(html);
-        Assert.True(input.Success, $"No antiforgery token on {url}");
+        Assert.That(input.Success, Is.True, $"No antiforgery token on {url}");
         return WebUtility.HtmlDecode(ValueAttr.Match(input.Value).Groups[1].Value);
     }
 
@@ -162,7 +166,7 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
             ["Email"] = email,
             ["Password"] = Password,
         });
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
         return client;
     }
 
@@ -178,7 +182,7 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
         return string.Empty;
     }
 
-    [Fact]
+    [Test]
     public async Task FR06_AC3_PendingRowShowsShortlistAndDecline_ShortlistedRowShowsHireAndDecline()
     {
         var jobId = await AddApplicationAsync("Synthetic barista", "Pending");
@@ -186,14 +190,14 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
 
         var html = await employer.GetStringAsync($"/Employer/Applicants/{jobId}");
         var row = RowFor(html, "ap", "Synthetic Student");
-        Assert.Contains("value=\"Shortlisted\"", row);
-        Assert.Contains(">Shortlist</button>", row);
-        Assert.Contains(">Decline</button>", row);
-        Assert.DoesNotContain(">Hire</button>", row);
+        Assert.That(row, Does.Contain("value=\"Shortlisted\""));
+        Assert.That(row, Does.Contain(">Shortlist</button>"));
+        Assert.That(row, Does.Contain(">Decline</button>"));
+        Assert.That(row, Does.Not.Contain(">Hire</button>"));
         // FSD §7.2: the employer sees the student's name, college, year level and skills
-        Assert.Contains("CCIS", row);
-        Assert.Contains("3rd Year", row);
-        Assert.Contains("Skills:", row);
+        Assert.That(row, Does.Contain("CCIS"));
+        Assert.That(row, Does.Contain("3rd Year"));
+        Assert.That(row, Does.Contain("Skills:"));
 
         using (var scope = _factory.Services.CreateScope())
         {
@@ -205,30 +209,29 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
 
         html = await employer.GetStringAsync($"/Employer/Applicants/{jobId}");
         row = RowFor(html, "ap", "Synthetic Student");
-        Assert.Contains(">Hire</button>", row);
-        Assert.Contains(">Decline</button>", row);
-        Assert.DoesNotContain(">Shortlist</button>", row);
+        Assert.That(row, Does.Contain(">Hire</button>"));
+        Assert.That(row, Does.Contain(">Decline</button>"));
+        Assert.That(row, Does.Not.Contain(">Shortlist</button>"));
     }
 
-    [Theory]
-    [InlineData("Hired")]
-    [InlineData("Declined")]
-    [InlineData("Withdrawn")]
+    [TestCase("Hired")]
+    [TestCase("Declined")]
+    [TestCase("Withdrawn")]
     public async Task FR06_AC5_FinalStatusRow_ShowsNoActionButtons(string status)
     {
         var jobId = await AddApplicationAsync($"Synthetic {status} job", status);
 
         var employerHtml = await (await LoginAsync(EmployerEmail)).GetStringAsync($"/Employer/Applicants/{jobId}");
         var employerRow = RowFor(employerHtml, "ap", "Synthetic Student");
-        Assert.Contains($">{status}</span>", employerRow);
-        Assert.DoesNotContain("<button", employerRow);
+        Assert.That(employerRow, Does.Contain($">{status}</span>"));
+        Assert.That(employerRow, Does.Not.Contain("<button"));
 
         var studentHtml = await (await LoginAsync(StudentEmail)).GetStringAsync("/Student/Applications");
         var studentRow = RowFor(studentHtml, "trk__row", $"Synthetic {status} job");
-        Assert.DoesNotContain("<button", studentRow);
+        Assert.That(studentRow, Does.Not.Contain("<button"));
     }
 
-    [Fact]
+    [Test]
     public async Task FR06_AC4_PendingRowInTracker_ShowsWithdraw()
     {
         await AddApplicationAsync("Synthetic pending job", "Pending");
@@ -237,18 +240,18 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
         foreach (var url in new[] { "/Student/Applications", "/Student/Dashboard" })
         {
             var row = RowFor(await student.GetStringAsync(url), "trk__row", "Synthetic pending job");
-            Assert.Contains(">Withdraw</button>", row);
-            Assert.Contains("Synthetic Cafe", row);
+            Assert.That(row, Does.Contain(">Withdraw</button>"));
+            Assert.That(row, Does.Contain("Synthetic Cafe"));
         }
     }
 
-    [Fact]
+    [Test]
     public async Task FR06_AC6_EmployerChangesStatus_StudentTrackerShowsItAfterRefresh()
     {
         var jobId = await AddApplicationAsync("Synthetic cashier", "Pending");
         var student = await LoginAsync(StudentEmail);
         var before = RowFor(await student.GetStringAsync("/Student/Applications"), "trk__row", "Synthetic cashier");
-        Assert.Contains("Pending</span>", before);
+        Assert.That(before, Does.Contain("Pending</span>"));
 
         int applicationId;
         using (var scope = _factory.Services.CreateScope())
@@ -261,13 +264,13 @@ public sealed class FeS202ApplicationViewTests : IAsyncLifetime
         var res = await PostFormAsync(employer, $"/Employer/Applicants/{jobId}",
             $"/Employer/UpdateApplicationStatus/{applicationId}",
             new Dictionary<string, string> { ["status"] = "Shortlisted" });
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.That(res.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
 
         foreach (var url in new[] { "/Student/Applications", "/Student/Dashboard" })
         {
             var after = RowFor(await student.GetStringAsync(url), "trk__row", "Synthetic cashier");
-            Assert.Contains("Shortlisted</span>", after);
-            Assert.DoesNotContain("<button", after);
+            Assert.That(after, Does.Contain("Shortlisted</span>"));
+            Assert.That(after, Does.Not.Contain("<button"));
         }
     }
 }

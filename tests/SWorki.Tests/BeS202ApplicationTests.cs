@@ -19,7 +19,9 @@ using System.Runtime.CompilerServices;
 namespace SWorki.Tests
 {
     // BE-S2-02: FR-06 applications and status changes, FR-05-AC10 recheck on Apply, NFR-02, NFR-05. Synthetic data only.
-    public class BeS202ApplicationTests : IAsyncLifetime
+    // xUnit made a new instance per test; keep that so each test gets its own factory and database.
+    [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+    public class BeS202ApplicationTests
     {
         private const string EmpUserId = "synthetic-emp-apply";
         private const string OtherEmpUserId = "synthetic-emp-other";
@@ -29,6 +31,7 @@ namespace SWorki.Tests
         private int _studentId;
         private int _employerId;
 
+        [SetUp]
         public async Task InitializeAsync()
         {
             var dbName = $"SWorki_BeS202_{Guid.NewGuid():N}";
@@ -79,6 +82,7 @@ namespace SWorki.Tests
             _employerId = employer.Employer_ID;
         }
 
+        [TearDown]
         public async Task DisposeAsync()
         {
             await _db.Database.EnsureDeletedAsync();
@@ -164,20 +168,23 @@ namespace SWorki.Tests
             public void SaveTempData(HttpContext context, IDictionary<string, object> values) { }
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC1_ApplyToFittingJob_CreatesOnePendingApplication()
         {
             var job = await AddJobAsync("Fixed");
 
             var result = await Student().Apply(job.Job_ID, null);
 
-            var app = Assert.Single(await ApplicationsAsync());
-            Assert.Equal(ApplicationStatus.Pending, app.Status);
-            Assert.Equal(job.Job_ID, app.Job_ID);
-            Assert.Equal("Applications", Assert.IsType<RedirectToActionResult>(result).ActionName);
+            var apps = await ApplicationsAsync();
+            Assert.That(apps, Has.Exactly(1).Items);
+            var app = apps.Single();
+            Assert.That(app.Status, Is.EqualTo(ApplicationStatus.Pending));
+            Assert.That(app.Job_ID, Is.EqualTo(job.Job_ID));
+            Assert.That(result, Is.TypeOf<RedirectToActionResult>());
+            Assert.That(((RedirectToActionResult)result).ActionName, Is.EqualTo("Applications"));
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC1_ApplyTwiceToSameJob_SecondIsRefused()
         {
             var job = await AddJobAsync("Fixed");
@@ -186,11 +193,11 @@ namespace SWorki.Tests
             var student = Student();
             await student.Apply(job.Job_ID, null);
 
-            Assert.Single(await ApplicationsAsync());
-            Assert.NotNull(student.TempData["ApplyError"]);
+            Assert.That(await ApplicationsAsync(), Has.Exactly(1).Items);
+            Assert.That(student.TempData["ApplyError"], Is.Not.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC2_FlexibleJob_ChosenShiftsAreSaved()
         {
             var job = await AddJobAsync("Flexible");
@@ -199,10 +206,10 @@ namespace SWorki.Tests
             var appId = await ApplyAsync(job.Job_ID, [tuesday.Shift_ID]);
 
             var chosen = await _db.ApplicationShifts.Where(s => s.Application_ID == appId).Select(s => s.Shift_ID).ToListAsync();
-            Assert.Equal([tuesday.Shift_ID], chosen);
+            Assert.That(chosen, Is.EqualTo([tuesday.Shift_ID]));
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC2_FlexibleJob_PickedShiftNowConflicts_IsRefused()
         {
             var job = await AddJobAsync("Flexible");
@@ -212,12 +219,12 @@ namespace SWorki.Tests
             var student = Student();
             await student.Apply(job.Job_ID, [monday.Shift_ID]);
 
-            Assert.Empty(await ApplicationsAsync());
-            Assert.Empty(await _db.ApplicationShifts.ToListAsync());
-            Assert.NotNull(student.TempData["ApplyError"]);
+            Assert.That(await ApplicationsAsync(), Is.Empty);
+            Assert.That(await _db.ApplicationShifts.ToListAsync(), Is.Empty);
+            Assert.That(student.TempData["ApplyError"], Is.Not.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC3_PendingToHired_IsRefused()
         {
             var job = await AddJobAsync("Fixed");
@@ -225,10 +232,10 @@ namespace SWorki.Tests
 
             await Employer().UpdateApplicationStatus(appId, ApplicationStatus.Hired);
 
-            Assert.Equal(ApplicationStatus.Pending, await StatusAsync(appId));
+            Assert.That(await StatusAsync(appId), Is.EqualTo(ApplicationStatus.Pending));
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC3_PendingToShortlistedToHired_IsAccepted_AndUpdatedAtMoves()
         {
             var job = await AddJobAsync("Fixed");
@@ -236,15 +243,15 @@ namespace SWorki.Tests
             var before = (await _db.JobApplications.AsNoTracking().SingleAsync(a => a.Application_ID == appId)).Updated_At;
 
             await Employer().UpdateApplicationStatus(appId, ApplicationStatus.Shortlisted);
-            Assert.Equal(ApplicationStatus.Shortlisted, await StatusAsync(appId));
+            Assert.That(await StatusAsync(appId), Is.EqualTo(ApplicationStatus.Shortlisted));
 
             await Employer().UpdateApplicationStatus(appId, ApplicationStatus.Hired);
             var app = await _db.JobApplications.AsNoTracking().SingleAsync(a => a.Application_ID == appId);
-            Assert.Equal(ApplicationStatus.Hired, app.Status);
-            Assert.True(app.Updated_At >= before);
+            Assert.That(app.Status, Is.EqualTo(ApplicationStatus.Hired));
+            Assert.That(app.Updated_At >= before, Is.True);
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC4_StudentWithdrawsPending_BecomesWithdrawn()
         {
             var job = await AddJobAsync("Fixed");
@@ -252,10 +259,10 @@ namespace SWorki.Tests
 
             await Student().Withdraw(appId);
 
-            Assert.Equal(ApplicationStatus.Withdrawn, await StatusAsync(appId));
+            Assert.That(await StatusAsync(appId), Is.EqualTo(ApplicationStatus.Withdrawn));
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC5_DeclinedToShortlisted_IsRefused()
         {
             var job = await AddJobAsync("Fixed");
@@ -265,11 +272,11 @@ namespace SWorki.Tests
             var employer = Employer();
             await employer.UpdateApplicationStatus(appId, ApplicationStatus.Shortlisted);
 
-            Assert.Equal(ApplicationStatus.Declined, await StatusAsync(appId));
-            Assert.NotNull(employer.TempData["ApplicationError"]);
+            Assert.That(await StatusAsync(appId), Is.EqualTo(ApplicationStatus.Declined));
+            Assert.That(employer.TempData["ApplicationError"], Is.Not.Null);
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC5_WithdrawShortlisted_IsRefused()
         {
             var job = await AddJobAsync("Fixed");
@@ -278,10 +285,10 @@ namespace SWorki.Tests
 
             await Student().Withdraw(appId);
 
-            Assert.Equal(ApplicationStatus.Shortlisted, await StatusAsync(appId));
+            Assert.That(await StatusAsync(appId), Is.EqualTo(ApplicationStatus.Shortlisted));
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC6_EmployerShortlists_StudentTrackerShowsShortlisted()
         {
             var job = await AddJobAsync("Fixed");
@@ -289,13 +296,18 @@ namespace SWorki.Tests
 
             await Employer().UpdateApplicationStatus(appId, ApplicationStatus.Shortlisted);
 
-            var view = Assert.IsType<ViewResult>(await Student().Applications());
-            var item = Assert.Single(Assert.IsAssignableFrom<IReadOnlyList<StudentApplicationItem>>(view.Model));
-            Assert.Equal(ApplicationStatus.Shortlisted, item.Status);
-            Assert.Equal("Synthetic Co", item.CompanyName);
+            var viewResult = await Student().Applications();
+            Assert.That(viewResult, Is.TypeOf<ViewResult>());
+            var view = (ViewResult)viewResult;
+            Assert.That(view.Model, Is.InstanceOf<IReadOnlyList<StudentApplicationItem>>());
+            var items = (IReadOnlyList<StudentApplicationItem>)view.Model!;
+            Assert.That(items, Has.Exactly(1).Items);
+            var item = items.Single();
+            Assert.That(item.Status, Is.EqualTo(ApplicationStatus.Shortlisted));
+            Assert.That(item.CompanyName, Is.EqualTo("Synthetic Co"));
         }
 
-        [Fact]
+        [Test]
         public async Task FR06_AC6_NFR05_EmployerApplicantList_ShowsOnlyApplicantProfile()
         {
             var applied = await AddJobAsync("Fixed");
@@ -304,31 +316,39 @@ namespace SWorki.Tests
             await _db.SaveChangesAsync();
             await ApplyAsync(applied.Job_ID);
 
-            var view = Assert.IsType<ViewResult>(await Employer().Applicants(applied.Job_ID));
-            var applicant = Assert.Single(Assert.IsType<EmployerApplicantsViewModel>(view.Model).Applicants);
-            Assert.Equal($"Synthetic {StuUserId}", applicant.StudentName);
-            Assert.Equal("CCIS", applicant.College);
-            Assert.Equal("3", applicant.YearLevel);
-            Assert.Equal(["Synthetic Skill"], applicant.Skills);
+            var viewResult = await Employer().Applicants(applied.Job_ID);
+            Assert.That(viewResult, Is.TypeOf<ViewResult>());
+            var view = (ViewResult)viewResult;
+            Assert.That(view.Model, Is.TypeOf<EmployerApplicantsViewModel>());
+            var applicants = ((EmployerApplicantsViewModel)view.Model!).Applicants;
+            Assert.That(applicants, Has.Exactly(1).Items);
+            var applicant = applicants.Single();
+            Assert.That(applicant.StudentName, Is.EqualTo($"Synthetic {StuUserId}"));
+            Assert.That(applicant.College, Is.EqualTo("CCIS"));
+            Assert.That(applicant.YearLevel, Is.EqualTo("3"));
+            Assert.That(applicant.Skills, Is.EqualTo(["Synthetic Skill"]));
 
-            var empty = Assert.IsType<ViewResult>(await Employer().Applicants(notApplied.Job_ID));
-            Assert.Empty(Assert.IsType<EmployerApplicantsViewModel>(empty.Model).Applicants);
+            var emptyResult = await Employer().Applicants(notApplied.Job_ID);
+            Assert.That(emptyResult, Is.TypeOf<ViewResult>());
+            var empty = (ViewResult)emptyResult;
+            Assert.That(empty.Model, Is.TypeOf<EmployerApplicantsViewModel>());
+            Assert.That(((EmployerApplicantsViewModel)empty.Model!).Applicants, Is.Empty);
         }
 
-        [Fact]
+        [Test]
         public async Task NFR02_OtherEmployer_CannotSeeApplicants_OrChangeStatus()
         {
             var job = await AddJobAsync("Fixed");
             var appId = await ApplyAsync(job.Job_ID);
 
-            Assert.IsType<ForbidResult>(await Employer(OtherEmpUserId).Applicants(job.Job_ID));
-            Assert.IsType<ForbidResult>(await Employer(OtherEmpUserId).UpdateApplicationStatus(appId, ApplicationStatus.Shortlisted));
-            Assert.Equal(ApplicationStatus.Pending, await StatusAsync(appId));
+            Assert.That(await Employer(OtherEmpUserId).Applicants(job.Job_ID), Is.TypeOf<ForbidResult>());
+            Assert.That(await Employer(OtherEmpUserId).UpdateApplicationStatus(appId, ApplicationStatus.Shortlisted), Is.TypeOf<ForbidResult>());
+            Assert.That(await StatusAsync(appId), Is.EqualTo(ApplicationStatus.Pending));
         }
 
         // T-11 (FR-05-AC10, NFR-06): integration test through the matched list and the BE-S2-02 Apply recheck.
         // FSD §4.1 baseline: class Monday 13:00–16:00, 30-minute travel buffer, work window 07:00–22:00.
-        [Fact]
+        [Test]
         public async Task T11_ConflictingClassAdded_JobLeavesMatchedListAndApplyIsRefused()
         {
             var profile = await _db.StudentProfiles.SingleAsync(p => p.StudentId == _studentId);
@@ -358,7 +378,7 @@ namespace SWorki.Tests
             _db.JobShifts.Add(new JobShift { Job_ID = job.Job_ID, Day_Of_Week = "Wednesday", Start_Time = new TimeSpan(9, 0, 0), End_Time = new TimeSpan(12, 0, 0) });
             await _db.SaveChangesAsync();
 
-            Assert.Contains(await MatchedJobIdsAsync(), id => id == job.Job_ID);
+            Assert.That(await MatchedJobIdsAsync(), Has.Some.Matches<int>(id => id == job.Job_ID));
 
             // The new class starts at 12:00, inside the shift's 30-minute buffer (12:30)
             _db.ClassBlocks.Add(new ClassBlock
@@ -371,18 +391,22 @@ namespace SWorki.Tests
             });
             await _db.SaveChangesAsync();
 
-            Assert.DoesNotContain(await MatchedJobIdsAsync(), id => id == job.Job_ID);
+            Assert.That(await MatchedJobIdsAsync(), Has.None.Matches<int>(id => id == job.Job_ID));
             var student = Student();
             var result = await student.Apply(job.Job_ID, null);
-            Assert.Equal("Matches", Assert.IsType<RedirectToActionResult>(result).ActionName);
-            Assert.NotNull(student.TempData["ApplyError"]);
-            Assert.Empty(await ApplicationsAsync());
+            Assert.That(result, Is.TypeOf<RedirectToActionResult>());
+            Assert.That(((RedirectToActionResult)result).ActionName, Is.EqualTo("Matches"));
+            Assert.That(student.TempData["ApplyError"], Is.Not.Null);
+            Assert.That(await ApplicationsAsync(), Is.Empty);
         }
 
         private async Task<List<int>> MatchedJobIdsAsync()
         {
-            var view = Assert.IsType<ViewResult>(await Student().Matches());
-            return Assert.IsAssignableFrom<IEnumerable<MatchedJobItem>>(view.Model).Select(m => m.JobId).ToList();
+            var viewResult = await Student().Matches();
+            Assert.That(viewResult, Is.TypeOf<ViewResult>());
+            var view = (ViewResult)viewResult;
+            Assert.That(view.Model, Is.InstanceOf<IEnumerable<MatchedJobItem>>());
+            return ((IEnumerable<MatchedJobItem>)view.Model!).Select(m => m.JobId).ToList();
         }
 
         private async Task<SkillTags> AddSkillAsync(string name)

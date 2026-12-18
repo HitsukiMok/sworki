@@ -14,7 +14,9 @@ namespace SWorki.Tests;
 // FR-02-AC4 and the BE-S1-01 schema check (FSD §7.2), run against a real SQL Server database.
 // Locally this uses LocalDB. CI sets SWORKI_TEST_CONNECTION to a SQL Server container.
 // Each test creates its own database and drops it afterwards.
-public sealed class Fr02SeedTests : IAsyncLifetime
+// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+[FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+public sealed class Fr02SeedTests
 {
     private const string SyntheticAdminPassword = "Synthetic-Test-Pw-1!"; // test-only, never used outside the throwaway test DB
 
@@ -37,12 +39,14 @@ public sealed class Fr02SeedTests : IAsyncLifetime
         });
     }
 
+    [SetUp]
     public async Task InitializeAsync()
     {
         using var scope = _factory.Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
     }
 
+    [TearDown]
     public async Task DisposeAsync()
     {
         using (var scope = _factory.Services.CreateScope())
@@ -64,7 +68,7 @@ public sealed class Fr02SeedTests : IAsyncLifetime
             sp.GetRequiredService<ILogger<Fr02SeedTests>>());
     }
 
-    [Fact]
+    [Test]
     public async Task FR02_AC4_SeedOnEmptyDb_CreatesExactlyOneAdminAndActivePupDomain()
     {
         await SeedAsync();
@@ -75,30 +79,32 @@ public sealed class Fr02SeedTests : IAsyncLifetime
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         var admins = await userManager.GetUsersInRoleAsync("Admin");
-        Assert.Single(admins);
+        Assert.That(admins, Has.Exactly(1).Items);
 
-        var domain = Assert.Single(await db.ApprovedSchoolDomains.ToListAsync());
-        Assert.Equal("iskolarngbayan.pup.edu.ph", domain.Domain);
-        Assert.True(domain.IsActive);
+        var domains = await db.ApprovedSchoolDomains.ToListAsync();
+        Assert.That(domains, Has.Exactly(1).Items);
+        var domain = domains.Single();
+        Assert.That(domain.Domain, Is.EqualTo("iskolarngbayan.pup.edu.ph"));
+        Assert.That(domain.IsActive, Is.True);
     }
 
-    [Fact]
+    [Test]
     public async Task FR02_AC4_SeedWithoutAdminPassword_Throws()
     {
         using var scope = _factory.Services.CreateScope();
         var sp = scope.ServiceProvider;
         var noPassword = new ConfigurationBuilder().Build();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => DbInitializer.InitializeAsync(
+        await Assert.ThatAsync(() => DbInitializer.InitializeAsync(
             sp.GetRequiredService<ApplicationDbContext>(),
             sp.GetRequiredService<UserManager<ApplicationUser>>(),
             sp.GetRequiredService<RoleManager<IdentityRole>>(),
             noPassword,
-            sp.GetRequiredService<ILogger<Fr02SeedTests>>()));
+            sp.GetRequiredService<ILogger<Fr02SeedTests>>()), Throws.TypeOf<InvalidOperationException>());
     }
 
     // FR-02-AC2: the student profile offers skill tags, so the seed creates a starter list once.
-    [Fact]
+    [Test]
     public async Task FR02_AC2_Seed_CreatesSkillTagsOnce()
     {
         await SeedAsync();
@@ -108,12 +114,12 @@ public sealed class Fr02SeedTests : IAsyncLifetime
         var names = await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>()
             .SkillTags.Select(s => s.Name).ToListAsync();
 
-        Assert.NotEmpty(names);
-        Assert.Equal(names.Count, names.Distinct().Count());
+        Assert.That(names, Is.Not.Empty);
+        Assert.That(names.Distinct().Count(), Is.EqualTo(names.Count));
     }
 
     // FR-02: each account has one matching profile record, so a second profile for the same user is refused.
-    [Fact]
+    [Test]
     public async Task FR02_SecondProfileForSameUser_IsRefused()
     {
         await SeedAsync();
@@ -126,11 +132,11 @@ public sealed class Fr02SeedTests : IAsyncLifetime
         await db.SaveChangesAsync();
         db.EmployerProfiles.Add(new EmployerProfile { UserId = user.Id, Company_Name = "Synthetic Co 2" });
 
-        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        await Assert.ThatAsync(() => db.SaveChangesAsync(), Throws.TypeOf<DbUpdateException>());
     }
 
     // S1: `dotnet ef database update` on an empty database creates every §7.2 table with its listed fields.
-    [Fact]
+    [Test]
     public async Task S1_MigrateOnEmptyDb_CreatesEverySection72TableAndField()
     {
         var expected = new Dictionary<string, string[]>
@@ -160,6 +166,6 @@ public sealed class Fr02SeedTests : IAsyncLifetime
             .Where(tc => !columns.Contains(tc))
             .ToList();
 
-        Assert.Empty(missing);
+        Assert.That(missing, Is.Empty);
     }
 }

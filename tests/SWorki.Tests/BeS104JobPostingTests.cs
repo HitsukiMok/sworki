@@ -18,11 +18,12 @@ using Microsoft.Extensions.Options;
 using SWorki.Web.Controllers;
 using SWorki.Web.Data;
 using SWorki.Web.Models;
-using Xunit;
 
 namespace SWorki.Tests
 {
-    public class BeS104JobPostingTests : IAsyncLifetime
+    // xUnit made a new instance per test; keep that so each test gets its own factory and database.
+    [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+    public class BeS104JobPostingTests
     {
         private readonly string _dbName = $"SWorki_BeS104_{Guid.NewGuid():N}";
         private readonly string _connectionString;
@@ -80,6 +81,7 @@ namespace SWorki.Tests
             });
         }
 
+        [SetUp]
         public async Task InitializeAsync()
         {
             using var scope = _factory.Services.CreateScope();
@@ -87,6 +89,7 @@ namespace SWorki.Tests
             await db.Database.MigrateAsync();
         }
 
+        [TearDown]
         public async Task DisposeAsync()
         {
             try
@@ -101,7 +104,7 @@ namespace SWorki.Tests
             }
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC1_RateZero_Refused()
         {
             var (_, employerId) = await SeedEmployerAsync("emp-rate0", "RateZero Co");
@@ -122,13 +125,13 @@ namespace SWorki.Tests
             var controller = CreateEmployerController(db, "emp-rate0");
 
             var result = await controller.Create(input);
-            Assert.IsType<ViewResult>(result);
+            Assert.That(result, Is.TypeOf<ViewResult>());
 
             var count = await db.JobListings.CountAsync(j => j.Employer_ID == employerId);
-            Assert.Equal(0, count);
+            Assert.That(count, Is.EqualTo(0));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC1_OverlappingShifts_Refused()
         {
             var (_, employerId) = await SeedEmployerAsync("emp-overlap", "Overlap Co");
@@ -153,13 +156,13 @@ namespace SWorki.Tests
             var controller = CreateEmployerController(db, "emp-overlap");
 
             var result = await controller.Create(input);
-            Assert.IsType<ViewResult>(result);
+            Assert.That(result, Is.TypeOf<ViewResult>());
 
             var count = await db.JobListings.CountAsync(j => j.Employer_ID == employerId);
-            Assert.Equal(0, count);
+            Assert.That(count, Is.EqualTo(0));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC1_ValidJob_SavedAsActive()
         {
             var (_, employerId) = await SeedEmployerAsync("emp-valid", "Valid Co");
@@ -184,18 +187,19 @@ namespace SWorki.Tests
             var controller = CreateEmployerController(db, "emp-valid");
 
             var result = await controller.Create(input);
-            var redirect = Assert.IsType<RedirectToActionResult>(result);
-            Assert.Equal("Index", redirect.ActionName);
+            Assert.That(result, Is.TypeOf<RedirectToActionResult>());
+            var redirect = (RedirectToActionResult)result;
+            Assert.That(redirect.ActionName, Is.EqualTo("Index"));
 
             var job = await db.JobListings.FirstOrDefaultAsync(j => j.Employer_ID == employerId && j.Title == "Data Entry Associate");
-            Assert.NotNull(job);
-            Assert.Equal("Active", job!.Status);
+            Assert.That(job, Is.Not.Null);
+            Assert.That(job!.Status, Is.EqualTo("Active"));
 
             var savedShifts = await db.JobShifts.Where(s => s.Job_ID == job.Job_ID).ToListAsync();
-            Assert.Equal(2, savedShifts.Count);
+            Assert.That(savedShifts.Count, Is.EqualTo(2));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC2_OnsiteWithoutAddress_Refused_And_RemoteWithoutAddress_Saved()
         {
             var (_, employerId) = await SeedEmployerAsync("emp-mode", "Mode Co");
@@ -216,8 +220,8 @@ namespace SWorki.Tests
                 shifts: [("Tuesday", new TimeSpan(8, 0, 0), new TimeSpan(11, 0, 0))]);
 
             var onsiteResult = await onsiteController.Create(onsiteInput);
-            Assert.IsType<ViewResult>(onsiteResult);
-            Assert.False(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Campus Cashier"));
+            Assert.That(onsiteResult, Is.TypeOf<ViewResult>());
+            Assert.That(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Campus Cashier"), Is.False);
 
             var remoteController = CreateEmployerController(db, "emp-mode");
             var remoteInput = BuildInputModel(
@@ -232,15 +236,16 @@ namespace SWorki.Tests
                 shifts: [("Thursday", new TimeSpan(14, 0, 0), new TimeSpan(17, 0, 0))]);
 
             var remoteResult = await remoteController.Create(remoteInput);
-            var redirect = Assert.IsType<RedirectToActionResult>(remoteResult);
-            Assert.Equal("Index", redirect.ActionName);
+            Assert.That(remoteResult, Is.TypeOf<RedirectToActionResult>());
+            var redirect = (RedirectToActionResult)remoteResult;
+            Assert.That(redirect.ActionName, Is.EqualTo("Index"));
 
             var saved = await db.JobListings.FirstOrDefaultAsync(j => j.Employer_ID == employerId && j.Title == "Virtual Tutor");
-            Assert.NotNull(saved);
-            Assert.Equal("Active", saved!.Status);
+            Assert.That(saved, Is.Not.Null);
+            Assert.That(saved!.Status, Is.EqualTo("Active"));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC3_FlexibleSavesMinShifts_And_FixedRequiresEveryShift()
         {
             var (_, employerId) = await SeedEmployerAsync("emp-sched", "Schedule Co");
@@ -266,7 +271,7 @@ namespace SWorki.Tests
                 ]);
 
             var flexResult = await controller.Create(flexInput);
-            Assert.IsType<RedirectToActionResult>(flexResult);
+            Assert.That(flexResult, Is.TypeOf<RedirectToActionResult>());
 
             var fixedInput = BuildInputModel(
                 title: "Fixed Lab Assistant",
@@ -284,20 +289,20 @@ namespace SWorki.Tests
                 ]);
 
             var fixedResult = await controller.Create(fixedInput);
-            Assert.IsType<RedirectToActionResult>(fixedResult);
+            Assert.That(fixedResult, Is.TypeOf<RedirectToActionResult>());
 
             var flexJob = await db.JobListings.FirstAsync(j => j.Employer_ID == employerId && j.Title == "Flexible QA Tester");
-            Assert.Equal("Flexible", flexJob.Schedule_Type);
-            Assert.Equal(2, flexJob.Min_Shifts);
+            Assert.That(flexJob.Schedule_Type, Is.EqualTo("Flexible"));
+            Assert.That(flexJob.Min_Shifts, Is.EqualTo(2));
 
             var fixedJob = await db.JobListings.FirstAsync(j => j.Employer_ID == employerId && j.Title == "Fixed Lab Assistant");
             var fixedShiftCount = await db.JobShifts.CountAsync(s => s.Job_ID == fixedJob.Job_ID);
-            Assert.Equal("Fixed", fixedJob.Schedule_Type);
-            Assert.Equal(2, fixedShiftCount);
-            Assert.Equal(fixedShiftCount, fixedJob.Min_Shifts);
+            Assert.That(fixedJob.Schedule_Type, Is.EqualTo("Fixed"));
+            Assert.That(fixedShiftCount, Is.EqualTo(2));
+            Assert.That(fixedJob.Min_Shifts, Is.EqualTo(fixedShiftCount));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC4_CloseOwnJob_SetsClosed_And_EditOtherEmployerJob_Refused()
         {
             var (_, empAId) = await SeedEmployerAsync("emp-a", "Employer A");
@@ -350,11 +355,11 @@ namespace SWorki.Tests
                     shifts: [("Monday", new TimeSpan(9, 0, 0), new TimeSpan(11, 0, 0))]);
 
                 var editResult = await controllerB.Edit(jobAId, editOtherInput);
-                Assert.IsType<ForbidResult>(editResult);
+                Assert.That(editResult, Is.TypeOf<ForbidResult>());
 
                 var unchanged = await dbB.JobListings.FirstAsync(j => j.Job_ID == jobAId);
-                Assert.Equal("Original Title A", unchanged.Title);
-                Assert.Equal(140m, unchanged.Hourly_Rate);
+                Assert.That(unchanged.Title, Is.EqualTo("Original Title A"));
+                Assert.That(unchanged.Hourly_Rate, Is.EqualTo(140m));
             }
 
             using var scopeA = _factory.Services.CreateScope();
@@ -362,14 +367,15 @@ namespace SWorki.Tests
             var controllerA = CreateEmployerController(dbA, "emp-a");
 
             var closeResult = await controllerA.Close(jobAId);
-            var closeRedirect = Assert.IsType<RedirectToActionResult>(closeResult);
-            Assert.Equal("Index", closeRedirect.ActionName);
+            Assert.That(closeResult, Is.TypeOf<RedirectToActionResult>());
+            var closeRedirect = (RedirectToActionResult)closeResult;
+            Assert.That(closeRedirect.ActionName, Is.EqualTo("Index"));
 
             var closed = await dbA.JobListings.FirstAsync(j => j.Job_ID == jobAId);
-            Assert.Equal("Closed", closed.Status);
+            Assert.That(closed.Status, Is.EqualTo("Closed"));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC5_JobWithTwoApplications_EmployerListShowsApplicantCountTwo()
         {
             var (_, employerId) = await SeedEmployerAsync("emp-count", "Count Co");
@@ -406,10 +412,13 @@ namespace SWorki.Tests
             var controller = CreateEmployerController(dbContext, "emp-count");
 
             var result = await controller.Index();
-            var viewResult = Assert.IsType<ViewResult>(result);
-            var model = Assert.IsAssignableFrom<IReadOnlyList<EmployerJobSummaryItem>>(viewResult.Model);
-            var item = Assert.Single(model, m => m.Title == "Campus Library Aide");
-            Assert.Equal(2, item.ApplicantCount);
+            Assert.That(result, Is.TypeOf<ViewResult>());
+            var viewResult = (ViewResult)result;
+            Assert.That(viewResult.Model, Is.InstanceOf<IReadOnlyList<EmployerJobSummaryItem>>());
+            var model = (IReadOnlyList<EmployerJobSummaryItem>)viewResult.Model!;
+            Assert.That(model, Has.Exactly(1).Matches<EmployerJobSummaryItem>(m => m?.Title == "Campus Library Aide"));
+            var item = model.Single(m => m.Title == "Campus Library Aide");
+            Assert.That(item.ApplicantCount, Is.EqualTo(2));
         }
 
         // FE-S1-03 web tests: the real pages over HTTP (synthetic data only).
@@ -423,7 +432,7 @@ namespace SWorki.Tests
         {
             var html = await client.GetStringAsync("/Employer/Create");
             var input = Regex.Match(html, "<input[^>]*name=\"__RequestVerificationToken\"[^>]*>", RegexOptions.IgnoreCase);
-            Assert.True(input.Success, "No antiforgery token on /Employer/Create");
+            Assert.That(input.Success, Is.True, "No antiforgery token on /Employer/Create");
             var token = Regex.Match(input.Value, "value=\"([^\"]+)\"").Groups[1].Value;
             return await client.PostAsync("/Employer/Create", new FormUrlEncodedContent(
                 fields.Append(new KeyValuePair<string, string>("__RequestVerificationToken", token))));
@@ -437,7 +446,7 @@ namespace SWorki.Tests
             new("Shifts[0].DayOfWeek", "Tuesday"), new("Shifts[0].StartTime", "08:00"), new("Shifts[0].EndTime", "11:00"),
         ];
 
-        [Fact]
+        [Test]
         public async Task FR04_AC2_RemoteJob_SavesWithoutAddress_OnSiteJob_ShowsAddressError()
         {
             var (_, employerId) = await SeedEmployerAsync("emp-web-mode", "Web Mode Co");
@@ -445,19 +454,19 @@ namespace SWorki.Tests
             var client = NewWebClient();
 
             var onsite = await PostJobFormAsync(client, JobForm("Web Cashier", "On-site", ""));
-            Assert.Equal(HttpStatusCode.OK, onsite.StatusCode);
-            Assert.Contains("Address is required for On-site jobs.", await onsite.Content.ReadAsStringAsync());
+            Assert.That(onsite.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(await onsite.Content.ReadAsStringAsync(), Does.Contain("Address is required for On-site jobs."));
 
             var remote = await PostJobFormAsync(client, JobForm("Web Tutor", "Remote", ""));
-            Assert.Equal(HttpStatusCode.Redirect, remote.StatusCode);
+            Assert.That(remote.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
 
             using var scope = _factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            Assert.False(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Web Cashier"));
-            Assert.True(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Web Tutor"));
+            Assert.That(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Web Cashier"), Is.False);
+            Assert.That(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Web Tutor"), Is.True);
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC2_PostForm_AddressShownAndRequiredForOnsite_HiddenForRemote()
         {
             // FE-S3-01: the form posts On-site by default with the address field, and the Remote toggle
@@ -466,14 +475,14 @@ namespace SWorki.Tests
             _currentTestUserId = "emp-web-form";
             var html = await NewWebClient().GetStringAsync("/Employer/Create");
 
-            Assert.Contains("name=\"WorkMode\" value=\"On-site\"", html);
-            Assert.Matches(new Regex("<input[^>]*id=\"location\"[^>]*name=\"Address\""), html);
-            Assert.Matches(new Regex("<input type=\"checkbox\" id=\"remote\""), html);
-            Assert.Contains("loc.required = !remote.checked;", html);
-            Assert.Contains("loc.style.display = remote.checked ? 'none' : '';", html);
+            Assert.That(html, Does.Contain("name=\"WorkMode\" value=\"On-site\""));
+            Assert.That(html, Does.Match(new Regex("<input[^>]*id=\"location\"[^>]*name=\"Address\"")));
+            Assert.That(html, Does.Match(new Regex("<input type=\"checkbox\" id=\"remote\"")));
+            Assert.That(html, Does.Contain("loc.required = !remote.checked;"));
+            Assert.That(html, Does.Contain("loc.style.display = remote.checked ? 'none' : '';"));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC5_MyListings_ApplicantsLink_PointsToTheJobsApplicantsPage()
         {
             // FE-S3-01: each row on My Listings links to /Employer/Applicants/{id} (the action takes "id").
@@ -503,15 +512,15 @@ namespace SWorki.Tests
             _currentTestUserId = "emp-web-list";
             var html = await NewWebClient().GetStringAsync("/Employer");
 
-            Assert.Contains($"href=\"/Employer/Applicants/{jobId}\"", html);
-            Assert.DoesNotContain("/Employer/Applicants?jobId=", html);
+            Assert.That(html, Does.Contain($"href=\"/Employer/Applicants/{jobId}\""));
+            Assert.That(html, Does.Not.Contain("/Employer/Applicants?jobId="));
 
             // The employer dashboard renders the same partial, so its Applicants link points to the same page.
             var dashboard = await NewWebClient().GetStringAsync("/Employer/Dashboard");
-            Assert.Contains($"href=\"/Employer/Applicants/{jobId}\"", dashboard);
+            Assert.That(dashboard, Does.Contain($"href=\"/Employer/Applicants/{jobId}\""));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC1_ClearedOpenings_ShowsErrorMessage_And_SavesNothing()
         {
             // A binding error (empty Openings) must be shown, not just reload the form silently.
@@ -521,15 +530,15 @@ namespace SWorki.Tests
             form[form.FindIndex(f => f.Key == "Openings")] = new("Openings", "");
 
             var response = await PostJobFormAsync(NewWebClient(), form);
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.Matches(new Regex("<p class=\"sq-alert\" role=\"alert\">[^<]*\\S[^<]*</p>"), await response.Content.ReadAsStringAsync());
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(await response.Content.ReadAsStringAsync(), Does.Match(new Regex("<p class=\"sq-alert\" role=\"alert\">[^<]*\\S[^<]*</p>")));
 
             using var scope = _factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            Assert.False(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Web Stocker"));
+            Assert.That(await db.JobListings.AnyAsync(j => j.Employer_ID == employerId && j.Title == "Web Stocker"), Is.False);
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_AC5_EmployerJobList_ShowsApplicantCount()
         {
             var (_, employerId) = await SeedEmployerAsync("emp-web-count", "Web Count Co");
@@ -553,7 +562,7 @@ namespace SWorki.Tests
 
             _currentTestUserId = "emp-web-count";
             var html = await NewWebClient().GetStringAsync("/Employer");
-            Assert.Matches(new Regex("aria-label=\"Applicants for Web Library Aide\">\\s*<span class=\"count\"><b>2</b><span>applicants</span>"), html);
+            Assert.That(html, Does.Match(new Regex("aria-label=\"Applicants for Web Library Aide\">\\s*<span class=\"count\"><b>2</b><span>applicants</span>")));
         }
 
         private async Task<(int JobId, int ShiftMon, int ShiftWed)> SeedJobWithPickedShiftAsync(
@@ -637,7 +646,7 @@ namespace SWorki.Tests
                 }).ToList()
             };
 
-        [Fact]
+        [Test]
         public async Task FR04_Edit_RemovingPickedShift_IsRefused_AndNothingChanges()
         {
             var (jobId, mon, wed) = await SeedJobWithPickedShiftAsync("v-emp1", "v-stu1", "2023-90001-MN-0");
@@ -647,15 +656,15 @@ namespace SWorki.Tests
             var result = await CreateEmployerController(db, "v-emp1")
                 .Edit(jobId, EditModel((wed, "Wednesday", 9, 12)));
 
-            Assert.IsType<ViewResult>(result);
+            Assert.That(result, Is.TypeOf<ViewResult>());
 
             using var v = _factory.Services.CreateScope();
             var vdb = v.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            Assert.True(await vdb.JobShifts.AnyAsync(s => s.Shift_ID == mon));
-            Assert.Equal("Verify Job", (await vdb.JobListings.FirstAsync(j => j.Job_ID == jobId)).Title);
+            Assert.That(await vdb.JobShifts.AnyAsync(s => s.Shift_ID == mon), Is.True);
+            Assert.That((await vdb.JobListings.FirstAsync(j => j.Job_ID == jobId)).Title, Is.EqualTo("Verify Job"));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_Edit_ChangingPickedShiftTime_Succeeds_AndKeepsShiftId()
         {
             var (jobId, mon, wed) = await SeedJobWithPickedShiftAsync("v-emp2", "v-stu2", "2023-90002-MN-0");
@@ -665,17 +674,17 @@ namespace SWorki.Tests
             var result = await CreateEmployerController(db, "v-emp2")
                 .Edit(jobId, EditModel((mon, "Monday", 10, 13), (wed, "Wednesday", 9, 12)));
 
-            Assert.IsType<RedirectToActionResult>(result);
+            Assert.That(result, Is.TypeOf<RedirectToActionResult>());
 
             using var v = _factory.Services.CreateScope();
             var vdb = v.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var shift = await vdb.JobShifts.FirstAsync(s => s.Shift_ID == mon);
-            Assert.Equal(new TimeSpan(10, 0, 0), shift.Start_Time);
-            Assert.True(await vdb.ApplicationShifts.AnyAsync(a => a.Shift_ID == mon));
-            Assert.Equal("Verify Job Edited", (await vdb.JobListings.FirstAsync(j => j.Job_ID == jobId)).Title);
+            Assert.That(shift.Start_Time, Is.EqualTo(new TimeSpan(10, 0, 0)));
+            Assert.That(await vdb.ApplicationShifts.AnyAsync(a => a.Shift_ID == mon), Is.True);
+            Assert.That((await vdb.JobListings.FirstAsync(j => j.Job_ID == jobId)).Title, Is.EqualTo("Verify Job Edited"));
         }
 
-        [Fact]
+        [Test]
         public async Task FR04_Edit_AddingShift_KeepsExistingIds()
         {
             var (jobId, mon, wed) = await SeedJobWithPickedShiftAsync("v-emp3", "v-stu3", "2023-90003-MN-0");
@@ -688,14 +697,14 @@ namespace SWorki.Tests
                     (wed, "Wednesday", 9, 12),
                     (null, "Friday", 13, 15)));
 
-            Assert.IsType<RedirectToActionResult>(result);
+            Assert.That(result, Is.TypeOf<RedirectToActionResult>());
 
             using var v = _factory.Services.CreateScope();
             var vdb = v.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var ids = await vdb.JobShifts.Where(s => s.Job_ID == jobId).Select(s => s.Shift_ID).ToListAsync();
-            Assert.Equal(3, ids.Count);
-            Assert.Contains(mon, ids);
-            Assert.Contains(wed, ids);
+            Assert.That(ids.Count, Is.EqualTo(3));
+            Assert.That(ids, Does.Contain(mon));
+            Assert.That(ids, Does.Contain(wed));
         }
 
         private static EmployerController CreateEmployerController(ApplicationDbContext dbContext, string userId)

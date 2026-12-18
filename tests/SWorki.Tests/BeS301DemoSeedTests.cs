@@ -17,7 +17,9 @@ using System.Security.Claims;
 namespace SWorki.Tests;
 
 // BE-S3-01 / FSD §5 & §8.2: synthetic demo seed data with opt-in DemoSeed:Enabled switch.
-public sealed class BeS301DemoSeedTests : IAsyncLifetime
+// xUnit made a new instance per test; keep that so each test gets its own factory and database.
+[FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+public sealed class BeS301DemoSeedTests
 {
     private const string SyntheticAdminPassword = "Synthetic-Test-Pw-1!";
     private const string SyntheticDemoPassword = "Synthetic-Demo-Pw-1!";
@@ -41,12 +43,14 @@ public sealed class BeS301DemoSeedTests : IAsyncLifetime
         });
     }
 
+    [SetUp]
     public async Task InitializeAsync()
     {
         using var scope = _factory.Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
     }
 
+    [TearDown]
     public async Task DisposeAsync()
     {
         using (var scope = _factory.Services.CreateScope())
@@ -85,7 +89,7 @@ public sealed class BeS301DemoSeedTests : IAsyncLifetime
             sp.GetRequiredService<ILogger<BeS301DemoSeedTests>>());
     }
 
-    [Fact]
+    [Test]
     public async Task S3_DemoSeedEnabled_SeedsIdempotentlyAndMatchesShowsShownAndHidesConflict()
     {
         await SeedWithConfigAsync(demoEnabled: true, demoPassword: SyntheticDemoPassword);
@@ -100,16 +104,16 @@ public sealed class BeS301DemoSeedTests : IAsyncLifetime
         var demoUsers = allUsers
             .Where(u => u.Email != null && u.Email.Contains("@demo.", StringComparison.OrdinalIgnoreCase))
             .ToList();
-        Assert.Equal(4, demoUsers.Count);
+        Assert.That(demoUsers.Count, Is.EqualTo(4));
 
         var allJobs = await db.JobListings.ToListAsync();
         var demoJobs = allJobs
             .Where(j => j.Title.StartsWith("Demo ", StringComparison.Ordinal))
             .ToList();
-        Assert.Equal(4, demoJobs.Count);
+        Assert.That(demoJobs.Count, Is.EqualTo(4));
 
         var student1User = await userManager.FindByEmailAsync("demo.student1@demo.sworki.test");
-        Assert.NotNull(student1User);
+        Assert.That(student1User, Is.Not.Null);
 
         var controller = ActivatorUtilities.CreateInstance<StudentController>(sp);
         controller.ControllerContext = new ControllerContext
@@ -125,8 +129,10 @@ public sealed class BeS301DemoSeedTests : IAsyncLifetime
         };
 
         var result = await controller.Matches();
-        var viewResult = Assert.IsType<ViewResult>(result);
-        var items = Assert.IsType<IEnumerable>(viewResult.Model, exactMatch: false);
+        Assert.That(result, Is.TypeOf<ViewResult>());
+        var viewResult = (ViewResult)result;
+        Assert.That(viewResult.Model, Is.InstanceOf<IEnumerable>());
+        var items = (IEnumerable)viewResult.Model!;
 
         var titles = new List<string>();
         foreach (var item in items)
@@ -139,12 +145,12 @@ public sealed class BeS301DemoSeedTests : IAsyncLifetime
             }
         }
 
-        Assert.Contains("Demo Remote Support Shift", titles);
-        Assert.Contains("Demo Remote Data Assistant", titles);
-        Assert.DoesNotContain("Demo Onsite Desk Conflict", titles);
+        Assert.That(titles, Does.Contain("Demo Remote Support Shift"));
+        Assert.That(titles, Does.Contain("Demo Remote Data Assistant"));
+        Assert.That(titles, Does.Not.Contain("Demo Onsite Desk Conflict"));
     }
 
-    [Fact]
+    [Test]
     public async Task S3_DemoSeedDisabled_CreatesNoDemoRows()
     {
         await SeedWithConfigAsync(demoEnabled: false, demoPassword: null);
@@ -162,14 +168,14 @@ public sealed class BeS301DemoSeedTests : IAsyncLifetime
             .Where(j => j.Title.StartsWith("Demo ", StringComparison.Ordinal))
             .ToList();
 
-        Assert.Empty(demoUsers);
-        Assert.Empty(demoJobs);
+        Assert.That(demoUsers, Is.Empty);
+        Assert.That(demoJobs, Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task S3_DemoSeedEnabledWithoutPassword_Throws()
     {
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SeedWithConfigAsync(demoEnabled: true, demoPassword: null));
+        await Assert.ThatAsync(() =>
+            SeedWithConfigAsync(demoEnabled: true, demoPassword: null), Throws.TypeOf<InvalidOperationException>());
     }
 }
