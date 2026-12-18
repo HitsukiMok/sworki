@@ -826,6 +826,13 @@ html body[data-sq-page="employer-profile"] #profile-form:is(#_, *):not(.x) { bac
 @media (max-width: 760px) { html body[data-sq-page="employer-profile"] #profile-form:is(#_, *):not(.x) { border: 1px solid #e3e0d8 !important; border-radius: 8px !important; box-shadow: 0 1px 3px rgba(11, 18, 51, .08) !important; } }
 html body[data-sq-page="employer-profile"] #profile-form .pf__cancel:is(#_, *) { font-weight: 400 !important; color: #0b1233 !important; border-color: #d9d3c4 !important; }
 html body[data-sq-page="employer-profile"] #profile-form .save:is(#_, *) { border: 1px solid #e0a800 !important; }
+@media (max-width: 760px) {
+  html body[data-sq-page="employer-profile"] #profile-form .pf__cancel:is(#_, *) { height: 40px !important; min-height: 40px !important; }
+}
+/* Phones: 16px form text everywhere, or iOS Safari zooms the page when a field gets focus */
+@media (max-width: 760px) {
+  html body :is(input:not([type="checkbox"], [type="radio"]), select, textarea):is(#_, *):not(.x):not(.y) { font-size: 16px !important; }
+}
 @media (max-width: 760px) { html body main.page:has(.cojobs) :is(.lip__main, .lip__side):is(#_, *):not(.x) { width: 100% !important; max-width: none !important; margin: 0 !important; } }
 /* Post a shift / Edit listing, phone + tablet: gap under header, padded footer, compact buttons */
 @media (max-width: 899px) {
