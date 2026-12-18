@@ -40,7 +40,6 @@
                   </span>
                 </div>
                 <form asp-action="Apply" method="post">
-                  @Html.AntiForgeryToken()
                   <input type="hidden" name="jobId" value="@job.JobId" />
                   @if (job.ScheduleType == "Flexible")
                   {
