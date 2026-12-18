@@ -44,7 +44,7 @@
                   @if (job.ScheduleType == "Flexible")
                   {
                       @* FR-06-AC2: pick at least Min_Shifts of the shifts that fit *@
-                      <p class="shifts-hint">Select at least @job.MinShifts fitting shift(s).</p>
+                      <p class="shifts-hint">Select at least @job.MinShifts fitting @(job.MinShifts == 1 ? "shift" : "shifts").</p>
                       @foreach (var shiftId in job.FittingShiftIds)
                       {
                           <label class="shift"><input type="checkbox" name="shiftIds" value="@shiftId" /> Shift @shiftId</label>
