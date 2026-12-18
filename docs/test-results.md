@@ -28,7 +28,7 @@ Steps run (FSD §5):
 What every run showed:
 - No console errors.
 - Every page returned HTTP 200.
-- Student pages do not scroll sideways at 360 px. Employer pages do since #62: they are 654 px wide because the employer nav overflows (#63).
+- Student pages do not scroll sideways at 360 px. Employer pages do since #62: they are 654 px wide because the employer nav overflows (#63). Fixed in #69 and retested on the preview on 2026-12-19: no sideways scroll.
 - Matched Jobs left out the conflicting control job, sorted by score and showed a reason on each card.
 
 Observation: on the very first run, while the preview database was paused, two sign-up requests returned HTTP 500 after 18 to 25 seconds. They did not reproduce on any warm run. NFR-01 allows slow first requests, but an error page is more than slow.
@@ -60,5 +60,5 @@ None of these stops the flow; all are filed as minor bugs. A to F were found on 
 | D | Post a shift silently ignores a skill that is not an exact tag name | #59 |
 | E | Post a shift form resets its step and hides the focused field when the viewport resizes | #60 |
 | F | Matched Jobs shift checkboxes say "Shift <id>" with no day or time | #61 |
-| G | Employer pages are 654 px wide at 360 px because the employer nav overflows the page | #63 (fixed on `feat/figma-rebrand`) |
-| H | Employer profile form labels and inputs overlap on phones (found on a real iPhone) | No issue; fixed on `feat/figma-rebrand` |
+| G | Employer pages are 654 px wide at 360 px because the employer nav overflows the page | #63 (fixed in #69, retested on the preview 2026-12-19: no sideways scroll at 360 px) |
+| H | Employer profile form labels and inputs overlap on phones (found on a real iPhone) | No issue; fixed in #69, retested on the preview 2026-12-19: labels and inputs no longer overlap at 360 px |
