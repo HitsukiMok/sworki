@@ -343,6 +343,10 @@ html body .jb .phead:is(#_, *) {
   .jb-filters { padding-left: 24px; padding-right: 24px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
   .jb-wrap { padding-left: 24px; padding-right: 24px; }
 }
+/* E21 recheck: 761-960px header inset 24px like the filter strip and grid (beats the global mobile.css >=761px 32px phead rule) */
+@media (min-width: 761px) and (max-width: 960px) {
+  html body main.page.jb > .phead:is(#_, *):not(.x):not(.y):not(.z) { padding-left: 24px !important; padding-right: 24px !important; }
+}
 @media (max-width: 760px) {
   html body main.page.jb:is(#_, *) { padding-bottom: 88px !important; }
   html body .jb .phead:is(#_, *) {
