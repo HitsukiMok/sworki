@@ -449,7 +449,7 @@ html body[data-sq-page="employer"] .row__top:is(#_, *) { display: flex; align-it
 html body[data-sq-page="employer"] .row__title:is(#_, *) { font-size: 15px !important; font-weight: 600 !important; color: #0b1233 !important; margin: 0 !important; }
 html body[data-sq-page="employer"] .row__meta:is(#_, *) { font-size: 13px !important; color: #6b7390 !important; margin: 0 !important; padding: 0 !important; }
 html body[data-sq-page="employer"] .row__meta img { display: none; }
-html body[data-sq-page="employer"] .pill:is(#_, *) { border-radius: 4px !important; padding: 1px 6px !important; font-size: 12px !important; font-weight: 600 !important; line-height: 18px; height: auto !important; border: 0 !important; background: #e3f1e6 !important; color: #1f6b35 !important; }
+html body[data-sq-page="employer"] .pill:is(#_, *) { border-radius: 4px !important; padding: 0 8px !important; font-size: 12px !important; font-weight: 600 !important; line-height: 22px; height: 22px !important; border: 0 !important; background: #e3f1e6 !important; color: #1f7a45 !important; }
 html body[data-sq-page="employer"] .row--closed .pill:is(#_, *), html body[data-sq-page="employer"] .pill:is(.pill--closed, .is-closed):is(#_, *) { background: #eef0f4 !important; color: #545b75 !important; }
 html body[data-sq-page="employer"] .row__right:is(#_, *) { flex: none !important; gap: 20px !important; flex-wrap: nowrap; }
 html body[data-sq-page="employer"] .counts:is(#_, *) { display: flex; gap: 16px; }
@@ -904,3 +904,18 @@ html body .lane .lane__head:is(#_, *):not(.x):not(.y):not(.z) { border-top: 0 !i
 html body[data-sq-page] .fpane label.remote:is(#_, *) { min-height: 24px; display: flex; align-items: center; }
 /* "← My listings" back link: 24px tap target without moving the title */
 html body .phead__back:is(#_, *) { padding: 2px 0; line-height: 20px; margin: -2px 0 4px; }
+/* Shared components (Figma Button / Text field): 32px minimum for navy save buttons, #DCDCDC secondary border, bordered red Danger, red invalid and navy focus borders */
+html body[data-sq-page] :is(.save, .cta, .step-submit, .btn--primary):is(#_, *) { min-height: 32px !important; }
+html body[data-sq-page] .act:is(#_, *) { border-color: #dcdcdc !important; }
+html body[data-sq-page] .act:is(#_, *):hover { border-color: #0b1233 !important; }
+html body[data-sq-page] .act.act--del:is(#_, *) { background: #fff !important; color: #b42318 !important; border: 1px solid #f1c9ce !important; padding: 0 12px !important; }
+html body[data-sq-page] .act.act--del:is(#_, *):hover { background: #fdecea !important; text-decoration: none; }
+html body[data-sq-page]:not([data-sq-page="login"], [data-sq-page="signup"]) :is(.input, .textarea, .field):is(#_, *):focus { border-color: #0b1233 !important; }
+html body[data-sq-page] :is(.input, .textarea, .field, select, input).input-validation-error:is(#_, *) { border-color: #b42318 !important; }
+/* My Listings: one page colour to the bottom, no panel edge (Figma Nav / Employer) */
+html:has(body[data-sq-page="employer"]):is(#_, html) { background: #f3f2ef !important; }
+html body[data-sq-page="employer"]:is(#_, *) { background: #f3f2ef !important; }
+html body[data-sq-page="employer"] :is(.wrap, .col, main):is(#_, *) { border-radius: 0 !important; }
+html body[data-sq-page="employer"] main.frame.page:is(#_, *) { background: #f3f2ef !important; }
+html body[data-sq-page="employer"] .stats:is(#_, *) { background: #fff; }
+html body[data-sq-page="employer"] section.rows:is(#_, *) { border-radius: 0 !important; }

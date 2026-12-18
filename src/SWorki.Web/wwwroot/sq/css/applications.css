@@ -166,8 +166,8 @@ html body .ap .phead:is(#_, *) {
   height: 32px;
   padding: 0 14px;
   border-radius: 6px;
-  background: #f5c531;
-  color: #0b1233;
+  background: #0b1233;
+  color: #fff;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
